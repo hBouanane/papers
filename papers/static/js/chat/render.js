@@ -176,14 +176,43 @@ async function drawDiagram(stage, code) {
   // Clean shapes in the app's own font, the size of the text around them, spaced so the boxes don't crowd.
   const font = css("--ui") || "sans-serif";
   mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "base", look: "classic", fontFamily: font,
+    suppressErrorRendering: true, // a diagram that can't be drawn never puts Mermaid's error picture on the page
     htmlLabels: false, class: { htmlLabels: false }, state: { htmlLabels: false },
     flowchart: { htmlLabels: false, curve: "basis", padding: 12, nodeSpacing: 34, rankSpacing: 46, wrappingWidth: 170, useMaxWidth: true },
     themeVariables: { primaryColor: css("--ink-tint"), primaryTextColor: css("--heading"), primaryBorderColor: css("--ink"),
       lineColor: css("--graphite"), secondaryColor: css("--raised"), tertiaryColor: css("--sheet"), background: css("--sheet"),
       fontFamily: font, fontSize: "14px", darkMode: dark(), ...branches() } });
   await document.fonts.ready; // labels are measured: the font must be ready first
-  const { svg } = await mermaid.render(`diagram-${++diagrams}`, sideBySide(code));
+  // A diagram the AI wrote a little wrong (most often a label with brackets or a colon, unquoted) is mended and drawn;
+  // one that still can't be is shown as its code (drawOne), never as Mermaid's own "Syntax error" picture.
+  const draw = async (source) => {
+    const id = `diagram-${++diagrams}`;
+    try { return (await mermaid.render(id, source)).svg; }
+    finally { document.getElementById(`d${id}`)?.remove(); document.getElementById(id)?.remove(); } // its scratch copy
+  };
+  let svg;
+  try { svg = await draw(sideBySide(code)); } catch (first) {
+    const mended = mendDiagram(code);
+    if (mended === code) throw first;
+    svg = await draw(sideBySide(mended));
+  }
   stage.innerHTML = DOMPurify?.sanitize ? DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true } }) : svg;
+}
+
+// The usual mistakes in a flowchart the AI wrote: labels with brackets, colons, slashes or quotes left unquoted
+// (A[softmax(x)] becomes A["softmax(x)"]), a literal \n in a label, and a line that is only a semicolon.
+export function mendDiagram(code) {
+  if (!/^\s*(%%.*\n\s*)*(flowchart|graph)\b/.test(code)) return code;
+  const quote = (text) => `"${text.replace(/"/g, "#quot;").replace(/\\n/g, " ")}"`;
+  const risky = /[()[\]{}<>:;|#&/,'"=+*^$]/;
+  return code.split("\n").map((line) => line
+    // A[label]: quoted when the label holds anything Mermaid reads as syntax
+    .replace(/(\b[\w-]+)\[(?!["[(/\\])([^\]\n]*?)\](?!\))/g, (m, id, text) => (risky.test(text) ? `${id}[${quote(text)}]` : m))
+    // A(label (with brackets)): the round shape, quoted
+    .replace(/(\b[\w-]+)\((?!["([])([^()\n]*\([^()\n]*\)[^()\n]*)\)/g, (m, id, text) => `${id}(${quote(text)})`)
+    // A{label}: the diamond, quoted when needed
+    .replace(/(\b[\w-]+)\{(?!["{])([^{}\n]*?)\}/g, (m, id, text) => (risky.test(text) ? `${id}{${quote(text)}}` : m)))
+    .filter((line) => line.trim() !== ";").join("\n");
 }
 
 async function drawChart(stage, spec) {

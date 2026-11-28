@@ -94,6 +94,7 @@ export async function paperPage(id, stale, tab = "overview") {
     else if (key === "figures") renderFigures(box, p);
     else if (key === "words") {
       if (!p.glossary && p.preparing) box.innerHTML = preparingNote("the hard words");
+      else if (!p.glossary && p.prepare_errors?.glossary) box.innerHTML = prepareError(p, "glossary", "the hard words");
       else renderVocab(box, p);
     } else if (key === "notes") {
       box.innerHTML = `<h2>Notes and highlights</h2><div id="overview-notes"></div>`;
@@ -121,16 +122,24 @@ export async function paperPage(id, stale, tab = "overview") {
     p.preparing = true;
     showTab(tab);
     const started = Date.now();
+    // Watch for as long as the AI works (it can be slow); after a few minutes, say so instead of a bare spinner.
     const poll = setInterval(async () => {
-      if (stale() || Date.now() - started > 5 * 60 * 1000) return clearInterval(poll);
+      if (stale()) return clearInterval(poll);
+      if (Date.now() - started > 3 * 60 * 1000) app.querySelectorAll(".preparing").forEach((el) => el.classList.add("is-slow"));
       const fresh = await api(`/papers/${id}`).catch(() => null);
       if (!fresh) return;
       const changed = ["skim", "glossary", "quiz", "refs"].some((k) => !p[k] && fresh[k]);
-      Object.assign(p, { skim: fresh.skim, glossary: fresh.glossary, quiz: fresh.quiz, refs: fresh.refs, preparing: fresh.preparing });
+      Object.assign(p, { skim: fresh.skim, glossary: fresh.glossary, quiz: fresh.quiz, refs: fresh.refs, preparing: fresh.preparing,
+        prepare_errors: fresh.prepare_errors });
       if (changed || !fresh.preparing) showTab(tab);
       if (!fresh.preparing) clearInterval(poll);
     }, 3000);
   }
+  // A part the AI couldn't write: try it again.
+  panel.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-retry-prepare]");
+    if (b) busy(b, "Starting…", () => prepareAndWatch([b.dataset.retryPrepare]));
+  });
   // Write the key points, words and questions again with the model chosen now.
   async function regenerate(button) {
     await busy(button, "Starting…", () => prepareAndWatch(["skim", "glossary", "quiz"]));
@@ -175,7 +184,12 @@ export async function paperPage(id, stale, tab = "overview") {
 }
 
 const preparingNote = (what) => `<div class="preparing"><span class="dot-pulse" aria-hidden="true"></span>
-  <p>The AI is reading this paper and preparing ${what}. This takes a minute or two, once; you can start reading meanwhile.</p></div>`;
+  <p>The AI is reading this paper and preparing ${what}. This takes a minute or two, once; you can start reading meanwhile.</p>
+  <p class="hint preparing-slow">It's taking longer than usual: the AI hasn't answered yet. This page fills in when it does, or says what went wrong.</p></div>`;
+// What went wrong preparing a part of the paper (ingest.prepare_paper), in plain words, with a way to try again.
+const prepareError = (p, field, what) => p.prepare_errors?.[field]
+  ? `<div class="callout callout-warn"><p><strong>The AI couldn't write ${what}.</strong> ${esc(p.prepare_errors[field])}</p>
+      <button class="button secondary small" data-retry-prepare="${field}">Try again</button></div>` : "";
 
 // The overview: a great teacher's first two minutes, short and enjoyable (llm.skim). The full lesson is the in-depth
 // guide, read in its own reader (paper/guide.js). Older key points, written before this, keep the older layout.
@@ -234,10 +248,13 @@ function renderStory(box, p, settings, s, redo, abstractFold) {
   }).catch(() => figBox.remove());
   // The in-depth guide: open the last one, or write one.
   const actions = box.querySelector("#ov-guide-actions");
-  if (actions) api(`/papers/${p.id}/guides`).then((guides) => {
+  if (actions) Promise.all([api(`/papers/${p.id}/guides`), api(`/papers/${p.id}/guide/status`).catch(() => ({}))]).then(([guides, status]) => {
     const last = guides[0];
     const canWrite = settings.ai_ready;
-    actions.innerHTML = last
+    actions.innerHTML = status.writing
+      ? `<a class="button" href="/papers/${p.id}/guide">Being written: watch it</a>
+         <span class="hint">It goes on while you read or browse.</span>`
+      : last
       ? `<a class="button" href="/papers/${p.id}/guide/${last.id}">Open the guide</a>
          <span class="hint">${Math.max(1, Math.round(last.words / 220))} min read${canWrite ? ` · <a href="/papers/${p.id}/guide/new">Write a new one</a>` : ""}</span>`
       : canWrite ? `<a class="button" href="/papers/${p.id}/guide/new">Explain it in depth</a>
@@ -266,7 +283,7 @@ function renderOverview(box, p, settings, regenerate) {
   const abstract = "";
   if (!s) {
     box.innerHTML = p.preparing ? `${abstractFirst}${preparingNote("its key points")}`
-      : settings.ai_ready && p.text ? `${abstractFirst}<h2>Overview</h2><p class="hint">The paper in two minutes: the problem, the idea, the
+      : settings.ai_ready && p.text ? `${abstractFirst}${prepareError(p, "skim", "the overview")}<h2>Overview</h2><p class="hint">The paper in two minutes: the problem, the idea, the
           key ideas and what it showed, in plain English, before you read it.</p>
           <button class="button" id="skim-btn">Get the overview</button>${abstract}`
       : `<p class="hint">${p.text ? `Choose an AI model in <a href="/settings">Settings</a> to get key points, words and questions.`

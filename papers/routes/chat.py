@@ -7,7 +7,7 @@ from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field, model_validator
 
 from papers import db
-from papers.chat import answer, store
+from papers.chat import answer, jobs, store
 from papers.store import get_paper
 
 router = APIRouter(prefix="/api", tags=["chat"])
@@ -86,6 +86,35 @@ def read_message(paper_id: int, message_id: int):
     if not m or m["role"] != "assistant" or store.paper_of(message_id) != paper_id:
         raise HTTPException(404, "That answer isn't on this paper.")
     return m
+
+
+class GuideIn(BaseModel):
+    content: str = "Write the in-depth guide to this paper."
+    depth: Literal["quick", "deep"] = "deep"
+
+
+@router.post("/papers/{paper_id}/guide")
+def write_guide(paper_id: int, body: GuideIn):
+    """Start writing the paper's in-depth guide on the server (or join the one being written), and follow it. Leaving
+    stops only the following: the guide goes on (chat/jobs.py)."""
+    job = jobs.start_guide(get_paper(paper_id), body.content, body.depth)
+    return StreamingResponse(job.follow(), media_type="application/x-ndjson", headers=STREAM_HEADERS)
+
+
+@router.get("/papers/{paper_id}/guide/live")
+def follow_guide(paper_id: int):
+    """Follow the guide being written for this paper, from its start; 404 when none is."""
+    job = jobs.running(paper_id)
+    if not job:
+        raise HTTPException(404, "No guide is being written for this paper.")
+    return StreamingResponse(job.follow(), media_type="application/x-ndjson", headers=STREAM_HEADERS)
+
+
+@router.get("/papers/{paper_id}/guide/status")
+def guide_status(paper_id: int):
+    """Is a guide being written, and how did the last attempt end (its error, when it failed)."""
+    job = jobs.last(paper_id)
+    return {"writing": bool(jobs.running(paper_id)), "last": job.summary() if job else None}
 
 
 @router.post("/papers/{paper_id}/conversations/start")

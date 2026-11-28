@@ -7,7 +7,9 @@ from fastapi import HTTPException
 
 from papers import db, library, llm, pdf, scholar
 from papers.ai import providers
+from papers.ai.errors import plain
 from papers.store import (
+    PREPARE_ERRORS,
     PREPARING,
     ai_wrote,
     find_existing,
@@ -81,6 +83,7 @@ def prepare_paper(paper_id: int) -> None:
     if not providers.configured() or paper_id in PREPARING:
         return
     PREPARING.add(paper_id)
+    PREPARE_ERRORS.pop(paper_id, None)
     try:
         steps = [
             ("skim", lambda p: p["text"] and json.dumps(llm.skim(p, goal=goal_of(p)))),
@@ -97,8 +100,11 @@ def prepare_paper(paper_id: int) -> None:
                     update_paper(paper_id, **{field: value})
                     if field != "refs":
                         ai_wrote(paper_id, field)
-            except (llm.AIError, httpx.HTTPError, HTTPException):
-                pass
+            except (llm.AIError, httpx.HTTPError, HTTPException) as e:
+                # kept so the paper's page can say what happened, instead of waiting for nothing
+                PREPARE_ERRORS.setdefault(paper_id, {})[field] = plain(str(getattr(e, "detail", "") or e))
+            except Exception as e:  # anything else: say so too, and go on with the next part
+                PREPARE_ERRORS.setdefault(paper_id, {})[field] = plain(str(e))
     finally:
         PREPARING.discard(paper_id)
 

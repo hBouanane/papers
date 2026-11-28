@@ -7,7 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field, field_validator
 
-from papers import db, figures, index, library, pdf, scholar
+from papers import db, figure_queue, figures, index, library, pdf, scholar
 from papers.ai import providers
 from papers.chat import store as chat
 from papers.ingest import describe_pdf, prepare_paper, read_pdf, store_pdf_paper
@@ -144,7 +144,9 @@ def papers_with_pdf() -> list[int]:
 
 @router.get("/{paper_id}")
 def read_paper(paper_id: int):
-    return get_paper(paper_id)
+    paper = get_paper(paper_id)
+    figure_queue.want(paper_id, figure_queue.OPEN)  # you're looking at it: its figures before any other paper's
+    return paper
 
 
 @router.patch("/{paper_id}")

@@ -377,8 +377,11 @@ export function conversationView(root, { paperId, onSaveNote, onLibraryChanged =
     showHistory(false);
     box.focus();
   }
-  // Open the most recent conversation, if any.
-  api(`/papers/${paperId}/conversations`).then((list) => (list[0] ? open(list[0].id) : drawThread())).catch(() => drawThread());
+  // Open the most recent conversation, if any; not a guide (it's read in the guide view, and asked about from there).
+  api(`/papers/${paperId}/conversations`).then((list) => {
+    const latest = list.find((c) => c.title !== "In-depth guide");
+    return latest ? open(latest.id) : drawThread();
+  }).catch(() => drawThread());
   drawChips();
 
   return {

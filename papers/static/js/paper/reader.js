@@ -23,6 +23,8 @@ import { setupZoom } from "./reader/zoom.js";
 
 // /papers/:id/guide/:mid (or /guide/new): the reader, opened on the in-depth guide.
 export const guidePage = (id, mid, stale) => readerPage(id, stale, { guide: Number.isNaN(mid) ? "new" : mid });
+// /papers/:id/guide: the newest guide, or the one being written.
+export const latestGuidePage = (id, stale) => readerPage(id, stale, { guide: "latest" });
 
 export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) {
   app.innerHTML = `<div class="container page">${loading()}</div>`;

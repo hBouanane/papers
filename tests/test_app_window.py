@@ -28,7 +28,7 @@ def test_the_app_window_opens_what_is_already_running(monkeypatch):
     monkeypatch.setattr(cli, "running", lambda host, port: {"ok": True, "version": cli.__version__})
     monkeypatch.setattr(desktop, "open_window", opened.append)
     monkeypatch.setattr(cli, "python_problem", lambda: None)
-    cli.main(["--no-setup", "--port", "8123"])
+    cli.main(["--app", "--no-setup", "--port", "8123"])
     assert opened == [desktop.address("127.0.0.1", 8123)]
 
 
@@ -42,11 +42,11 @@ def test_the_desktop_shortcut_starts_papers_in_its_window(tmp_path, monkeypatch)
 def test_the_shortcut_command_runs_papers_app(monkeypatch):
     monkeypatch.setattr(desktop.shutil, "which", lambda name: "/usr/bin/papers" if name == "papers" else None)
     monkeypatch.setattr(desktop.sys, "platform", "linux")
-    assert desktop._launcher(8000, 8000) == ("/usr/bin/papers", [])  # its own window is the default
-    assert desktop._launcher(9000, 8000) == ("/usr/bin/papers", ["--port=9000"])
+    assert desktop._launcher(8000, 8000) == ("/usr/bin/papers", ["--app"])  # the icon opens its own window
+    assert desktop._launcher(9000, 8000) == ("/usr/bin/papers", ["--app", "--port=9000"])
     monkeypatch.setattr(desktop.sys, "platform", "win32")  # on Windows: no console window
     target, args = desktop._launcher(8000, 8000)
-    assert target.endswith(("pythonw.exe", "python.exe", "python")) and args == ["-m", "papers"]
+    assert target.endswith(("pythonw.exe", "python.exe", "python")) and args == ["-m", "papers", "--app"]
 
 
 def test_papers_stops_only_once_every_window_has_been_closed_for_a_while(monkeypatch):
@@ -130,7 +130,7 @@ def test_papers_starts_without_any_console(monkeypatch):
     assert setup.interactive() is False  # it used to crash here
     monkeypatch.setattr(cli, "port_free", lambda host, port: False)
     monkeypatch.setattr(cli, "running", lambda host, port: {"ok": True, "version": cli.__version__})
-    monkeypatch.setattr(desktop, "open_window", lambda url: None)
+    monkeypatch.setattr(cli.webbrowser, "open", lambda url: None)
     monkeypatch.setattr(cli, "python_problem", lambda: None)
     cli.main(["--port", "8125"])
     assert cli.sys.stdin is not None and cli.sys.stdout is not None

@@ -26,6 +26,12 @@ async def lifespan(_: FastAPI):
     db.init()
     keys.move_to_keychain()  # API keys saved in the database before move to the system keychain
     index.backfill()
+    from papers.chat import jobs
+    jobs.drop_failed_guides()  # guides that never finished (Papers stopped mid-way) leave no empty conversation
+    import threading
+
+    from papers import figure_queue
+    threading.Thread(target=figure_queue.backlog, name="figures-backlog", daemon=True).start()  # figures, ahead of time
     poll = config.inbox_poll_seconds()
     watcher = asyncio.create_task(watch_inbox(poll)) if poll > 0 else None
     yield

@@ -97,9 +97,9 @@
 .figures-note { margin-top: 22px; font-size: 13px; }
 .fig-link { font: inherit; font-weight: 700; }
 .lightbox { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .72); display: grid; place-items: center; padding: 24px; }
-.lightbox-inner { max-width: min(1100px, 100%); max-height: 100%; display: grid; gap: 12px; background: var(--sheet); border-radius: 12px;
+.lightbox-inner { width: min(1100px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 12px; background: var(--sheet); border-radius: 12px;
   padding: 18px; overflow: auto; }
-.lightbox-inner img { width: 100%; max-height: 70vh; object-fit: contain; background: #fff; border-radius: 6px; }
+.lightbox-inner img { width: 100%; max-height: 76vh; object-fit: contain; background: #fff; border-radius: 6px; }
 .lightbox-caption { font-size: 15px; line-height: 1.55; max-width: 80ch; }
 .lightbox-actions { display: flex; gap: 8px; justify-content: flex-end; }
 

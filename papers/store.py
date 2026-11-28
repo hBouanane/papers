@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from papers import db, figures, index, library, pdf, scholar
 
 PREPARING: set[int] = set()  # papers the AI is reading ahead of time right now (see ingest.prepare_paper)
+PREPARE_ERRORS: dict[int, dict[str, str]] = {}  # what went wrong preparing a paper, by part, in plain words
 
 
 def get_paper(paper_id: int) -> dict:
@@ -17,6 +18,7 @@ def get_paper(paper_id: int) -> dict:
         raise HTTPException(404, "Paper not found")
     paper["has_pdf"] = db.pdf_path(paper_id).exists()
     paper["preparing"] = paper_id in PREPARING
+    paper["prepare_errors"] = PREPARE_ERRORS.get(paper_id, {})
     paper["main_end"] = main_text_end(paper["text"] or "")
     own = pdf.abstract_from(paper["text"] or "")
     paper["paper_abstract"], paper["abstract_from_paper"] = (own, True) if own else (paper["abstract"] or "", False)
@@ -54,6 +56,8 @@ def save_pdf(paper_id: int, data: bytes) -> None:
     part.write_bytes(data)
     part.replace(path)
     library.sync_paper(paper_id)
+    from papers import figure_queue
+    figure_queue.want(paper_id, figure_queue.NEW)  # its figures, found in the background before anyone asks
 
 
 def find_existing(meta: dict) -> int | None:

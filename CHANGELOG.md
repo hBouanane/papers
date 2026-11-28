@@ -2,6 +2,29 @@
 
 What changed in each release. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- **Back to the browser**: `papers` opens Papers in a tab of your browser again and runs until Ctrl+C, as before
+  0.5; the first-run setup no longer offers a desktop icon. A window of its own is still there for those who want
+  it (`papers --app`, and `papers shortcut` for an icon that opens it), but it isn't the default any more: it was
+  slow to open, said nothing when something went wrong, and stopped Papers after the computer slept.
+- **A paper that never finished "preparing"**: when the AI failed on a part (the overview, the words), nothing said
+  so and the page waited forever. Now the page keeps watching for as long as the AI works, says when it's slower
+  than usual, and shows what went wrong in plain words with a Try again button.
+- **The guide is written on the server**: leaving the page, reloading it or opening another paper no longer stops
+  it; come back and it's where it got to (the paper's page says it's being written). A guide that fails leaves no
+  empty conversation behind, only its error with Try again; the ones left by earlier failures are cleared.
+- **The right guide, and the right switch**: the guide view always shows the newest guide (or the one being
+  written), and Original / Text / Guide shows Guide as soon as you open it. The chat beside the paper opens your
+  latest conversation, not a guide.
+- **Figures open large** when clicked in Figures & tables, like tables always did, and the large view uses the
+  screen's width.
+- **Figures are found ahead of time**: in the background, the paper you're looking at first, then papers just
+  added, then the rest of your library, slowly; the Figures tab, the overview's figure and the guide's boxes no
+  longer wait for it.
+- **No more "Syntax error in text"**: a diagram the AI wrote a little wrong is mended (labels with brackets or
+  colons quoted) and drawn; one that still can't be is shown as its text, never as Mermaid's error picture.
+
 ## 0.5.2
 
 - **Papers starts even when its port is taken**: when another program uses port 8000, Papers starts on the next

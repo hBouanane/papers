@@ -4,13 +4,15 @@
 //   {"visual"}    a visual it made               {"action"}    something it did, with an undo id
 //   {"done"}      finished (may carry ids)       {"error"}     it failed, with a message to show
 // Lines with a "type" field ({"type": "text", "text": ...}) are read the same way.
-// `signal` (an AbortController's) stops it: the server notices and ends the model's run.
+// `signal` (an AbortController's) stops it: the server notices and ends the model's run (a guide goes on: it's a job
+// on the server, and stopping only stops following it). `json` null: a GET, to follow something already running.
 
 export async function streamEvents(path, json, onEvent, { signal } = {}) {
   let res;
   try {
     res = await fetch(`/api${path}`, {
-      method: "POST", body: JSON.stringify(json), headers: { "Content-Type": "application/json" }, signal,
+      method: json === null ? "GET" : "POST", body: json === null ? undefined : JSON.stringify(json),
+      headers: { "Content-Type": "application/json" }, signal,
     });
   } catch (err) {
     if (err.name === "AbortError") throw err;

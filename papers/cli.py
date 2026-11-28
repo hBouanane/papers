@@ -1,9 +1,9 @@
 """The `papers` command: start the app and open it in your browser.
 
-    papers                     start on http://papers.localhost:8000 and open it in a window of its own (the first
-                               time, a short setup); closing the window stops Papers
-    papers --browser           open it in a tab of your usual browser instead (it keeps running until Ctrl+C)
-    papers shortcut            put a Papers icon on the desktop that opens it in its own window
+    papers                     start on http://papers.localhost:8000 and open it in your browser (the first time, a
+                               short setup); it runs until Ctrl+C
+    papers --app               open it in a window of its own instead; closing the window stops Papers
+    papers shortcut            put a Papers icon on the desktop that runs papers --app
     papers setup               the setup again: where your library is kept, which AI to use
     papers --no-setup          skip the setup (it's also skipped outside a terminal and with --data)
     papers --port 9000         another port
@@ -158,8 +158,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--data", help="folder for the database, PDFs and figures")
     parser.add_argument("--no-browser", action="store_true", help="don't open the browser")
     parser.add_argument("--no-setup", action="store_true", help="don't ask the first-run questions")
-    parser.add_argument("--browser", action="store_true", help="open Papers in a tab of your browser, not its own window")
-    parser.add_argument("--app", action="store_true", help=argparse.SUPPRESS)  # the default now; older shortcuts pass it
+    parser.add_argument("--app", action="store_true",
+                        help="open Papers in a window of its own; closing it stops Papers (the desktop icon uses this)")
+    parser.add_argument("--browser", action="store_true", help=argparse.SUPPRESS)  # the default again; 0.5 needed it
     parser.add_argument("command", nargs="?", choices=["setup", "shortcut"],
                         help="setup: ask where to keep things and which AI to use; shortcut: a Papers icon on the desktop")
     parser.add_argument("--version", action="version", version=f"papers {__version__}")
@@ -202,7 +203,7 @@ def main(argv: list[str] | None = None) -> None:
     url = desktop.address(args.host, port)
     if action == "open":  # this Papers is already running: just open it
         if not args.no_browser:
-            webbrowser.open(url) if args.browser else desktop.open_window(url)
+            desktop.open_window(url) if args.app else webbrowser.open(url)
         return
     args.port = port
     def announce() -> None:
@@ -217,11 +218,11 @@ def main(argv: list[str] | None = None) -> None:
             print(f"Open {url} (Ctrl+C to stop)", flush=True)
         if not ready:
             print("  It is taking long to start. If the page doesn't open yet, wait a moment and reload it.")
-        own_window = not args.no_browser and not args.browser
-        if args.browser:
-            webbrowser.open(url)
-        elif own_window:
+        own_window = args.app and not args.no_browser
+        if own_window:
             desktop.open_window(url)
+        elif not args.no_browser:
+            webbrowser.open(url)
         # In its own window, Papers stops once the window is closed (no Papers page open for a few seconds); and
         # any Papers stops when a newer one asks it to.
         from papers import presence
