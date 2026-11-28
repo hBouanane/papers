@@ -26,7 +26,7 @@ export async function renderFigures(box, p) {
   box.innerHTML = section("figure", "Figures") + section("table", "Tables")
     + `<p class="hint figures-note">Found by their captions in the PDF; one that couldn't be cut out cleanly is left out.</p>`;
   box.onclick = (e) => {
-    const key = e.target.closest(".figure-img") && e.target.closest(".figure").dataset.key;
+    const key = e.target.closest(".figure-img") && e.target.closest("figure[data-key]")?.dataset.key; // the card, not the button (also .figure)
     const fig = key && figs.find((f) => `${f.kind}-${f.number}` === key);
     if (fig) showFigure(p, fig);
   };

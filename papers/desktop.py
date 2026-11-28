@@ -60,7 +60,7 @@ def open_window(url: str) -> None:
 def _launcher(port: int, default_port: int) -> tuple[str, list[str]]:
     """The command the shortcut runs. On Windows, this Python without a console window (pythonw): the Papers window is
     all you see, and closing it stops Papers. Elsewhere the `papers` command when it's on PATH, else this Python."""
-    args = [f"--port={port}"] if port != default_port else []
+    args = ["--app", *([f"--port={port}"] if port != default_port else [])]
     if sys.platform == "win32":
         quiet = Path(sys.executable).with_name("pythonw.exe")
         return (str(quiet) if quiet.exists() else sys.executable), ["-m", "papers", *args]

@@ -135,7 +135,10 @@ export function createViews(r, { notes, vocab, fitBar }) {
 
   // The guide over the paper, and back to the paper (in the view asked for, or the one it was in).
   const openGuide = async (mid = null, how = {}) => {
-    await guide.open(mid, how);
+    const opening = guide.open(mid, how); // it says it's on at once; loading the guide comes after
+    markActive();
+    $("#zoom").hidden = true;
+    await opening;
     markActive();
     fillJump(guide.sections());
     $("#zoom").hidden = true;

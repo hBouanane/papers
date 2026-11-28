@@ -9,6 +9,7 @@ import io
 import json
 import re
 import shutil
+import threading
 
 import pdfplumber
 
@@ -202,8 +203,21 @@ def known(paper_id: int) -> list[dict]:
     return stored["items"] if isinstance(stored, dict) and stored.get("version") == VERSION else []
 
 
+_locks: dict[int, threading.Lock] = {}
+_locks_lock = threading.Lock()
+
+
 def for_paper(paper_id: int) -> list[dict]:
-    """The paper's figures and tables ({kind, number, page, caption}), cut out once and kept."""
+    """The paper's figures and tables ({kind, number, page, caption}), cut out once and kept. One at a time per
+    paper: asking while they're being found (figure_queue.py, in the background) waits for that instead of doing it
+    again."""
+    with _locks_lock:
+        lock = _locks.setdefault(paper_id, threading.Lock())
+    with lock:
+        return _for_paper(paper_id)
+
+
+def _for_paper(paper_id: int) -> list[dict]:
     pdf_file = db.pdf_path(paper_id)
     if not pdf_file.exists():
         return []

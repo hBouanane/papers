@@ -73,19 +73,31 @@ export function setupGuide(r, { cite, toPaper, onShown, onChange }) {
       : `<p class="guide-empty">This paper has no text the AI can read, so there's no guide for it.</p>`;
     paintRail();
   };
-  const writeNew = async () => {
+  // The guide is written on the server (chat/jobs.py); this page only follows it. Leaving the page doesn't stop it,
+  // and coming back, or opening the guide while it's being written, picks it up where it is.
+  const failed = (message) => {
+    header("", "");
+    heads = [];
+    doc.innerHTML = `<div class="guide-empty"><p><strong>The guide couldn't be written.</strong> ${esc(message)}</p>
+      <button class="button" data-guide="new">Try again</button></div>`;
+    paintRail();
+  };
+  const follow = async (start) => {
     if (writing) return;
     header("", "being written…");
     heads = [];
     doc.innerHTML = `<div class="guide-writing"><span class="dot-pulse" aria-hidden="true"></span>
       <p>Writing the guide: reading the paper, looking at its figures, working through the method. This takes a few
-        minutes; the sections appear here as they're written. You can keep reading the paper meanwhile.</p>
+        minutes; the sections appear here as they're written.</p>
+      <p class="hint">You can leave this page or read the paper meanwhile: the guide goes on being written, and it's
+        here when you come back.</p>
       <p class="hint" id="guide-step"></p></div>`;
     writing = new AbortController();
+    // A reload must follow this guide, not start another: the address is the paper's guide, whatever it becomes.
+    if (r.guideOn) history.replaceState(history.state, "", `/papers/${id}/guide`);
     let text = "", last = 0;
     try {
-      const done = await streamEvents(`/papers/${id}/conversations/start`,
-        { kind: "guide", depth: "deep", content: "Write the in-depth guide to this paper." },
+      const done = await streamEvents(start ? `/papers/${id}/guide` : `/papers/${id}/guide/live`, start ? {} : null,
         (type, msg) => {
           if (type === "tool" && msg.tool?.label) {
             const step = doc.querySelector("#guide-step");
@@ -105,23 +117,23 @@ export function setupGuide(r, { cite, toPaper, onShown, onChange }) {
       if (r.guideOn) history.replaceState(history.state, "", `/papers/${id}/guide/${loaded.id}`);
       toast("The guide is ready. It's kept with the paper.");
     } catch (err) {
-      if (!writing?.signal.aborted) doc.insertAdjacentHTML("afterbegin", `<p class="error">${esc(err.message)}</p>`);
+      if (writing?.signal.aborted) return;
+      writing = null;
+      // It finished between looking and following: show what it left.
+      if (!start && /No guide is being written/.test(err.message)) return load(null);
+      failed(err.message);
     } finally { writing = null; }
   };
-  // The newest guide, unless a given message was asked for exactly (a long answer opened from the chat).
-  const load = async (mid, exact = false) => {
-    if (mid === "new") return writeNew();
+  const writeNew = () => follow(true);
+  // The newest guide, unless a given message was asked for exactly (a long answer opened from the chat). With none:
+  // what went wrong the last time, if it failed, or the way to write one.
+  const load = async (mid, exact = false, lastJob = null) => {
     try {
       const guides = exact ? [] : await api(`/papers/${id}/guides`);
       const want = exact ? mid : guides[0]?.id || mid;
-      if (!want) return empty();
+      if (!want) return lastJob?.error && !lastJob.message_id ? failed(lastJob.error) : empty();
       const m = await api(`/papers/${id}/messages/${want}`);
-      if (m.status !== "done") {
-        header("", "");
-        doc.innerHTML = `<p class="error">${esc(m.meta?.error || "This guide wasn't finished.")}</p>
-          <button class="button" data-guide="new">Write it again</button>`;
-        return;
-      }
+      if (m.status !== "done") return failed(m.meta?.error || "It wasn't finished.");
       loaded = { id: m.id, content: m.content, conversation: m.conversation_id };
       header(m.content, m.created_at ? `written ${new Date(m.created_at).toLocaleDateString()}` : "");
       await show(m.content, true);
@@ -142,11 +154,16 @@ export function setupGuide(r, { cite, toPaper, onShown, onChange }) {
       box.hidden = false;
       $("#scroller").classList.add("is-covered"); // kept laid out: the PDF viewer measures it
       document.body.classList.add("guide-view");
-      if (mid === "new") await load("new");
+      // Writing is followed, not waited for: the view (and its switch) shows the guide at once.
+      if (mid === "new") follow(true);
       else if (exact) { if (loaded?.id !== mid) await load(mid, true); }
-      else if (!writing) { // the newest guide: loaded again only when there's a newer one than the one shown
-        const newest = (await api(`/papers/${id}/guides`).catch(() => []))[0]?.id;
-        if (newest ? newest !== loaded?.id : !loaded) await load(newest || mid, !!newest);
+      else if (!writing) {
+        const status = await api(`/papers/${id}/guide/status`).catch(() => ({}));
+        if (status.writing) follow(false); // being written (maybe started from another page): follow it
+        else { // the newest guide: loaded again only when there's a newer one than the one shown ("latest" too)
+          const newest = (await api(`/papers/${id}/guides`).catch(() => []))[0]?.id;
+          if (newest ? newest !== loaded?.id : !loaded) await load(newest || null, !!newest, status.last);
+        }
       }
       railer.refresh();
       if (loaded) history.replaceState(history.state, "", `/papers/${id}/guide/${loaded.id}`);

@@ -14,7 +14,8 @@ def test_a_paper_found_by_its_doi_can_be_uploaded(client, monkeypatch):
     monkeypatch.setattr(scholar, "lookup", lambda identifier: dict(found))
     monkeypatch.setattr(paper_routes, "read_pdf", lambda data: "Some text. doi: 10.1234/abcd.5678")
     r = client.post("/api/papers/upload", files={"file": ("mine.pdf", b"%PDF-1.4 fake", "application/pdf")})
-    assert r.status_code == 200 and r.json()["title"] == "A Paper Not On arXiv"
+    assert r.status_code == 200  # answered at once; the details come just after
+    assert client.get(f"/api/papers/{r.json()['id']}").json()["title"] == "A Paper Not On arXiv"
 
 
 @pytest.mark.parametrize("raw, said", [

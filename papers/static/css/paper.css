@@ -97,9 +97,9 @@
 .figures-note { margin-top: 22px; font-size: 13px; }
 .fig-link { font: inherit; font-weight: 700; }
 .lightbox { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .72); display: grid; place-items: center; padding: 24px; }
-.lightbox-inner { max-width: min(1100px, 100%); max-height: 100%; display: grid; gap: 12px; background: var(--sheet); border-radius: 12px;
+.lightbox-inner { width: min(1100px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 12px; background: var(--sheet); border-radius: 12px;
   padding: 18px; overflow: auto; }
-.lightbox-inner img { width: 100%; max-height: 70vh; object-fit: contain; background: #fff; border-radius: 6px; }
+.lightbox-inner img { width: 100%; max-height: 76vh; object-fit: contain; background: #fff; border-radius: 6px; }
 .lightbox-caption { font-size: 15px; line-height: 1.55; max-width: 80ch; }
 .lightbox-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
@@ -159,3 +159,34 @@
 .fact-note { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.45; color: var(--pencil); }
 @media (max-width: 640px) { .review-ways { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .review-way { transition: none; } }
+
+/* Getting a paper ready (paper/ready.js): each part with its icon, its name (a link once ready) and how it's
+   coming along on the right: a check, a turning ring, a clock, or an alert with the reason and Try again. */
+.ready { padding: 16px 18px; display: grid; gap: 10px; }
+.ready-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ready h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--pencil); }
+.ready-count { font-size: 13px; color: var(--pencil); }
+.ready-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.ready-bar span { display: block; height: 100%; border-radius: 4px; background: var(--ink); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.ready-lede { margin: 0; font-size: 14px; color: var(--graphite); line-height: 1.5; }
+.ready-list { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; }
+.ready-list li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 4px 10px; padding: 5px 6px; border-radius: 9px;
+  font-size: 14px; color: var(--graphite); transition: background .15s; }
+.ready-list li:has(a, .link-button):hover { background: var(--raised); }
+.ready-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--raised); color: var(--pencil); }
+.is-done .ready-icon { background: var(--ink-tint); color: var(--ink); }
+.is-failed .ready-icon { background: color-mix(in srgb, #c0504d 12%, transparent); color: #c0504d; }
+.ready-name { justify-self: start; min-width: 0; }
+.ready-list a.ready-name, .ready-list .link-button.ready-name { padding: 0; font: inherit; font-weight: 600; color: var(--heading); text-align: left; text-decoration: none; }
+.ready-list li:hover a.ready-name, .ready-list li:hover .link-button.ready-name { color: var(--ink); }
+.ready-mark { display: grid; place-items: center; }
+.is-done .ready-mark { color: var(--ink); }
+.is-working .ready-mark { color: var(--ink); }
+.is-working .ready-mark svg { animation: ready-turn 0.9s linear infinite; }
+.is-waiting { color: var(--pencil); }
+.is-waiting .ready-mark { color: var(--pencil); opacity: .7; }
+.is-failed .ready-mark { color: #c0504d; }
+@keyframes ready-turn { to { transform: rotate(360deg); } }
+.ready-why { grid-column: 2 / -1; display: grid; gap: 6px; justify-items: start; font-size: 13px; color: var(--pencil); line-height: 1.45; }
+.ready-why .button { display: inline-flex; align-items: center; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .is-working .ready-mark svg { animation: none; } }
