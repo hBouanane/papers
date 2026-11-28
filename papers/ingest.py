@@ -9,6 +9,7 @@ from papers import db, library, llm, pdf, scholar
 from papers.ai import providers
 from papers.ai.errors import plain
 from papers.store import (
+    DESCRIBING,
     PREPARE_ERRORS,
     PREPARING,
     ai_wrote,
@@ -30,6 +31,51 @@ def read_pdf(data: bytes) -> str:
         return pdf.extract_text(data)
     except Exception:
         return ""
+
+
+def describe_pdf_here(data: bytes, text: str, filename: str | None) -> dict:
+    """What a PDF says about itself, without the internet or the AI (so an upload never waits): its title from the
+    first page's layout, its metadata or the file name. describe_later finds the rest."""
+    title = pdf.title_from_spans(pdf.first_page_spans(data))
+    fallback = (filename or "Untitled paper").removesuffix(".pdf")
+    return {"title": title or pdf.guess_title(pdf.metadata(data), text, fallback)}
+
+
+def describe_later(paper_id: int) -> None:
+    """After an upload, in the background: the paper's real title, authors, year and abstract, from the identifier
+    printed in it (a DOI, an arXiv id) or else from the AI reading its first page."""
+    paper = get_paper(paper_id)
+    text = paper["text"] or ""
+    DESCRIBING.add(paper_id)
+    try:
+        better = None
+        for identifier in pdf.find_ids(text):
+            try:
+                found = scholar.lookup(identifier)
+            except Exception:  # noqa: BLE001  (offline, busy, or not found: the AI may still know)
+                found = None
+            if found:
+                better = found
+                break
+        if not better and text:
+            try:
+                better = llm.paper_metadata(text[:3000])
+            except llm.AIError:
+                better = None
+        fields = {k: v for k, v in (better or {}).items() if k in paper and k not in ("id", "text", "pdf_url") and v}
+        if fields:
+            update_paper(paper_id, **fields)
+    finally:
+        DESCRIBING.discard(paper_id)
+
+
+def after_upload(paper_id: int) -> None:
+    """Everything an upload doesn't wait for: the paper's details, then the AI reading it (its figures are found by
+    figure_queue meanwhile)."""
+    try:
+        describe_later(paper_id)
+    finally:
+        prepare_paper(paper_id)
 
 
 def describe_pdf(data: bytes, text: str, filename: str | None) -> dict:

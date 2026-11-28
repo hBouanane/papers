@@ -22,6 +22,7 @@ _best: dict[int, int] = {}  # paper id -> its best priority waiting
 _order = itertools.count()
 _ready = threading.Condition()
 _worker: threading.Thread | None = None
+_current: int | None = None  # the paper whose figures are being found right now
 
 
 def want(paper_id: int, priority: int = NEW) -> None:
@@ -35,6 +36,16 @@ def want(paper_id: int, priority: int = NEW) -> None:
         heapq.heappush(_heap, (priority, next(_order), paper_id))
         _ready.notify()
     _start()
+
+
+def state(paper_id: int) -> str:
+    """Where this paper's figures are: "done" (found; maybe none), "working" (being found now), "waiting" (queued),
+    or "later" (not asked for yet: found when asked, or by the backlog)."""
+    if figures.known(paper_id) or figures.folder(paper_id).joinpath("index.json").exists():
+        return "done"
+    if _current == paper_id:
+        return "working"
+    return "waiting" if paper_id in _best else "later"
 
 
 def backlog() -> None:
@@ -63,9 +74,13 @@ def _work() -> None:
             if _best.get(paper_id) != priority:  # a better request for it came in: that one's turn is elsewhere
                 continue
             _best.pop(paper_id, None)
+        global _current
+        _current = paper_id
         try:
             figures.for_paper(paper_id)
         except Exception:  # noqa: BLE001  (a PDF that can't be read: no figures for it, and on to the next)
             pass
+        finally:
+            _current = None
         if priority == BACKLOG:
             time.sleep(PAUSE)

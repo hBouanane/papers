@@ -1,4 +1,5 @@
 // A paper's page: key points, figures, words, notes and references, with its details and chain.
+import { drawReadiness, stillComing } from "./ready.js";
 import { api, app, busy, cameFrom, cite, esc, go, loading, pct, progressBar, renderVocab, setBar, statusTag, toast } from "../core.js";
 import { cover, drawCovers, forgetCover } from "../covers.js";
 import { bindNotesList, noteStore } from "../notes.js";
@@ -64,6 +65,7 @@ export async function paperPage(id, stale, tab = "overview") {
         <section class="sheet pad-lg tab-panel" id="panel" role="tabpanel"></section>
       </div>
       <aside class="paper-side">
+        <div class="sheet ready" id="ready" hidden></div>
         <div class="sheet facts">
           <div><span>Status</span>${statusTag(p)}</div>
           <div><span>Read</span><span class="fact-bar">${progressBar(p)}<span class="num">${pct(p.progress)}</span></span></div>
@@ -115,25 +117,47 @@ export async function paperPage(id, stale, tab = "overview") {
   };
   showTab(tab);
 
+  // Getting the paper ready: what can be used now, and what's still on its way (paper/ready.js). The page watches
+  // for as long as anything is: the details looked up, the figures found, the AI's reading; each part fills in
+  // as it arrives, and a part that failed says why, with Try again.
+  const readyBox = app.querySelector("#ready");
+  const drawReady = () => drawReadiness(readyBox, p, settings);
+  let watching = null, watchStarted = 0;
+  const watch = () => {
+    drawReady();
+    if (watching || !stillComing(p, settings)) return;
+    watchStarted = Date.now();
+    watching = setInterval(async () => {
+      if (stale()) { clearInterval(watching); watching = null; return; }
+      if (Date.now() - watchStarted > 3 * 60 * 1000) app.querySelectorAll(".preparing").forEach((el) => el.classList.add("is-slow"));
+      const fresh = await api(`/papers/${id}`).catch(() => null);
+      if (!fresh) return;
+      const parts = ["skim", "glossary", "quiz", "refs"];
+      const changed = parts.some((k) => !p[k] && fresh[k]) || fresh.preparing !== p.preparing
+        || (fresh.figures_state === "done" && p.figures_state !== "done" && tab === "figures");
+      if (fresh.title !== p.title || fresh.authors !== p.authors) { // the details came in: the real title, the authors
+        app.querySelector(".paper-h1").textContent = fresh.title;
+        setBar({ back, title: fresh.title });
+      }
+      Object.assign(p, fresh);
+      drawReady();
+      if (changed) showTab(tab);
+      if (!stillComing(p, settings)) { clearInterval(watching); watching = null; }
+    }, 3000);
+  };
+  readyBox.addEventListener("click", (e) => {
+    const part = e.target.closest("[data-ready-tab]");
+    if (part) showTab(part.dataset.readyTab);
+    const retry = e.target.closest("[data-retry-prepare]");
+    if (retry) busy(retry, "Starting…", () => prepareAndWatch([retry.dataset.retryPrepare]));
+  });
   // The AI reads the paper ahead of time; while it does, the tabs fill in as results arrive.
   async function prepareAndWatch(redo = []) {
     if (!p.preparing || redo.length) await api(`/papers/${id}/prepare`, { method: "POST", json: { redo } });
-    redo.forEach((k) => (p[k] = null));
+    redo.forEach((k) => { p[k] = null; if (p.prepare_errors) delete p.prepare_errors[k]; });
     p.preparing = true;
     showTab(tab);
-    const started = Date.now();
-    // Watch for as long as the AI works (it can be slow); after a few minutes, say so instead of a bare spinner.
-    const poll = setInterval(async () => {
-      if (stale()) return clearInterval(poll);
-      if (Date.now() - started > 3 * 60 * 1000) app.querySelectorAll(".preparing").forEach((el) => el.classList.add("is-slow"));
-      const fresh = await api(`/papers/${id}`).catch(() => null);
-      if (!fresh) return;
-      const changed = ["skim", "glossary", "quiz", "refs"].some((k) => !p[k] && fresh[k]);
-      Object.assign(p, { skim: fresh.skim, glossary: fresh.glossary, quiz: fresh.quiz, refs: fresh.refs, preparing: fresh.preparing,
-        prepare_errors: fresh.prepare_errors });
-      if (changed || !fresh.preparing) showTab(tab);
-      if (!fresh.preparing) clearInterval(poll);
-    }, 3000);
+    watch();
   }
   // A part the AI couldn't write: try it again.
   panel.addEventListener("click", (e) => {
@@ -144,7 +168,8 @@ export async function paperPage(id, stale, tab = "overview") {
   async function regenerate(button) {
     await busy(button, "Starting…", () => prepareAndWatch(["skim", "glossary", "quiz"]));
   }
-  if (settings.ai_ready && p.text && !prepared(p)) await prepareAndWatch().catch(() => {});
+  if (settings.ai_ready && p.text && !prepared(p) && !p.describing) await prepareAndWatch().catch(() => {});
+  else watch();
 
   const menu = app.querySelector(".menu");
   app.querySelector("#edit").onclick = () => { menu.open = false; editDetails(p, goals); };

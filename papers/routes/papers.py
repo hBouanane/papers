@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, field_validator
 from papers import db, figure_queue, figures, index, library, pdf, scholar
 from papers.ai import providers
 from papers.chat import store as chat
-from papers.ingest import describe_pdf, prepare_paper, read_pdf, store_pdf_paper
+from papers.ingest import after_upload, describe_pdf, describe_pdf_here, prepare_paper, read_pdf, store_pdf_paper
 from papers.store import find_existing, get_paper, insert_paper, pdf_source, save_pdf, update_paper
 
 router = APIRouter(prefix="/api/papers", tags=["papers"])
@@ -97,11 +97,14 @@ def add_from_link(body: LinkIn, background: BackgroundTasks):
 
 
 @router.post("/upload")
-async def upload_paper(background: BackgroundTasks, file: UploadFile, topic_id: int | None = Form(None)):
-    data = await file.read()
+def upload_paper(background: BackgroundTasks, file: UploadFile, topic_id: int | None = Form(None)):
+    """Save the PDF and its text and answer at once (the paper can be read straight away). Its details are looked
+    up, its figures found and the AI's reading done afterwards, in the background: the paper's page shows each part
+    as it's ready. (Not async: reading a PDF would hold up every other request meanwhile.)"""
+    data = file.file.read()
     text = read_pdf(data)
-    paper_id = store_pdf_paper(data, text, describe_pdf(data, text, file.filename), topic_id)
-    background.add_task(prepare_paper, paper_id)
+    paper_id = store_pdf_paper(data, text, describe_pdf_here(data, text, file.filename), topic_id)
+    background.add_task(after_upload, paper_id)
     return get_paper(paper_id)
 
 

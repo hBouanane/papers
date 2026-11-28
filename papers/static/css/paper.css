@@ -159,3 +159,21 @@
 .fact-note { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.45; color: var(--pencil); }
 @media (max-width: 640px) { .review-ways { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .review-way { transition: none; } }
+
+/* Getting a paper ready (paper/ready.js): each part with a mark, what's ready can be opened. */
+.ready { padding: 16px 18px; display: grid; gap: 8px; }
+.ready h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--pencil); }
+.ready-lede { margin: 0; font-size: 14px; color: var(--graphite); }
+.ready-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.ready-list li { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 2px 8px; font-size: 14px; color: var(--graphite); }
+.ready-list li > :nth-child(n+3) { grid-column: 2; }
+.ready-mark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; font-weight: 800; }
+.ready-mark .dot-pulse { width: 8px; height: 8px; }
+.is-done .ready-mark { background: var(--ink-tint); color: var(--ink); }
+.is-waiting { color: var(--pencil); }
+.is-waiting .ready-mark { color: var(--pencil); border: 1px dashed var(--line); }
+.is-failed .ready-mark { background: color-mix(in srgb, #c0504d 15%, transparent); color: #c0504d; }
+.ready-why { font-size: 13px; color: var(--pencil); line-height: 1.45; }
+.ready-list .button { justify-self: start; margin-top: 2px; }
+.ready-list a, .ready-list .link-button { font: inherit; color: var(--ink); }
+.ready-list .link-button { padding: 0; text-align: left; justify-self: start; }

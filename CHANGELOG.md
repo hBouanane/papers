@@ -8,6 +8,10 @@ What changed in each release. Versions follow [semantic versioning](https://semv
   0.5; the first-run setup no longer offers a desktop icon. A window of its own is still there for those who want
   it (`papers --app`, and `papers shortcut` for an icon that opens it), but it isn't the default any more: it was
   slow to open, said nothing when something went wrong, and stopped Papers after the computer slept.
+- **Uploading a PDF answers at once**: the PDF and its text are saved and you can read it straight away. Its title
+  and authors are looked up, its figures found and the AI's reading done afterwards, in the background (before,
+  the upload waited for an online lookup and the AI, and could seem stuck). The paper's page lists each part with
+  where it is (ready, being done, next, or failed with Try again), and what's ready opens with a click.
 - **A paper that never finished "preparing"**: when the AI failed on a part (the overview, the words), nothing said
   so and the page waited forever. Now the page keeps watching for as long as the AI works, says when it's slower
   than usual, and shows what went wrong in plain words with a Try again button.

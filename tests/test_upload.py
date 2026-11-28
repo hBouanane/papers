@@ -60,5 +60,18 @@ def test_upload_uses_ai_metadata_when_available(client, monkeypatch):
     from papers import llm
     monkeypatch.setattr(pdf, "extract_text", lambda data: "junk line.\nbody")
     monkeypatch.setattr(llm, "paper_metadata", lambda head: {"title": "Real Title", "authors": "A, B", "year": 2020})
-    p = upload(client, blank_pdf()).json()
+    p = client.get(f"/api/papers/{upload(client, blank_pdf()).json()['id']}").json()
     assert (p["title"], p["authors"], p["year"]) == ("Real Title", "A, B", 2020)
+
+
+def test_an_upload_answers_without_waiting_for_the_internet_or_the_ai(client, monkeypatch):
+    """The PDF can be read at once; the details are looked up afterwards (in the background)."""
+    from papers import llm, scholar
+    from papers.routes import papers as routes
+    calls = []
+    monkeypatch.setattr(pdf, "extract_text", lambda data: "doi: 10.1234/abcd.5678\nSome text.")
+    monkeypatch.setattr(scholar, "lookup", lambda ident: calls.append("lookup") or None)
+    monkeypatch.setattr(llm, "paper_metadata", lambda head: calls.append("ai") or {})
+    monkeypatch.setattr(routes, "after_upload", lambda pid: calls.append(("later", pid)))
+    p = upload(client, blank_pdf()).json()
+    assert p["has_pdf"] and calls == [("later", p["id"])]  # nothing slow before the answer

@@ -30,7 +30,7 @@ def test_upload_uses_identifier_lookup(client, monkeypatch):
     monkeypatch.setattr(scholar, "lookup", lambda ident: {
         "external_id": ident, "title": "Attention Is All You Need", "authors": "Ashish Vaswani, Noam Shazeer",
         "year": 2017, "abstract": "a", "url": "u", "pdf_url": "p"})
-    p = upload(client)
+    p = client.get(f"/api/papers/{upload(client)['id']}").json()  # looked up just after the upload answers
     assert (p["title"], p["year"], p["external_id"]) == ("Attention Is All You Need", 2017, "arXiv:1706.03762")
 
 
