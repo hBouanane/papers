@@ -1,6 +1,6 @@
 // The reader's markup: the bar on top, the scrolling paper, the route pill, the side panel and the popovers.
 import { esc } from "../../core.js";
-import { iconButton } from "../../icons.js";
+import { icon, iconButton } from "../../icons.js";
 import { COLORS } from "../../notes.js";
 import { pageToneControl, readingPrefsMenu } from "../../readprefs.js";
 import { canSpeak } from "../../speech.js";
@@ -38,7 +38,7 @@ export const readerHtml = (p, id, language) => `
       <div class="guide-wrap"><header class="guide-head" id="guide-head"></header><article class="guide-doc answer answer-body" id="guide-doc"></article></div></div>
     <nav class="guide-rail" id="guide-rail" aria-label="The guide's sections" hidden></nav>
     <form class="guide-ask" id="guide-ask" autocomplete="off">
-      <button type="button" class="guide-ask-new" id="guide-ask-new" title="A new conversation" aria-label="A new conversation">+</button>
+      <button type="button" class="guide-ask-new" id="guide-ask-new" title="A new conversation" aria-label="A new conversation">${icon("plus", 18)}</button>
       <input id="guide-ask-text" type="text" placeholder="Ask about the guide…" aria-label="Ask about the guide">
       <button class="guide-ask-send" aria-label="Ask" title="Ask (Enter)"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
     <nav class="reader-route" id="route" aria-label="Where you are"></nav>

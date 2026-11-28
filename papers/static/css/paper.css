@@ -160,20 +160,33 @@
 @media (max-width: 640px) { .review-ways { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .review-way { transition: none; } }
 
-/* Getting a paper ready (paper/ready.js): each part with a mark, what's ready can be opened. */
-.ready { padding: 16px 18px; display: grid; gap: 8px; }
+/* Getting a paper ready (paper/ready.js): each part with its icon, its name (a link once ready) and how it's
+   coming along on the right: a check, a turning ring, a clock, or an alert with the reason and Try again. */
+.ready { padding: 16px 18px; display: grid; gap: 10px; }
+.ready-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ready h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--pencil); }
-.ready-lede { margin: 0; font-size: 14px; color: var(--graphite); }
-.ready-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
-.ready-list li { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 2px 8px; font-size: 14px; color: var(--graphite); }
-.ready-list li > :nth-child(n+3) { grid-column: 2; }
-.ready-mark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; font-weight: 800; }
-.ready-mark .dot-pulse { width: 8px; height: 8px; }
-.is-done .ready-mark { background: var(--ink-tint); color: var(--ink); }
+.ready-count { font-size: 13px; color: var(--pencil); }
+.ready-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.ready-bar span { display: block; height: 100%; border-radius: 4px; background: var(--ink); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.ready-lede { margin: 0; font-size: 14px; color: var(--graphite); line-height: 1.5; }
+.ready-list { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; }
+.ready-list li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 4px 10px; padding: 5px 6px; border-radius: 9px;
+  font-size: 14px; color: var(--graphite); transition: background .15s; }
+.ready-list li:has(a, .link-button):hover { background: var(--raised); }
+.ready-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--raised); color: var(--pencil); }
+.is-done .ready-icon { background: var(--ink-tint); color: var(--ink); }
+.is-failed .ready-icon { background: color-mix(in srgb, #c0504d 12%, transparent); color: #c0504d; }
+.ready-name { justify-self: start; min-width: 0; }
+.ready-list a.ready-name, .ready-list .link-button.ready-name { padding: 0; font: inherit; font-weight: 600; color: var(--heading); text-align: left; text-decoration: none; }
+.ready-list li:hover a.ready-name, .ready-list li:hover .link-button.ready-name { color: var(--ink); }
+.ready-mark { display: grid; place-items: center; }
+.is-done .ready-mark { color: var(--ink); }
+.is-working .ready-mark { color: var(--ink); }
+.is-working .ready-mark svg { animation: ready-turn 0.9s linear infinite; }
 .is-waiting { color: var(--pencil); }
-.is-waiting .ready-mark { color: var(--pencil); border: 1px dashed var(--line); }
-.is-failed .ready-mark { background: color-mix(in srgb, #c0504d 15%, transparent); color: #c0504d; }
-.ready-why { font-size: 13px; color: var(--pencil); line-height: 1.45; }
-.ready-list .button { justify-self: start; margin-top: 2px; }
-.ready-list a, .ready-list .link-button { font: inherit; color: var(--ink); }
-.ready-list .link-button { padding: 0; text-align: left; justify-self: start; }
+.is-waiting .ready-mark { color: var(--pencil); opacity: .7; }
+.is-failed .ready-mark { color: #c0504d; }
+@keyframes ready-turn { to { transform: rotate(360deg); } }
+.ready-why { grid-column: 2 / -1; display: grid; gap: 6px; justify-items: start; font-size: 13px; color: var(--pencil); line-height: 1.45; }
+.ready-why .button { display: inline-flex; align-items: center; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .is-working .ready-mark svg { animation: none; } }

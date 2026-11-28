@@ -3,8 +3,10 @@
 // come in the background, each on its own. What's ready can be opened at once; a part that failed says so, with
 // Try again. Shown while anything is still on its way, or failed.
 import { esc } from "../core.js";
+import { icon } from "../icons.js";
 
-const AI_PARTS = [["skim", "Overview", "overview"], ["glossary", "Words", "words"], ["quiz", "Review questions", null], ["refs", "References", "refs"]];
+const AI_PARTS = [["skim", "Overview", "overview", "sparkle"], ["glossary", "Words", "words", "words"],
+  ["quiz", "Review questions", null, "question"], ["refs", "References", "refs", "link"]];
 
 // "done", "working", "waiting", "failed" or "off" (not coming: no AI, or no text to read)
 function parts(p, settings) {
@@ -18,17 +20,17 @@ function parts(p, settings) {
   };
   const figures = { done: "done", working: "working", waiting: "waiting", later: "waiting", none: "off" }[p.figures_state] || "off";
   return [
-    { label: p.has_pdf ? "The PDF" : "The text", state: p.has_pdf || p.text ? "done" : "off", href: `/papers/${p.id}/read` },
-    { label: "Title and authors", state: p.describing ? "working" : "done" },
-    { label: "Figures and tables", state: figures, tab: "figures" },
-    ...AI_PARTS.map(([field, label, tab]) => ({ field, label, tab, state: ai(field) })),
+    { label: p.has_pdf ? "The PDF" : "The text", icon: "document", state: p.has_pdf || p.text ? "done" : "off", href: `/papers/${p.id}/read` },
+    { label: "Title and authors", icon: "person", state: p.describing ? "working" : "done" },
+    { label: "Figures and tables", icon: "image", state: figures, tab: "figures" },
+    ...AI_PARTS.map(([field, label, tab, ico]) => ({ field, label, tab, icon: ico, state: ai(field) })),
   ];
 }
 
 // Still something to wait for (the page keeps watching while this is true).
 export const stillComing = (p, settings) => parts(p, settings).some((x) => x.state === "working" || x.state === "waiting");
 
-const ICON = { done: "✓", working: "", waiting: "·", failed: "!", off: "–" };
+const MARK = { done: "check", working: "spinner", waiting: "clock", failed: "alert" };
 const SAY = { done: "Ready", working: "Working on it", waiting: "Next", failed: "Couldn't be done", off: "Not available" };
 
 export function drawReadiness(box, p, settings) {
@@ -36,14 +38,18 @@ export function drawReadiness(box, p, settings) {
   const failed = list.filter((x) => x.state === "failed");
   if (!stillComing(p, settings) && !failed.length) { box.hidden = true; return; }
   box.hidden = false;
-  box.innerHTML = `<h3>Getting it ready</h3>
+  const done = list.filter((x) => x.state === "done").length, shown = list.filter((x) => x.state !== "off");
+  box.innerHTML = `<div class="ready-head"><h3>Getting it ready</h3><span class="ready-count num">${done} of ${shown.length}</span></div>
+    <div class="ready-bar" aria-hidden="true"><span style="width:${Math.round((done / Math.max(1, shown.length)) * 100)}%"></span></div>
     <p class="ready-lede">${p.has_pdf || p.text ? "You can already read it. The rest arrives as it's done." : "Upload the PDF to read it."}</p>
-    <ul class="ready-list">${list.filter((x) => x.state !== "off").map((x) => {
-      const name = x.state === "done" && (x.href || x.tab)
-        ? (x.href ? `<a href="${x.href}">${esc(x.label)}</a>` : `<button type="button" class="link-button" data-ready-tab="${x.tab}">${esc(x.label)}</button>`)
-        : `<span>${esc(x.label)}</span>`;
-      return `<li class="is-${x.state}" title="${SAY[x.state]}"><span class="ready-mark" aria-label="${SAY[x.state]}">${x.state === "working" ? `<span class="dot-pulse"></span>` : ICON[x.state]}</span>
-        ${name}${x.state === "failed" ? `<span class="ready-why">${esc(p.prepare_errors[x.field])}</span>
-          <button type="button" class="button secondary small" data-retry-prepare="${x.field}">Try again</button>` : ""}</li>`;
+    <ul class="ready-list">${shown.map((x) => {
+      const open = x.state === "done" && (x.href || x.tab);
+      const name = open
+        ? (x.href ? `<a class="ready-name" href="${x.href}">${esc(x.label)}</a>` : `<button type="button" class="ready-name link-button" data-ready-tab="${x.tab}">${esc(x.label)}</button>`)
+        : `<span class="ready-name">${esc(x.label)}</span>`;
+      return `<li class="is-${x.state}"><span class="ready-icon">${icon(x.icon, 15)}</span>${name}
+        <span class="ready-mark" title="${SAY[x.state]}" aria-label="${SAY[x.state]}">${icon(MARK[x.state], 17)}</span>
+        ${x.state === "failed" ? `<span class="ready-why">${esc(p.prepare_errors[x.field])}
+          <button type="button" class="button secondary small" data-retry-prepare="${x.field}">${icon("retry", 14)} Try again</button></span>` : ""}</li>`;
     }).join("")}</ul>`;
 }
