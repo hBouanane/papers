@@ -46,18 +46,22 @@ def test_sharing_gives_one_page_with_the_roadmap_inside_and_nothing_private(clie
     assert "paper_id" not in page and str(mine["id"]) not in str(item.get("paper_id", ""))
 
 
-def test_importing_a_shared_roadmap_makes_a_goal_ready_to_add(client):
+def test_importing_a_shared_roadmap_sets_up_the_goal_with_its_papers(client, monkeypatch):
+    from papers import roadmap
+    monkeypatch.setattr(roadmap, "fetch_pdfs", lambda ids: None)  # no downloads in tests
     tid = goal(client)
     client.put(f"/api/topics/{tid}/roadmap", json={"intro": "Path", "stages": [{"title": "Basics", "items": [PAPER]}]})
     page = client.get(f"/api/topics/{tid}/roadmap/share").text
     r = client.post("/api/roadmaps/import", files={"file": ("roadmap.html", page.encode(), "text/html")}).json()
     plan = client.get(f"/api/topics/{r['topic_id']}/roadmap").json()
-    assert r["goal"] == "Learn transformers" and plan["intro"] == "Path" and plan["stages"][0]["items"][0]["paper_id"] is None
-    added = client.post(f"/api/topics/{r['topic_id']}/roadmap/add", json={"papers": [PAPER["external_id"]]}).json()
-    assert added["stages"][0]["items"][0]["paper_id"]  # the usual flow from here
+    assert r["goal"] == "Learn transformers" and plan["intro"] == "Path" and (r["papers"], r["added"]) == (1, 1)
+    pid = plan["stages"][0]["items"][0]["paper_id"]
+    assert pid and client.get(f"/api/papers/{pid}").json()["topic_id"] == r["topic_id"]  # the goal is set up, papers in it
 
 
-def test_the_json_imports_too_and_junk_is_refused(client):
+def test_the_json_imports_too_and_junk_is_refused(client, monkeypatch):
+    from papers import roadmap
+    monkeypatch.setattr(roadmap, "fetch_pdfs", lambda ids: None)
     tid = goal(client)
     client.put(f"/api/topics/{tid}/roadmap", json={"stages": [{"title": "Basics", "items": [PAPER]}]})
     data = client.get(f"/api/topics/{tid}/roadmap/share?format=json").content

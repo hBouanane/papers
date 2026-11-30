@@ -171,7 +171,7 @@ export function shareRoadmap(goalId, plan, name = "") {
       <a class="share-option" href="/api/topics/${goalId}/roadmap/share" download>
         <span class="share-option-icon">${icon("download", 20)}</span>
         <span><strong>Download it as a page</strong><span>Send the file to anyone. It opens in any browser, and with Papers
-          it can be imported as a goal (Goals, Import a roadmap).</span></span></a>
+          it can be imported: the goal, its roadmap and its papers are set up in one go.</span></span></a>
       <button type="button" class="share-option" data-copy>
         <span class="share-option-icon">${icon("copy", 20)}</span>
         <span><strong>Copy it as text</strong><span>A list with links, to paste in a message, a post or your notes.</span></span></button>
@@ -206,7 +206,7 @@ export function importRoadmap() {
       const r = await fetch("/api/roadmaps/import", { method: "POST", body });
       const data = await r.json();
       if (!r.ok) throw new Error(data.detail || "That roadmap couldn't be imported.");
-      toast(`Imported "${data.goal}". Tick the papers you want and add them.`);
+      toast(`Imported "${data.goal}" with its ${data.papers === 1 ? "paper" : `${data.papers} papers`}. Their PDFs are downloading.`);
       go(`/goals/${data.topic_id}`);
     } catch (err) { toast(err.message); }
   };

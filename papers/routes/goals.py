@@ -151,14 +151,18 @@ def share_roadmap(topic_id: int, format: str = "page"):
 
 
 @router.post("/roadmaps/import")
-def import_roadmap(file: UploadFile):
-    """A roadmap someone shared (the page or its JSON) becomes a new goal with that roadmap."""
+def import_roadmap(file: UploadFile, background: BackgroundTasks):
+    """A roadmap someone shared (the page or its JSON) becomes a new goal, set up: the roadmap, and its papers in the
+    goal (the ones you already have are moved in when they're in no goal yet). Their PDFs download in the background."""
     try:
         data = roadmap_share.read(file.file.read(2_000_000))
     except ValueError as e:
         raise HTTPException(400, str(e))
     topic_id = roadmap_share.import_shared(data)
-    return {"topic_id": topic_id, "goal": data["goal"]}
+    keys = [i["external_id"] or i["title"] for s in data["stages"] for i in s["items"]]
+    _, to_fetch = roadmap.add(topic_id, keys)
+    background.add_task(roadmap.fetch_pdfs, to_fetch)
+    return {"topic_id": topic_id, "goal": data["goal"], "papers": len(keys), "added": len(to_fetch)}
 
 
 @router.get("/papers/{paper_id}/bibtex", response_class=PlainTextResponse)

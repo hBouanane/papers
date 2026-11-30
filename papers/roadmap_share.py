@@ -7,6 +7,7 @@ from a link (arXiv, DOI, Semantic Scholar). `edit()` takes the whole roadmap as 
 Sharing: Papers runs on your own computer, so a roadmap is shared as a file. One file does both jobs: it's a page
 anyone can open in a browser to read the roadmap (with links to every paper), and Papers can import it (Goals,
 Import a roadmap) as a new goal with that roadmap, ready to add the papers. The roadmap is inside the page as JSON.
+Importing sets the goal up: the roadmap, and all its papers in the goal, their PDFs downloading in the background.
 Nothing about your library goes in it: no notes, no progress, no file paths; only the papers' public details.
 """
 import html
@@ -143,7 +144,7 @@ def read(raw: bytes | str) -> dict:
 
 
 def import_shared(data: dict) -> int:
-    """A new goal with the shared roadmap; its papers are added when you tick them, like an AI roadmap's."""
+    """A new goal with the shared roadmap (its papers are then added to it: see the import route)."""
     with db.connect() as conn:
         topic_id = conn.execute("insert into topics (goal) values (?)", (data["goal"],)).lastrowid
     for s in data["stages"]:
@@ -221,8 +222,8 @@ footer strong {{ color:var(--heading); }}
 <p class="sum">{by}{count} paper{"s" if count != 1 else ""} in {n} stage{"s" if n != 1 else ""}{reading}</p>
 {"".join(stages)}
 <footer><strong>Follow it in Papers.</strong> Papers is a free reading companion for research papers. In Papers, open
-<em>Goals</em>, choose <em>Import a roadmap</em> and pick this file: it becomes a goal with this roadmap, and the papers
-you tick are added with their PDFs.</footer>
+<em>Goals</em>, choose <em>Import a roadmap someone shared</em> and pick this file: it becomes a goal with this roadmap
+and all its papers, their PDFs downloaded for you.</footer>
 </main>
 <script type="application/json" id="papers-roadmap">{embedded}</script>
 </body></html>
