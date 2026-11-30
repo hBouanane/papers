@@ -69,6 +69,12 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   const cite = citeHandler(r, views);
   let guide = null;
   const panel = setupPanel(r, { notes, cite, allowPages, onLibraryChanged: (kind) => libraryChanged(kind), onScreen: () => guide?.shown() });
+  // Asked about a part of a live figure: that part comes with the next question, in the Ask panel.
+  try {
+    const asked = JSON.parse(sessionStorage.getItem(`papers.ask.${id}`) || "null");
+    sessionStorage.removeItem(`papers.ask.${id}`);
+    if (asked?.text) setTimeout(() => panel.attach(asked.text, asked.label), 300);
+  } catch { /* nothing asked */ }
   guide = setupGuide(r, {
     cite, toPaper: () => views.toPaper(), onShown: () => { vocab.refresh(); views.refreshJump(); },
     onChange: () => panel.chat.redraw(), // the guide on screen isn't repeated in the chat beside it

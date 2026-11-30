@@ -309,12 +309,12 @@ async function drawFigure(stage, spec, ctx) {
     }
   };
   stage.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".figure-box")) { e.preventDefault(); e.target.click(); } };
-  if (kind === "figure") liveIn(stage, fig);
+  if (kind === "figure") liveIn(stage, fig, ctx);
 }
 
 // A figure in an answer or the guide, alive (papers/live_figures.py): when it has a live version, Picture and Live
 // switch between the two right there; when it hasn't, a link opens the figure to bring it to life.
-async function liveIn(stage, fig) {
+async function liveIn(stage, fig, ctx = {}) {
   const paper = Number(/\/papers\/(\d+)\//.exec(fig.url)?.[1]);
   if (!paper) return;
   let live;
@@ -338,8 +338,17 @@ async function liveIn(stage, fig) {
     <button type="button" role="tab" data-view="live" aria-selected="true">${icon("sparkle", 14)} Live</button>`;
   const box = document.createElement("div");
   box.className = "live-in-answer";
-  box.append(sealedPage(live.html, { live: true, title: `Figure ${fig.number}, live`,
-    font: getComputedStyle(document.documentElement).getPropertyValue("--ui") }));
+  const frame = sealedPage(live.html, { live: true, title: `Figure ${fig.number}, live`,
+    font: getComputedStyle(document.documentElement).getPropertyValue("--ui") });
+  box.append(frame);
+  // From the live figure: open the paper at a page it quotes, or ask about a part.
+  const heard = (e) => {
+    if (!frame.isConnected) return removeEventListener("message", heard);
+    const m = e.source === frame.contentWindow && e.data?.paperLive;
+    if (m?.page) ctx.onCite?.("page", `p. ${m.page}`, ctx);
+    if (m?.ask) ctx.askAbout?.(`In Figure ${fig.number}, ${m.label || "this part"}: `);
+  };
+  addEventListener("message", heard);
   const show = (which) => {
     bar.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === which)));
     picture.forEach((el) => (el.hidden = which === "live"));

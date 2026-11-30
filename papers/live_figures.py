@@ -42,59 +42,58 @@ Answer with only a ```json block, no other text:
            case they want it anyway)"}}"""
 
 BUILD = """Look at {name} with the look_at_figure tool, and read the text that explains it (search_paper,
-read_section): the method, its equations, its numbers. Then bring the figure to life: write ONE self-contained
-interactive page, as a ```page block, that a newcomer to the field learns from by playing with it. Think of the best
-explorable explanations (distill.pub, Bret Victor's Explorable Explanations): the reader changes something and sees
-why the paper works, not a decoration.
+read_section): the method, its equations, its numbers, and the exact sentences that describe each part. Then bring the
+figure to life for someone new to the field, who finds the paper hard: they should come away understanding how it
+works and why, the way a great teacher with a whiteboard would make them understand.
 
 What it should let them do: {plan}
 
-It needs all three of these, connected to each other:
-1. The figure, redrawn. The same parts, labels, layout and direction of flow as the original, as SVG shapes. Every
-   important part is a <g class="part" data-part="..."> the reader can point at or tap: it lights up (class "on")
-   and the side panel shows its card: what it is in plain words, what goes in and what comes out (with sizes or
-   units when the paper gives them), and the paper's formula or number for it.
-2. A walkthrough. Back, Play and Next go through the figure in the order things happen; each step lights the parts
-   involved (add class "dim" to the svg so the others fade) and says, in a sentence or two, what happens there and
-   shows what the data looks like at that point (for example a short sentence becoming numbers; a concentration
-   rising; a signal passing a checkpoint). Not a dot moving along the arrows: show what changes and why.
-3. A live demo that really computes, with the paper's own equations on small made-up data, and updates the moment
-   the reader changes something. Choose what shows the paper's key point; for example:
-   - attention: pick a word, see its attention weights over the sentence as a heatmap or bars (softmax of scores);
-     a step slider for generating word by word, with the mask hiding later words;
-   - a convolution or filter: drag over an input grid, see the output it produces;
-   - a chemical reaction or pathway: concentrations over time from the rate law, or switch off one protein and see
-     which signals downstream go quiet;
-   - physics: move a slider for a parameter and watch the trajectory, field or equilibrium change;
-   - economics or ecology: shift a curve with a tax, a price or a rate and see the new equilibrium or population;
-   - medicine or biology: change a dose and see the response curve, or step through a protocol's arms;
-   - statistics or an experiment: change the sample size or the effect and see the estimate and its interval.
-   Label example values as illustrative. Pointing at something in the demo lights the matching part of the figure.
+Papers provides the layout, the controls (Back, Play, Next), the cards, the look (light and dark), and the behaviour
+(pointing at and clicking parts, data moving along the arrows, predict-then-see, asking about a part). You write
+three things, as ONE ```page block:
 
-Layout, so everything is seen at once with no scrolling (the page fills a frame about 1150 x 650 pixels; on a phone it
-stacks). Use exactly this structure and these class names; their look (the app's own buttons, cards, sliders, chips,
-colours, light and dark) is provided, so don't restyle them:
-<div class="live">
-  <div class="live-figure"><svg viewBox="..." preserveAspectRatio="xMidYMid meet"> the figure </svg></div>
-  <div class="live-side">
-    <h1 class="live-title">short title</h1><p class="live-hint">what to try first, in one line</p>
-    <div class="controls"><button class="btn">Back</button><button class="btn primary">Play</button>
-      <button class="btn">Next</button><span class="steps">one <i> per step, the current one class "on"</span></div>
-    <div class="card"> the current step, or the card of the part pointed at (h3 + p, formulas in <div class="formula">) </div>
-    <div class="card"> <div class="label">Try it</div> the live demo: sliders as <label class="slider"><span>Name
-      <b>value</b></span><input type="range"></label>, choices as <button class="chip"> (class "on" when chosen),
-      small SVG charts or tables </div>
-  </div>
-</div>
-The figure's SVG scales to fit its box: give it a viewBox, never a fixed pixel height. Keep the side panel short
-enough to fit: short text, one demo.
+1. The figure, redrawn as one <svg viewBox="..."> with the same parts, labels, layout and direction of flow as the
+   original. Every part the reader should know is a <g class="part" data-part="an-id"> (its shapes and its label
+   inside). Every arrow that data, a signal or a substance travels along is a <path class="wire" data-wire="an-id"
+   d="..."> (a path, not a line, so things can move along it), drawn in the direction of travel, with an arrowhead
+   from a <marker>. Fills: soft colours from the original, with fill-opacity about .35 so labels stay readable in
+   light and dark; strokes and text in var(--text) or var(--heading). No filters, glows or shadows. The viewBox holds
+   the whole drawing. Never set a pixel width or height on the svg.
 
-Technical: plain HTML with a <style> for your own SVG shapes and a <script>, vanilla JavaScript. No network: no
-fetch, no external images or fonts (scripts only from https://cdn.jsdelivr.net, and only if truly needed). Colours
-from the CSS variables --ink (the accent), --ink-tint, --text, --heading, --muted, --line, --bg and --raised, so it
-suits light and dark; a few soft extra fills for kinds of parts are fine, but no green. Short, smooth transitions
-(0.2 to 0.4 s). Under 700 lines. Make sure the script runs without errors: no undefined variables, every element
-you look up exists.
+2. What to say, as <script type="application/json" id="live">:
+   {{"title": "short title", "hint": "what to try first, one line",
+     "intro": "two sentences: what this figure is about and what the reader will see happen",
+     "parts": {{"an-id": {{"title": "name", "text": "what it is and why it's there, in plain words, 1 to 3 sentences",
+                         "io": "what goes in → what comes out (sizes or units when the paper gives them)",
+                         "formula": "the paper's formula for it, in plain text, if any",
+                         "quote": {{"text": "a short exact sentence from the paper about it", "page": 3}}}}}},
+     "steps": [{{"title": "what happens", "text": "2 or 3 plain sentences: what happens here and why it matters",
+                "parts": ["ids lit at this step"], "flow": ["wire ids, in order, that the data travels now"],
+                "data": "what the data looks like right now, concretely (for example: 'the cat sat' → 3 vectors of 512
+                         numbers)", "quote": {{"text": "exact sentence", "page": 4}},
+                "predict": {{"question": "a question to think about before reading on", "choices": ["a", "b", "c"],
+                            "answer": 1, "why": "why that's right, in a sentence or two"}}}}],
+     "demo": {{"title": "Try it: short name", "hint": "what to change and what to look for"}}}}
+   6 to 12 steps, following one concrete example from start to end (the same example throughout: one sentence, one
+   patient, one molecule, one market), in the order things really happen; every step has a flow when something
+   moves. A predict question on the 2 or 3 steps where intuition usually goes wrong, not on every step. Quotes are
+   exact sentences from the paper (check them with read_section), with their page; leave quote out when you aren't
+   sure.
+
+3. A demo that really computes, as <script> function liveDemo(box, api) {{ ... }} </script>: it builds a small
+   interactive calculation into box with the paper's own equations on small made-up numbers, and updates the moment
+   the reader changes something. Use sliders (<label class="slider"><span>name <b>value</b></span><input
+   type="range"></label>), choices (<button class="chip">, class "on" when chosen), and small SVG charts or tables;
+   api.light(["part ids"]) lights parts of the figure from the demo, api.onStep(fn) tells you the step (index, step).
+   Choose what shows the paper's key point; for example: attention weights for a chosen word, with a mask slider; a
+   filter sliding over an input grid; concentrations over time from a rate law, or a protein switched off and the
+   signals downstream going quiet; a trajectory changing with a physical parameter; an equilibrium moving with a tax
+   or a rate; a dose-response curve; an estimate and its interval as the sample grows. Say example values are
+   illustrative. Keep it small enough to fit beside the steps.
+
+Vanilla JavaScript, no network, no external images or fonts. No green. Your own <style> only for the svg's shapes
+(fills, strokes, text sizes), never for layout, buttons or cards. Under 600 lines. The script must run without
+errors: no undefined variables; every id in steps and flows exists in the svg.
 
 Answer with only the ```page block."""
 
@@ -127,6 +126,9 @@ def _keep(paper_id: int, kind: str, number: int, data: dict) -> None:
     path.write_text(json.dumps(data), encoding="utf-8")
 
 
+from contextvars import ContextVar  # noqa: E402
+
+_USAGE: ContextVar[list | None] = ContextVar("live_usage", default=None)  # what this figure's check and build cost
 _working: dict[tuple, str] = {}  # (paper, kind, number) -> "checking" or "building"
 _lock = threading.Lock()
 
@@ -178,6 +180,8 @@ def start(paper_id: int, kind: str, number: int, anyway: bool = False, again: bo
 def _work(key: tuple, data: dict, anyway: bool) -> None:
     paper_id, kind, number = key
     data.pop("error", None)
+    spent: list[dict] = []
+    _USAGE.set(spent)
     try:
         paper = get_paper(paper_id)
         if not data.get("verdict"):
@@ -192,6 +196,9 @@ def _work(key: tuple, data: dict, anyway: bool) -> None:
         from papers.ai.errors import plain
         data["error"] = plain(str(e))
     finally:
+        if spent:
+            total = {k: sum(u.get(k) or 0 for u in spent) for k in ("input", "cache_write", "cache_read", "output", "cost_usd")}
+            data["usage"] = {**total, "cost_usd": round(total["cost_usd"], 4), "calls": len(spent)}
         _keep(*key, data)
         _working.pop(key, None)
 
@@ -202,7 +209,13 @@ def _ask(paper: dict, kind: str, number: int, request: str) -> str:
     from papers.agent import tools
     turns = [{"role": "user", "kind": "ask", "content": request, "attachments": []}]
     text, steps = [], []
-    for piece in agent.run(paper, turns, figures=figures.known(paper["id"])):
+    sink = _USAGE.get()
+    token = agent.USAGE.set(sink if sink is not None else [])
+    try:
+        pieces = list(agent.run(paper, turns, figures=figures.known(paper["id"])))
+    finally:
+        agent.USAGE.reset(token)
+    for piece in pieces:
         if isinstance(piece, agent.Step):
             if piece.state == "done":
                 steps.append({"name": piece.name, "summary": piece.summary})

@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 
 import httpx
@@ -23,6 +24,15 @@ from papers.agent import tools
 from papers.ai import anthropic_api, claude_code, openai_compat, providers
 from papers.ai.errors import AIError
 from papers.ai.streaming import Thinking, ThinkTags, as_transcript
+
+# Where a caller collects what a run cost (tokens, and dollars when the provider says): set it to a list, run, read it.
+USAGE: ContextVar[list | None] = ContextVar("agent_usage", default=None)
+
+
+def _count(**usage) -> None:
+    if (sink := USAGE.get()) is not None:
+        sink.append({k: v for k, v in usage.items() if v is not None})
+
 
 MAX_STEPS = 8  # tool calls per answer; then it must answer with what it has
 MAX_ACTIONS = 5  # notes, highlights, words and papers added per answer
@@ -212,6 +222,9 @@ def _anthropic(paper: dict, system: list[dict], messages: list[dict]):
                     elif event.type == "content_block_delta" and event.delta.type == "thinking_delta":
                         yield Thinking(event.delta.thinking)
                 final = stream.get_final_message()
+                if u := getattr(final, "usage", None):
+                    _count(input=u.input_tokens, output=u.output_tokens, cache_read=getattr(u, "cache_read_input_tokens", None),
+                           cache_write=getattr(u, "cache_creation_input_tokens", None))
         except TypeError as e:
             raise AIError(anthropic_api.NOT_SET_UP) from e
         except anthropic_api.sdk().APIError as e:
@@ -291,8 +304,13 @@ def _claude_code(paper: dict, system: list[dict], messages: list[dict]):
                         if marker := ACTION_MARK.search(text):  # the MCP server reports what it changed
                             yield Action({**json.loads(marker.group(1)), "paper_id": paper["id"]})
                         wrote = False  # text after a tool call starts a new paragraph
-            elif kind == "result" and event.get("is_error"):
-                raise claude_code._error(event.get("result"))
+            elif kind == "result":
+                u = event.get("usage") or {}
+                _count(input=u.get("input_tokens"), cache_write=u.get("cache_creation_input_tokens"),
+                       cache_read=u.get("cache_read_input_tokens"), output=u.get("output_tokens"),
+                       cost_usd=event.get("total_cost_usd"), turns=event.get("num_turns"))
+                if event.get("is_error"):
+                    raise claude_code._error(event.get("result"))
         if proc.wait(timeout=60) and not wrote:
             err = proc.stderr.read().strip()[:300]
             if err:

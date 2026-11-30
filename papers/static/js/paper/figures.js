@@ -95,7 +95,19 @@ export function showFigure(p, f) {
     try { frame = null; draw(await api(`/papers/${p.id}/figures/${key}/live`, { method: "POST", json: body })); }
     catch (e) { say(`<span class="live-mark is-bad">${icon("alert", 18)}</span><div><p>${esc(e.message)}</p></div>`); }
   };
-  const close = () => { clearTimeout(timer); view.remove(); removeEventListener("keydown", onKey); removeEventListener("route", close); removeEventListener("popstate", close); };
+  // From the live figure: open the paper at a page it quotes, or ask about a part (in the reader's Ask panel).
+  const heard = (e) => {
+    const m = frame && e.source === frame.contentWindow && e.data?.paperLive;
+    if (!m) return;
+    try {
+      if (m.page) sessionStorage.setItem(`papers.page.${p.id}`, m.page);
+      if (m.ask) sessionStorage.setItem(`papers.ask.${p.id}`, JSON.stringify({ text: m.ask, label: `Figure ${f.number}: ${m.label || "a part"}` }));
+    } catch { /* the reader opens anyway */ }
+    close();
+    go(`/papers/${p.id}/read`);
+  };
+  addEventListener("message", heard);
+  const close = () => { clearTimeout(timer); view.remove(); removeEventListener("message", heard); removeEventListener("keydown", onKey); removeEventListener("route", close); removeEventListener("popstate", close); };
   const onKey = (e) => e.key === "Escape" && close();
   view.onclick = (e) => {
     if (e.target === view || e.target.closest("[data-close]")) close();
