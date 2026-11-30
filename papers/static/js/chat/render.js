@@ -13,6 +13,7 @@
 import { script, VENDOR } from "../vendor.js";
 import { esc } from "../core.js";
 import { iconButton } from "../icons.js";
+import { sealedPage } from "../components/sealed.js";
 
 const [{ Marked }, { default: DOMPurify }, { default: katex }] = await Promise.all([
   import(`${VENDOR}/marked/marked.esm.js`),
@@ -310,37 +311,16 @@ async function drawFigure(stage, spec, ctx) {
   stage.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".figure-box")) { e.preventDefault(); e.target.click(); } };
 }
 
-// A page the model wrote (```page, only when Settings allows it): run in a sealed frame. The frame can't reach the
-// app, your files or the network (no same-origin, a Content-Security-Policy with no connections); scripts may load
-// only from the jsdelivr CDN. Otherwise the code is shown, not run.
-const PAGE_POLICY = "default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; "
-  + "img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
-
+// A page the model wrote (```page, only when Settings allows it): run in a sealed frame (components/sealed.js).
+// Otherwise the code is shown, not run.
 function drawPage(stage, html, ctx) {
   if (!ctx.allowPages) {
     stage.innerHTML = `<details class="visual-failed"><summary>An interactive page the AI wrote. Turn on "Interactive pages" in
       Settings to run it (in a sealed frame).</summary><pre>${esc(html.slice(0, 4000))}</pre></details>`;
     return;
   }
-  const theme = `<style>:root{color-scheme:${dark() ? "dark" : "light"};--ink:${css("--ink")};--text:${css("--graphite")};--muted:${css("--pencil")};
-    --line:${css("--line")};--bg:${css("--sheet")}}body{margin:0;padding:12px;font:15px/1.5 system-ui,sans-serif;color:var(--text);background:var(--bg)}</style>`;
-  const doc = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${PAGE_POLICY}">${theme}</head>
-    <body>${html}<script>{const s=()=>parent.postMessage({paperPageHeight:document.documentElement.scrollHeight},"*");
-      addEventListener("load",s);new ResizeObserver(s).observe(document.body)}<\/script></body></html>`;
-  const frame = document.createElement("iframe");
-  frame.className = "visual-page";
-  frame.setAttribute("sandbox", "allow-scripts");
-  frame.setAttribute("referrerpolicy", "no-referrer");
-  frame.title = "Interactive page";
-  frame.srcdoc = doc;
   stage.innerHTML = "";
-  stage.append(frame);
-  const resize = (e) => {
-    if (e.source === frame.contentWindow && Number.isFinite(e.data?.paperPageHeight)) {
-      frame.style.height = `${Math.min(Math.max(e.data.paperPageHeight, 120), 900)}px`;
-    }
-  };
-  addEventListener("message", resize);
+  stage.append(sealedPage(html));
 }
 
 // Two figures side by side (```compare, made with the compare_with_figure tool and checked on the server): the parts

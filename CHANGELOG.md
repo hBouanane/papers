@@ -2,6 +2,15 @@
 
 What changed in each release. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- **Bring a figure to life**: open a figure and choose *Bring it to life*. The AI first looks at it and says whether a
+  live version would help: a process, a mechanism, an architecture or a model with quantities to change usually
+  does; a photo or a simple chart usually doesn't, and then it says why and lets you make it anyway. The live
+  version redraws the figure with parts you can point at, and lets you step through it, move sliders or switch
+  conditions, in any field. It's made once, in the background, and kept; *Picture* and *Live* switch between the two.
+  Needs a model that can see figures (Claude can).
+
 ## 0.6.0rc1
 
 - **Send to Papers, a browser extension** (`extension/`): one click adds the paper you're looking at (arXiv, a

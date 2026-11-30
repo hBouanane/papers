@@ -1,9 +1,10 @@
-"""The figure quiz (papers/figure_parts.py)."""
+"""The figure quiz (papers/figure_parts.py), and figures brought to life (papers/live_figures.py)."""
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
 
-from papers import figure_parts
+from papers import figure_parts, figures, live_figures
 from papers.store import get_paper
 
 router = APIRouter(prefix="/api", tags=["figures"])
@@ -35,3 +36,31 @@ def figure_quiz(skip: str = ""):
     return picked
 
 
+
+
+class LiveIn(BaseModel):
+    anyway: bool = False  # make it even though the AI advised against it
+    again: bool = False  # make a new one
+
+
+def _figure_or_404(paper_id: int, kind: str, number: int) -> None:
+    get_paper(paper_id)
+    if not (figures.folder(paper_id) / figures.image_name(kind, number)).exists():
+        raise HTTPException(404, "No such figure")
+
+
+@router.get("/papers/{paper_id}/figures/{kind}-{number}/live")
+def live_status(paper_id: int, kind: Literal["figure", "table"], number: int):
+    """Where this figure's live version is (none, checking, building, not_worth, ready, failed), with the page."""
+    _figure_or_404(paper_id, kind, number)
+    return live_figures.status(paper_id, kind, number)
+
+
+@router.post("/papers/{paper_id}/figures/{kind}-{number}/live")
+def live_start(paper_id: int, kind: Literal["figure", "table"], number: int, body: LiveIn):
+    """Look at the figure, and bring it to life if that's worth it (or if asked anyway). Goes on in the background."""
+    _figure_or_404(paper_id, kind, number)
+    try:
+        return live_figures.start(paper_id, kind, number, anyway=body.anyway, again=body.again)
+    except live_figures.CantDo as e:
+        raise HTTPException(409, str(e))

@@ -190,3 +190,23 @@
 .ready-why { grid-column: 2 / -1; display: grid; gap: 6px; justify-items: start; font-size: 13px; color: var(--pencil); line-height: 1.45; }
 .ready-why .button { display: inline-flex; align-items: center; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { .is-working .ready-mark svg { animation: none; } }
+
+/* A figure brought to life (paper/figures.js, papers/live_figures.py): Picture / Live, and how it's going. */
+.live-switch { justify-self: start; display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--raised); }
+.live-switch button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--pencil); font: 700 13.5px var(--ui); cursor: pointer; transition: background .15s, color .15s; }
+.live-switch button[aria-selected="true"] { background: var(--sheet); color: var(--heading); box-shadow: var(--shadow-soft); }
+.live-switch button[aria-selected="true"] .icon { color: var(--ink); }
+.lightbox-stage { min-height: 120px; animation: pane-in .25s ease-out; }
+.lightbox-stage.is-live .visual-page { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); }
+.live-note { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: var(--ink-tint);
+  color: var(--graphite); animation: pane-in .25s ease-out; }
+.live-note strong { color: var(--heading); }
+.live-note p { margin: 2px 0 0; font-size: 14px; line-height: 1.5; }
+.live-note .spinner { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-top-color: var(--ink); animation: ready-turn .8s linear infinite; }
+.live-mark { color: var(--ink); flex-shrink: 0; margin-top: 1px; }
+.live-mark.is-bad { color: var(--miss); }
+.live-buttons { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.live-go .icon { color: currentColor; }
+@media (prefers-reduced-motion: reduce) { .live-note .spinner { animation-duration: 2s; } }
