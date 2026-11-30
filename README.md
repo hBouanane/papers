@@ -150,6 +150,12 @@ python -m venv .venv
 .venv/Scripts/papers
 ```
 
+### The browser extension
+
+*Send to Papers* adds the paper you're looking at (arXiv, a journal's page, a PDF) to your library in one click, or
+from the right-click menu. It works with the Papers running on your computer. See
+[extension/README.md](extension/README.md) to install it.
+
 ## Where everything is kept
 
 Settings › *Where everything is kept* shows all of it, with sizes:

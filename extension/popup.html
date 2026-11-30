@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Send to Papers</title>
+  <style>
+    :root { --bg: #fff; --text: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea; --accent: #2563eb; --bad: #b42318; --good: #067647; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #1c1c1e; --text: #f2f2f7; --muted: #a1a1a6; --line: #3a3a3c; --accent: #6b9bff; --bad: #ff8a80; --good: #6ee7a8; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; width: 320px; padding: 16px; background: var(--bg); color: var(--text);
+           font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    header img { width: 22px; height: 22px; }
+    header strong { font-size: 15px; }
+    .page { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+    .page-title { font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .page-url { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    button, a.button { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: var(--accent);
+           color: #fff; font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    [hidden] { display: none !important; }
+    .status { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .status.bad { color: var(--bad); }
+    .status.good { color: var(--good); }
+    .status code { font-size: 12px; }
+    a.button { margin-top: 10px; }
+    footer { margin-top: 12px; font-size: 12px; color: var(--muted); }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header><img src="icons/icon-48.png" alt=""><strong>Send to Papers</strong></header>
+  <div class="page"><div class="page-title" id="title">…</div><div class="page-url" id="url"></div></div>
+  <button id="send" type="button">Add to my library</button>
+  <p class="status" id="status" role="status"></p>
+  <div id="after"></div>
+  <footer id="where"></footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

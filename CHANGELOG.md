@@ -4,6 +4,11 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
+- **Send to Papers, a browser extension** (`extension/`): one click adds the paper you're looking at (arXiv, a
+  journal's page, a PDF) to your library, or right-click a page or a link. It uses the Papers running on your
+  computer, and downloads a PDF with your browser's access when the publisher needs you signed in. Load it
+  unpacked in Chrome, Edge or Brave; see `extension/README.md`.
+
 - **Back to the browser**: `papers` opens Papers in a tab of your browser again and runs until Ctrl+C, as before
   0.5; the first-run setup no longer offers a desktop icon. A window of its own is still there for those who want
   it (`papers --app`, and `papers shortcut` for an icon that opens it), but it isn't the default any more: it was
