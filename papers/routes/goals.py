@@ -1,9 +1,9 @@
 """Goals (stored as "topics"): what you're working on, papers found for it, and BibTeX exports."""
-from fastapi import APIRouter, BackgroundTasks, HTTPException
-from fastapi.responses import PlainTextResponse
+from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel
 
-from papers import bibtex, db, library, llm, roadmap, scholar
+from papers import bibtex, db, library, llm, roadmap, roadmap_share, scholar
 from papers.store import get_paper
 
 router = APIRouter(prefix="/api", tags=["goals"])
@@ -105,6 +105,60 @@ def add_from_roadmap(topic_id: int, body: RoadmapAdd, background: BackgroundTask
         raise HTTPException(400, str(e))
     background.add_task(roadmap.fetch_pdfs, to_fetch)
     return {**plan, "added": len(to_fetch)}
+
+
+class RoadmapEdit(BaseModel):
+    intro: str = ""
+    stages: list[dict] = []  # [{title, why, items: [paper, ...]}], in order
+
+
+class RoadmapPaperIn(BaseModel):
+    link: str = ""
+    paper_id: int | None = None
+
+
+@router.put("/topics/{topic_id}/roadmap")
+def edit_roadmap(topic_id: int, body: RoadmapEdit):
+    """Keep the roadmap as you designed it: its intro, stages and papers, in this order."""
+    topic = topic_or_404(topic_id)
+    return roadmap_share.edit(topic_id, topic["goal"], body.model_dump())
+
+
+@router.post("/roadmap-paper")
+def roadmap_paper(body: RoadmapPaperIn):
+    """A paper to put in a roadmap you're designing: one of yours, or found from a link."""
+    try:
+        return roadmap_share.paper_for(body.link, body.paper_id)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.get("/topics/{topic_id}/roadmap/share")
+def share_roadmap(topic_id: int, format: str = "page"):
+    """The roadmap as a file to share: a page anyone can open, which Papers can import (or its JSON)."""
+    topic_or_404(topic_id)
+    try:
+        data = roadmap_share.shared(topic_id, db.setting("name") or "")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    from urllib.parse import quote
+    name = (library.safe_name(data["goal"])[:80] or "Reading") + " - roadmap." + ("json" if format == "json" else "html")
+    # Any language in the file's name: the plain one for old browsers, the UTF-8 one for the rest.
+    disposition = {"Content-Disposition": f"attachment; filename=\"roadmap.{name.rsplit('.', 1)[1]}\"; filename*=UTF-8''{quote(name)}"}
+    if format == "json":
+        return JSONResponse(data, headers=disposition)
+    return HTMLResponse(roadmap_share.page(data), headers=disposition)
+
+
+@router.post("/roadmaps/import")
+def import_roadmap(file: UploadFile):
+    """A roadmap someone shared (the page or its JSON) becomes a new goal with that roadmap."""
+    try:
+        data = roadmap_share.read(file.file.read(2_000_000))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    topic_id = roadmap_share.import_shared(data)
+    return {"topic_id": topic_id, "goal": data["goal"]}
 
 
 @router.get("/papers/{paper_id}/bibtex", response_class=PlainTextResponse)

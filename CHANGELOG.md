@@ -2,6 +2,15 @@
 
 What changed in each release. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- **Design your own roadmap**: on a goal, *Design your own* (or *Edit* on a roadmap the AI made) turns the roadmap
+  into a form: name the stages and say what each gives, put papers in the order to read them (from your library or
+  an arXiv, DOI or Semantic Scholar link), and add why to read each and about how long it takes.
+- **Share a roadmap**: *Share* downloads the roadmap as one page anyone can open in a browser, with links to every
+  paper, or copies it as text. Only the papers' public details go in it. Someone with Papers can import the page
+  (Goals, *Import a roadmap someone shared*): it becomes a goal with that roadmap, ready to add the papers.
+
 ## 0.6.0rc1
 
 - **Send to Papers, a browser extension** (`extension/`): one click adds the paper you're looking at (arXiv, a

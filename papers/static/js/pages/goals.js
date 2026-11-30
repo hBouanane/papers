@@ -4,6 +4,8 @@ import { addPaperControl, api, app, bindAddPaper, bindRows, busy, cite, esc, go,
 import { cover, drawCovers } from "../covers.js";
 import { coverFan, looseCard, paperCard, plural, shorten } from "./shared.js";
 import { sampleCover } from "./welcome.js";
+import { editRoadmap, importRoadmap, shareRoadmap } from "./roadmap-editor.js";
+import { icon } from "../icons.js";
 
 // ---------- Goals ----------
 // Goals to start from, for a first goal.
@@ -77,6 +79,7 @@ export async function goalsPage(stale) {
     <div class="page-head">
       <h1 class="page-title">Goals</h1>
       <p class="lede">Say what you're trying to understand. Papers finds the papers for it and puts them in reading order.</p>
+      <button type="button" class="button quiet import-roadmap" id="import-roadmap">${icon("upload", 16)} Import a roadmap someone shared</button>
     </div>
     <form class="sheet goal-finder${first ? "" : " gf-solo"}" id="goal-form">
       <div class="gf-form">
@@ -121,6 +124,7 @@ export async function goalsPage(stale) {
     app.querySelector("#goal").value = pick.textContent;
     app.querySelector("#goal").focus();
   });
+  app.querySelector("#import-roadmap").onclick = importRoadmap;
   app.querySelector("#goal-form").onsubmit = (e) => {
     e.preventDefault();
     const search = !e.submitter?.hasAttribute("data-plain"); // "Create without searching" only makes the goal
@@ -184,7 +188,7 @@ export async function goalPage(id, stale) {
     <section class="section rm-section${plan ? "" : " no-plan"}${papers.length ? "" : " goal-empty"}" id="rm-section">
       <div class="section-bar">
         <h2>Reading roadmap</h2>
-        <span class="bar-actions"><button class="button quiet" id="find">Just search</button>
+        <span class="bar-actions"><span id="rm-own" class="rm-own"></span><button class="button quiet" id="find">Just search</button>
           <button class="button${plan ? " secondary" : ""}" id="make-roadmap">${plan ? "Make a new roadmap" : "Suggest a roadmap"}</button></span>
       </div>
       <div id="roadmap">${plan ? roadmapHtml(plan, byId) : `<div class="sheet rm-start">
@@ -193,7 +197,8 @@ export async function goalPage(id, stale) {
           <p class="hint">Papers searches Semantic Scholar and OpenAlex, finds the papers the field is built on, and puts the best in the order to read them: the basics
             first, then the core, then the newest work. You pick which to add; their PDFs are downloaded for you.</p>
           <div class="rm-start-actions"><button class="button" data-go="roadmap">Suggest a roadmap</button>
-            <button class="button secondary" data-go="find">Just search</button></div>
+            <button class="button secondary" data-go="find">Just search</button>
+            <button class="button quiet" data-act="design">${icon("edit", 16)} Design your own</button></div>
           <p class="hint">Or skip this and add your own papers with <strong>Add paper</strong>.</p></div>
         <div class="rm-start-show" aria-hidden="true">${stagesPicture()}</div></div>`}</div>
       <div id="suggestions"></div>
@@ -249,7 +254,37 @@ export async function goalPage(id, stale) {
   });
   const known = new Set(all.map((p) => p.external_id).filter(Boolean));
   // ----- The reading roadmap -----
+  const section = app.querySelector("#rm-section");
+  const settingsName = await api("/settings").then((x) => x.name || "").catch(() => "");
   const roadmapBox = app.querySelector("#roadmap");
+  let current = plan; // the roadmap as it is now (made, edited or imported)
+  // Edit and Share, once there's a roadmap with papers in it.
+  const drawOwn = () => {
+    const has = current?.stages?.some((s) => s.items.length);
+    app.querySelector("#rm-own").innerHTML = current ? `<button type="button" class="button quiet" data-act="design">${icon("edit", 16)} Edit</button>
+      ${has ? `<button type="button" class="button quiet" data-act="share">${icon("share", 16)} Share</button>` : ""}` : "";
+  };
+  const showPlan = (made, enter = false) => {
+    current = made;
+    section.classList.toggle("no-plan", !made);
+    roadmapBox.innerHTML = roadmapHtml(made, byId, enter);
+    drawCovers(roadmapBox);
+    drawOwn();
+    countChosen();
+  };
+  const design = () => {
+    section.classList.remove("no-plan");
+    app.querySelector("#rm-own").innerHTML = "";
+    editRoadmap(roadmapBox, id, current, (saved) => {
+      if (saved) showPlan(saved);
+      else { drawOwn(); drawCovers(roadmapBox); }
+    });
+  };
+  section.addEventListener("click", (e) => {
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "design" && !e.target.closest(".rme")) design();
+    if (act === "share") shareRoadmap(id, current, settingsName);
+  });
   const redrawPapers = async () => {
     const list = await api(`/papers?topic_id=${id}`);
     app.querySelector("#goal-papers").hidden = !list.length;
@@ -283,7 +318,6 @@ export async function goalPage(id, stale) {
     const add = roadmapBox.querySelector("#roadmap-add");
     if (add) { add.disabled = !n; add.textContent = n ? `Add ${plural(n, "paper")} to this goal` : "Tick the papers you want"; }
   };
-  const section = app.querySelector("#rm-section");
   app.querySelector("#to-roadmap")?.addEventListener("click", () => section.scrollIntoView({ behavior: "smooth", block: "start" }));
   const makeButton = app.querySelector("#make-roadmap");
   const makeRoadmap = () => busy(makeButton, "Working…", async () => {
@@ -293,10 +327,8 @@ export async function goalPage(id, stale) {
       "Finding the papers the field is built on", "Putting the best papers in reading order"], "This takes up to a minute.");
     try {
       const made = await api(`/topics/${id}/roadmap`, { method: "POST" });
-      roadmapBox.innerHTML = roadmapHtml(made, byId, true);
-      drawCovers(roadmapBox);
+      showPlan(made, true);
       makeButton.classList.add("secondary");
-      countChosen();
       return true;
     } catch (err) {
       roadmapBox.innerHTML = err.status === 429 ? nothingFound("Reading roadmap", "roadmap", err.message)
@@ -305,6 +337,7 @@ export async function goalPage(id, stale) {
     finally { stop(); }
   }).then((made) => { if (made) makeButton.textContent = "Make a new roadmap"; });
   makeButton.onclick = makeRoadmap;
+  drawOwn();
   roadmapBox.addEventListener("change", countChosen);
   roadmapBox.addEventListener("click", (e) => {
     const pickAll = e.target.closest("[data-pick-all]");
@@ -317,8 +350,7 @@ export async function goalPage(id, stale) {
     if (add) busy(add, "Adding…", async () => {
       const chosen = [...roadmapBox.querySelectorAll("input[data-pick]:checked")].map((c) => c.dataset.pick);
       const r = await api(`/topics/${id}/roadmap/add`, { method: "POST", json: { papers: chosen } });
-      roadmapBox.innerHTML = roadmapHtml(r, byId);
-      drawCovers(roadmapBox);
+      showPlan(r);
       chosen.forEach((k) => known.add(k));
       toast(r.added ? `Added ${plural(r.added, "paper")}. Their PDFs are downloading; each is ready to read in a minute or two.`
         : "Added to this goal.");
@@ -438,6 +470,7 @@ function roadmapHtml(plan, byId = new Map(), enter = false) {
   const done = items.filter((i) => i.status === "read").length;
   return `<div class="roadmap${enter ? " rm-enter" : ""}">
     ${plan.stages.length ? `<div class="rm-top">
+      ${plan.shared_by ? `<p class="rm-shared">${icon("share", 14)} Shared by ${esc(plan.shared_by)}</p>` : ""}
       ${plan.intro ? `<p class="rm-intro">${esc(plan.intro)}</p>` : ""}
       <p class="rm-sum"><span><strong class="num">${items.length}</strong> ${items.length === 1 ? "paper" : "papers"}</span>
         ${plan.stages.length > 1 ? `<span><strong class="num">${plan.stages.length}</strong> stages</span>` : ""}
