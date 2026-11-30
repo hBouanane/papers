@@ -1,4 +1,5 @@
 // Settings: name, language, the AI model and what it can do, and where everything is kept. Everything saves as you change it.
+import { confirmAction } from "../components/confirm.js";
 import { combobox } from "../components/combobox.js";
 import { chooseFolder } from "../components/folderpicker.js";
 import { api, app, busy, empty, esc, loading, toast } from "../core.js";
@@ -320,7 +321,8 @@ export async function settingsPage(stale) {
   q("#data-move")?.addEventListener("click", (e) => busy(e.currentTarget, "Copying…", async () => {
     const path = await chooseFolder(store.data_dir);
     if (!path) return;
-    if (!confirm(`Copy your library to ${path} and use it from now on?\nThe old folder is left as it is; delete it yourself once you've checked.`)) return;
+    if (!(await confirmAction({ title: "Move your library here?", action: "Copy and use it",
+      body: `Your library is copied to ${path} and used from now on.\n\nThe old folder is left as it is; delete it yourself once you've checked.` }))) return;
     try {
       const moved = await api("/storage/move", { method: "POST", json: { path } });
       q("#data-dir").value = moved.data_dir;

@@ -1,4 +1,5 @@
 // Goals: what you're working on, each with its papers; and one goal's page.
+import { confirmAction } from "../components/confirm.js";
 import { addPaperControl, api, app, bindAddPaper, bindRows, busy, cite, esc, go, loading, moreButton, PAGE, paperRow, setBar, tableHead, toast } from "../core.js";
 import { cover, drawCovers } from "../covers.js";
 import { coverFan, looseCard, paperCard, plural, shorten } from "./shared.js";
@@ -229,8 +230,10 @@ export async function goalPage(id, stale) {
   };
   app.querySelector("#goal-delete").onclick = async (e) => {
     const n = (await api(`/papers?topic_id=${id}`)).length;
-    if (!confirm(`Delete the goal "${shorten(goal.goal, 80)}"?\n\n${n ? `Its ${plural(n, "paper")} stay in your library, in no goal.` : "It has no papers."} Its roadmap is removed.`)) return;
-    busy(e.target.closest("button"), "Deleting…", async () => {
+    const button = e.target.closest("button");
+    if (!(await confirmAction({ title: `Delete the goal "${shorten(goal.goal, 80)}"?`, action: "Delete goal", danger: true,
+      body: `${n ? `Its ${plural(n, "paper")} stay in your library, in no goal.` : "It has no papers."} Its roadmap is removed.` }))) return;
+    busy(button, "Deleting…", async () => {
       await api(`/topics/${id}`, { method: "DELETE" });
       toast("Goal deleted. Its papers are still in your library.");
       go("/goals");
