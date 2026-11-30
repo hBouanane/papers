@@ -166,7 +166,7 @@ dt.t1 { background: #1d3fbb18; } dt.t2 { background: #b4530918; } dt.t3 { backgr
 
 /* The paper's own figure, with numbered "look here" boxes */
 .figure-frame { position: relative; display: inline-block; max-width: 100%; }
-.figure-frame img { display: block; max-width: 100%; border-radius: 4px; background: #fff; }
+.figure-frame img { display: block; max-width: 100%; border-radius: 4px; background: var(--figure-bg); filter: var(--figure-filter); }
 .figure-frame { overflow: hidden; border-radius: 4px; }
 .figure-box { position: absolute; box-sizing: border-box; border: 2px solid #1d3fbb; border-radius: 10px; background: rgb(29 63 187 / .1);
   transition: opacity .15s, background .15s, box-shadow .15s; }
@@ -181,7 +181,7 @@ dt.t1 { background: #1d3fbb18; } dt.t2 { background: #b4530918; } dt.t3 { backgr
 .cmp-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .cmp-side { margin: 0; display: grid; gap: 4px; min-width: 0; }
 .cmp-side figcaption { font-size: 13px; color: var(--pencil); }
-.cmp-frame { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; background: #fff; border-radius: 6px; overflow: hidden; }
+.cmp-frame { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; background: var(--figure-bg); border-radius: 6px; overflow: hidden; }
 .cmp-frame img { display: block; max-width: 100%; max-height: min(52vh, 460px); }
 .cmp-box { position: absolute; box-sizing: border-box; border: 3px solid var(--pair); border-radius: 8px;
   background: color-mix(in srgb, var(--pair) 12%, transparent); transition: opacity .2s; }

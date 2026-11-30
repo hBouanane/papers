@@ -40,10 +40,10 @@ export function showFigure(p, f) {
   const key = `${f.kind}-${f.number}`;
   view.innerHTML = `<div class="lightbox-inner" role="dialog" aria-label="${esc(f.caption)}">
       ${iconButton("close", "Close (Esc)", { cls: "lightbox-close", attrs: "data-close", size: 18 })}
-      <div class="live-switch" role="tablist" aria-label="View" hidden>
+      <div class="live-bar" hidden><div class="live-switch" role="tablist" aria-label="View">
         <button type="button" role="tab" data-view="picture" aria-selected="true">Picture</button>
         <button type="button" role="tab" data-view="live" aria-selected="false">${icon("sparkle", 14)} Live</button>
-      </div>
+      </div><button type="button" class="link-button live-again" data-again>Make a new one</button></div>
       <div class="lightbox-stage"><img src="${f.url}" alt=""></div>
       <div class="live-note" aria-live="polite" hidden></div>
       <p class="lightbox-caption">${esc(f.caption)}</p>
@@ -58,8 +58,9 @@ export function showFigure(p, f) {
   const showView = (which) => {
     view.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === which)));
     stage.classList.toggle("is-live", which === "live");
+    $(".lightbox-inner").classList.toggle("is-live", which === "live");
     if (which === "live" && live?.html) {
-      frame ??= sealedPage(live.html, { max: Math.round(innerHeight * 0.78), title: `${f.kind === "table" ? "Table" : "Figure"} ${f.number}, live`,
+      frame ??= sealedPage(live.html, { live: true, title: `${f.kind === "table" ? "Table" : "Figure"} ${f.number}, live`,
         font: getComputedStyle(document.documentElement).getPropertyValue("--ui") });
       stage.replaceChildren(frame);
     } else stage.innerHTML = `<img src="${f.url}" alt="">`;
@@ -69,7 +70,7 @@ export function showFigure(p, f) {
     live = s;
     clearTimeout(timer);
     go_.hidden = s.state !== "none";
-    $(".live-switch").hidden = s.state !== "ready";
+    $(".live-bar").hidden = s.state !== "ready";
     const v = s.verdict || {};
     if (s.state === "checking") say(`<span class="spinner" aria-hidden="true"></span><div><strong>Looking at the figure</strong>
       <p>Would a live version help you understand it? The AI is checking.</p></div>`);
@@ -81,8 +82,7 @@ export function showFigure(p, f) {
         <button class="button quiet small" data-dismiss>Keep the picture</button></div></div>`);
     else if (s.state === "failed") say(`<span class="live-mark is-bad">${icon("alert", 18)}</span><div><strong>It couldn't be brought to life</strong>
       <p>${esc(s.error || "")}</p><div class="live-buttons"><button class="button secondary small" data-again>Try again</button></div></div>`);
-    else if (s.state === "ready") say(`<span class="live-mark">${icon("sparkle", 18)}</span><div><p>${esc(v.why || "")}
-      <button class="link-button" data-again>Make a new one</button></p></div>`);
+    else if (s.state === "ready") say("");
     else say("");
     if (s.state === "ready" && !note.dataset.shown) { note.dataset.shown = "1"; showView("live"); }
     if (s.state === "checking" || s.state === "building") timer = setTimeout(poll, 2500);

@@ -9,7 +9,10 @@ What changed in each release. Versions follow [semantic versioning](https://semv
   does; a photo or a simple chart usually doesn't, and then it says why and lets you make it anyway. The live
   version redraws the figure with parts you can point at, and lets you step through it, move sliders or switch
   conditions, in any field. It's made once, in the background, and kept; *Picture* and *Live* switch between the two.
-  Needs a model that can see figures (Claude can).
+  Needs a model that can see figures (Claude can). The live version fills the viewer with everything in view, and
+  shows up in the guide and in answers wherever that figure does, with *Picture* and *Live* right there.
+- **Figures in dark mode**: in the dark themes, figures turn dark too (white page dark, lines light, colours kept),
+  in the Figures tab, the viewer, the overview and answers.
 
 ## 0.6.0rc1
 

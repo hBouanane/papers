@@ -12,7 +12,7 @@
 //   drawVisuals(root, ctx)             → draws the placeholders in root (lazy-loads Mermaid and Vega once needed)
 import { script, VENDOR } from "../vendor.js";
 import { esc } from "../core.js";
-import { iconButton } from "../icons.js";
+import { icon, iconButton } from "../icons.js";
 import { sealedPage } from "../components/sealed.js";
 
 const [{ Marked }, { default: DOMPurify }, { default: katex }] = await Promise.all([
@@ -309,6 +309,46 @@ async function drawFigure(stage, spec, ctx) {
     }
   };
   stage.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".figure-box")) { e.preventDefault(); e.target.click(); } };
+  if (kind === "figure") liveIn(stage, fig);
+}
+
+// A figure in an answer or the guide, alive (papers/live_figures.py): when it has a live version, Picture and Live
+// switch between the two right there; when it hasn't, a link opens the figure to bring it to life.
+async function liveIn(stage, fig) {
+  const paper = Number(/\/papers\/(\d+)\//.exec(fig.url)?.[1]);
+  if (!paper) return;
+  let live;
+  try { live = await (await fetch(`/api/papers/${paper}/figures/figure-${fig.number}/live`)).json(); } catch { return; }
+  if (!stage.isConnected) return;
+  const picture = [...stage.children];
+  if (live.state !== "ready") {
+    if (live.state === "not_worth") return;
+    const link = document.createElement("button");
+    link.type = "button";
+    link.className = "link-button live-link";
+    link.innerHTML = `${icon("sparkle", 14)} ${live.state === "checking" || live.state === "building" ? "Being brought to life…" : "Bring it to life"}`;
+    link.onclick = async () => (await import("../paper/figures.js")).showFigure({ id: paper }, fig);
+    stage.querySelector("figcaption")?.prepend(link);
+    return;
+  }
+  const bar = document.createElement("div");
+  bar.className = "live-switch in-answer";
+  bar.setAttribute("role", "tablist");
+  bar.innerHTML = `<button type="button" role="tab" data-view="picture" aria-selected="false">Picture</button>
+    <button type="button" role="tab" data-view="live" aria-selected="true">${icon("sparkle", 14)} Live</button>`;
+  const box = document.createElement("div");
+  box.className = "live-in-answer";
+  box.append(sealedPage(live.html, { live: true, title: `Figure ${fig.number}, live`,
+    font: getComputedStyle(document.documentElement).getPropertyValue("--ui") }));
+  const show = (which) => {
+    bar.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === which)));
+    picture.forEach((el) => (el.hidden = which === "live"));
+    box.hidden = which !== "live";
+  };
+  bar.onclick = (e) => { const b = e.target.closest("[data-view]"); if (b) { e.stopPropagation(); show(b.dataset.view); } };
+  stage.prepend(bar);
+  stage.append(box);
+  show("live");
 }
 
 // A page the model wrote (```page, only when Settings allows it): run in a sealed frame (components/sealed.js).

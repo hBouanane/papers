@@ -90,3 +90,5 @@ def test_the_prompts_are_for_every_field():
     for word in ("reaction", "pathway", "supply-and-demand", "photograph", "timeline"):
         assert word in live_figures.CHECK
     assert "no green" in live_figures.BUILD and "--ink" in live_figures.BUILD
+    for kit in ('class="live"', "live-figure", "live-side", 'class="btn primary"', "no scrolling", "really computes"):
+        assert kit in live_figures.BUILD

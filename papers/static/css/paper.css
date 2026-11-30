@@ -85,7 +85,7 @@
 /* ---------- Figures and tables, and the lightbox that shows one big ---------- */
 .figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
 .figure { margin: 0; display: grid; gap: 8px; align-content: start; }
-.figure-img { display: block; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-panel); background: #fff;
+.figure-img { display: block; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--figure-bg);
   cursor: zoom-in; transition: box-shadow .2s ease, transform .2s ease; }
 .figure-img:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px rgb(0 0 0 / .35); }
 .figure-img img { display: block; width: 100%; height: 200px; object-fit: contain; }
@@ -99,7 +99,7 @@
 .lightbox { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .72); display: grid; place-items: center; padding: 24px; }
 .lightbox-inner { width: min(1100px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 12px; background: var(--sheet); border-radius: 12px;
   padding: 18px; overflow: auto; }
-.lightbox-inner img { width: 100%; max-height: 76vh; object-fit: contain; background: #fff; border-radius: 6px; }
+.lightbox-inner img { width: 100%; max-height: 76vh; object-fit: contain; background: var(--figure-bg); border-radius: 6px; }
 .lightbox-caption { font-size: 15px; line-height: 1.55; max-width: 80ch; }
 .lightbox-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
@@ -192,6 +192,8 @@
 @media (prefers-reduced-motion: reduce) { .is-working .ready-mark svg { animation: none; } }
 
 /* A figure brought to life (paper/figures.js, papers/live_figures.py): Picture / Live, and how it's going. */
+.live-bar { display: flex; align-items: center; gap: 14px; padding-right: 40px; }
+.live-again { font-size: 13px; color: var(--pencil); }
 .live-switch { justify-self: start; display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--raised); }
 .live-switch button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border: 0; border-radius: 999px;
   background: transparent; color: var(--pencil); font: 700 13.5px var(--ui); cursor: pointer; transition: background .15s, color .15s; }
@@ -210,3 +212,24 @@
 .live-buttons { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .live-go .icon { color: currentColor; }
 @media (prefers-reduced-motion: reduce) { .live-note .spinner { animation-duration: 2s; } }
+
+/* Figures follow the theme: in the dark themes a figure's white page turns dark and its black lines light, colours
+   kept (inverted, then turned back round the colour wheel). The same picture, just easy on the eyes at night. */
+:root { --figure-bg: #ffffff; --figure-filter: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --figure-bg: #17181b; --figure-filter: invert(.9) hue-rotate(180deg) saturate(1.15); } }
+:root[data-theme="dark"] { --figure-bg: #17181b; --figure-filter: invert(.9) hue-rotate(180deg) saturate(1.15); }
+:root[data-theme="dim"] { --figure-bg: #142034; --figure-filter: invert(.88) hue-rotate(180deg) saturate(1.1) sepia(.12) hue-rotate(185deg); }
+.figure-img img, .lightbox-stage img, .ov-figure-open img, .cmp-frame img { filter: var(--figure-filter); }
+
+/* Live: the viewer takes the screen and the live page fills it; the caption steps aside (it's in the picture view). */
+.lightbox-inner.is-live { width: min(1400px, 100%); height: 100%; grid-template-rows: auto minmax(0, 1fr); }
+.lightbox-inner.is-live .lightbox-caption, .lightbox-inner.is-live .lightbox-actions, .lightbox-inner.is-live .live-note { display: none; }
+.lightbox-inner.is-live .lightbox-stage { min-height: 0; }
+.lightbox-stage .live-page { display: block; width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); }
+
+/* A live figure inside an answer or the guide (chat/render.js) */
+.live-switch.in-answer { margin-bottom: 8px; }
+.live-in-answer { height: min(640px, 78vh); }
+.live-in-answer .live-page { display: block; width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); }
+.live-link { display: inline-flex; align-items: center; gap: 5px; margin-right: 10px; font-size: 13px; }
+.live-link .icon { color: var(--ink); }

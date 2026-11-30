@@ -41,28 +41,60 @@ Answer with only a ```json block, no other text:
   "plan": "what the live version would let the reader do, in one or two sentences (also when it isn't worth it, in
            case they want it anyway)"}}"""
 
-BUILD = """Look at {name} with the look_at_figure tool (and read the text that discusses it with search_paper or
-read_section when that helps you get it right). Then bring it to life: write ONE self-contained interactive page, as
-a ```page block, that rebuilds this figure so that someone new to the field understands it by playing with it.
+BUILD = """Look at {name} with the look_at_figure tool, and read the text that explains it (search_paper,
+read_section): the method, its equations, its numbers. Then bring the figure to life: write ONE self-contained
+interactive page, as a ```page block, that a newcomer to the field learns from by playing with it. Think of the best
+explorable explanations (distill.pub, Bret Victor's Explorable Explanations): the reader changes something and sees
+why the paper works, not a decoration.
 
 What it should let them do: {plan}
 
-- Redraw the figure itself as SVG, faithful to the original: the same parts, labels, layout and direction of flow.
-  Real shapes the reader can point at, not a copy of the picture.
-- Every important part can be pointed at or tapped, and shows a short card: what it is in plain words, what goes in
-  and what comes out, and the paper's formula or number for it when there is one.
-- Add the one interaction that shows how it works, chosen for this figure: step through a process (Back, Next and
-  Play, a short caption per step, the active part lit up, things moving along the arrows); sliders for the
-  quantities that change the result, with the curves or numbers redrawn as they move; a switch between the
-  conditions the figure compares; one series at a time with values on hover; a time slider. Use the paper's real
-  quantities, labels and units; where you need example values, say they're illustrative.
-- At the top: a short title, and one line saying what to try first.
-- Plain HTML with inline <style> and <script>, vanilla JavaScript. No network: no fetch, no external images or
-  fonts (scripts only from https://cdn.jsdelivr.net, and only if truly needed). It fits a panel 760px wide and still
-  works at 360px. Under 450 lines.
-- Colours from the CSS variables --ink (the accent), --text, --muted, --line and --bg, so it suits light and dark;
-  a few soft extra colours for parts are fine, but no green. Short, smooth animations, and none when the reader
-  prefers reduced motion.
+It needs all three of these, connected to each other:
+1. The figure, redrawn. The same parts, labels, layout and direction of flow as the original, as SVG shapes. Every
+   important part is a <g class="part" data-part="..."> the reader can point at or tap: it lights up (class "on")
+   and the side panel shows its card: what it is in plain words, what goes in and what comes out (with sizes or
+   units when the paper gives them), and the paper's formula or number for it.
+2. A walkthrough. Back, Play and Next go through the figure in the order things happen; each step lights the parts
+   involved (add class "dim" to the svg so the others fade) and says, in a sentence or two, what happens there and
+   shows what the data looks like at that point (for example a short sentence becoming numbers; a concentration
+   rising; a signal passing a checkpoint). Not a dot moving along the arrows: show what changes and why.
+3. A live demo that really computes, with the paper's own equations on small made-up data, and updates the moment
+   the reader changes something. Choose what shows the paper's key point; for example:
+   - attention: pick a word, see its attention weights over the sentence as a heatmap or bars (softmax of scores);
+     a step slider for generating word by word, with the mask hiding later words;
+   - a convolution or filter: drag over an input grid, see the output it produces;
+   - a chemical reaction or pathway: concentrations over time from the rate law, or switch off one protein and see
+     which signals downstream go quiet;
+   - physics: move a slider for a parameter and watch the trajectory, field or equilibrium change;
+   - economics or ecology: shift a curve with a tax, a price or a rate and see the new equilibrium or population;
+   - medicine or biology: change a dose and see the response curve, or step through a protocol's arms;
+   - statistics or an experiment: change the sample size or the effect and see the estimate and its interval.
+   Label example values as illustrative. Pointing at something in the demo lights the matching part of the figure.
+
+Layout, so everything is seen at once with no scrolling (the page fills a frame about 1150 x 650 pixels; on a phone it
+stacks). Use exactly this structure and these class names; their look (the app's own buttons, cards, sliders, chips,
+colours, light and dark) is provided, so don't restyle them:
+<div class="live">
+  <div class="live-figure"><svg viewBox="..." preserveAspectRatio="xMidYMid meet"> the figure </svg></div>
+  <div class="live-side">
+    <h1 class="live-title">short title</h1><p class="live-hint">what to try first, in one line</p>
+    <div class="controls"><button class="btn">Back</button><button class="btn primary">Play</button>
+      <button class="btn">Next</button><span class="steps">one <i> per step, the current one class "on"</span></div>
+    <div class="card"> the current step, or the card of the part pointed at (h3 + p, formulas in <div class="formula">) </div>
+    <div class="card"> <div class="label">Try it</div> the live demo: sliders as <label class="slider"><span>Name
+      <b>value</b></span><input type="range"></label>, choices as <button class="chip"> (class "on" when chosen),
+      small SVG charts or tables </div>
+  </div>
+</div>
+The figure's SVG scales to fit its box: give it a viewBox, never a fixed pixel height. Keep the side panel short
+enough to fit: short text, one demo.
+
+Technical: plain HTML with a <style> for your own SVG shapes and a <script>, vanilla JavaScript. No network: no
+fetch, no external images or fonts (scripts only from https://cdn.jsdelivr.net, and only if truly needed). Colours
+from the CSS variables --ink (the accent), --ink-tint, --text, --heading, --muted, --line, --bg and --raised, so it
+suits light and dark; a few soft extra fills for kinds of parts are fine, but no green. Short, smooth transitions
+(0.2 to 0.4 s). Under 700 lines. Make sure the script runs without errors: no undefined variables, every element
+you look up exists.
 
 Answer with only the ```page block."""
 
