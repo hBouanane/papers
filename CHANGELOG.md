@@ -5,7 +5,7 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 ## Unreleased
 
 - **Send to Papers, a browser extension** (`extension/`): one click adds the paper you're looking at (arXiv, a
-  journal's page, a PDF) to your library, or right-click a page or a link. It uses the Papers running on your
+  journal's page, a PDF) to your library, for one of your goals if you like, or right-click a page or a link. It uses the Papers running on your
   computer, and downloads a PDF with your browser's access when the publisher needs you signed in. Load it
   unpacked in Chrome, Edge or Brave; see `extension/README.md`.
 - **Questions in Papers' own look**: deleting a paper or a goal, or moving the library, now asks in a dialog that

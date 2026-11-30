@@ -78,6 +78,9 @@ def add_from_link(body: LinkIn, background: BackgroundTasks):
         if not meta:
             raise HTTPException(404, "Couldn't find a paper for that link. Check it, or upload the PDF instead.")
         if existing := find_existing(meta):
+            # Already in the library: added again for a goal, it goes in that goal (when it isn't in one yet).
+            if body.topic_id and not get_paper(existing).get("topic_id"):
+                return update_paper(existing, topic_id=body.topic_id)
             return get_paper(existing)
         return create_paper(PaperIn(**meta, topic_id=body.topic_id), background)
     url = body.link.strip()

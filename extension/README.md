@@ -6,6 +6,8 @@ needed: no account, no key.
 
 - **The button** (the Papers icon in the toolbar) shows the page you're on; *Add to my library* adds it, and
   *Open in Papers* takes you to it.
+- **For a goal**: choose one of your goals in the popup (it remembers your choice, and the right-click menu uses
+  it too), or none to add the paper to the library only.
 - **Right-click** a page or a link: *Add this page to Papers* / *Add this link to Papers*. A notification says how it
   went; click it to open the paper.
 

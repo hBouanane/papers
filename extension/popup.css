@@ -60,6 +60,18 @@ main { padding: 18px 16px 16px; display: grid; gap: 14px; }
 .button.secondary { background: var(--sheet); color: var(--graphite); border-color: var(--line); }
 .button.secondary:hover { border-color: var(--pencil); }
 .button:focus-visible, .copy:focus-visible, .foot a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* which goal the paper is added for */
+.goal { position: relative; display: flex; align-items: center; height: 40px; margin-bottom: 10px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--sheet); cursor: pointer; transition: border-color .15s; }
+.goal:hover { border-color: var(--pencil); }
+.goal:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px var(--ink-tint); }
+.goal-label { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 10px 0 12px; border-right: 1px solid var(--line);
+  color: var(--pencil); font-size: 12.5px; font-weight: 700; flex-shrink: 0; }
+.goal select { flex: 1; min-width: 0; height: 100%; padding: 0 30px 0 10px; border: 0; background: transparent; color: var(--heading);
+  font: 700 13.5px var(--ui); appearance: none; cursor: pointer; outline: none; text-overflow: ellipsis; }
+.goal select option { background: var(--sheet); color: var(--graphite); }
+.goal-caret { position: absolute; right: 10px; color: var(--pencil); pointer-events: none; }
+.done-goal { margin: 0; color: var(--pencil); font-size: 12.5px; font-weight: 400; }
 .hint { margin: 8px 2px 0; color: var(--pencil); font-size: 12.5px; text-align: center; }
 
 .working { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 8px; background: var(--sheet); border: 1px solid var(--line); }

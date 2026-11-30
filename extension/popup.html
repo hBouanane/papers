@@ -24,6 +24,14 @@
     </section>
 
     <section id="ready" hidden>
+      <label class="goal" id="goal-row" hidden>
+        <span class="goal-label">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>
+          For
+        </span>
+        <select id="goal"></select>
+        <svg class="goal-caret" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+      </label>
       <button class="button" id="send" type="button">
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         <span>Add to my library</span>
@@ -39,7 +47,7 @@
     <section id="done" class="done" hidden>
       <div class="done-head">
         <span class="done-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <strong>In your library</strong>
+        <div><strong>In your library</strong><p class="done-goal" id="done-goal" hidden></p></div>
       </div>
       <a class="button" id="open" target="_blank">
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 5h6M5 5v14h14v-6M13 5h6v6M19 5l-8 8"/></svg>

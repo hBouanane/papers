@@ -1,4 +1,4 @@
-import { findPapers, sendLink, paperPage } from "./papers.js";
+import { findPapers, sendLink, paperPage, listGoals, chosenGoal } from "./papers.js";
 
 const $ = (id) => document.getElementById(id);
 const STATES = ["ready", "working", "done", "failed", "offline"];
@@ -21,6 +21,19 @@ $("kind").textContent = kindOf(url);
 try { $("site").textContent = new URL(url).hostname.replace(/^www\./, ""); } catch { /* a browser page */ }
 
 let base = null;
+let goals = [];
+
+// The goals to add the paper for, the one chosen last time selected. Hidden when there are no goals.
+async function drawGoals() {
+  goals = await listGoals(base);
+  $("goal-row").hidden = !goals.length;
+  if (!goals.length) return;
+  const short = (t) => (t.length > 60 ? `${t.slice(0, 58)}…` : t);
+  $("goal").replaceChildren(new Option("No goal, just the library", ""),
+    ...goals.map((g) => new Option(short(g.goal), g.id)));
+  $("goal").value = String((await chosenGoal(goals)) ?? "");
+}
+$("goal").addEventListener("change", () => chrome.storage.local.set({ goal: Number($("goal").value) || null }));
 async function connect() {
   pill("checking", "Looking…");
   base = await findPapers();
@@ -33,6 +46,7 @@ async function connect() {
   $("library").href = base;
   $("address").textContent = base.replace(/^https?:\/\//, "");
   $("foot").hidden = false;
+  await drawGoals();
   show(/^https?:/.test(url) ? "ready" : "failed");
   if (!/^https?:/.test(url)) $("failed-text").textContent = "This isn't a web page. Open a paper (arXiv, a journal's page or a PDF) and try again.";
 }
@@ -42,7 +56,11 @@ async function add() {
   $("working-text").textContent = "Finding the paper and its PDF";
   const slow = setTimeout(() => ($("working-text").textContent = "Downloading the PDF, nearly there"), 4000);
   try {
-    const paper = await sendLink(base, url, { canFetch: true });
+    const goal = Number($("goal").value) || null;
+    const paper = await sendLink(base, url, { canFetch: true, goal });
+    const where = goals.find((g) => g.id === paper.topic_id);
+    $("done-goal").hidden = !where;
+    if (where) $("done-goal").textContent = `For: ${where.goal}`;
     $("open").href = paperPage(base, paper);
     $("title").textContent = paper.title;
     show("done");

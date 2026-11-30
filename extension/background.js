@@ -1,5 +1,5 @@
 // Right-click a page or a link: "Add to Papers". A notification says how it went; clicking it opens the paper.
-import { findPapers, sendLink, paperPage, NOT_RUNNING } from "./papers.js";
+import { findPapers, sendLink, paperPage, listGoals, chosenGoal, NOT_RUNNING } from "./papers.js";
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({ id: "page", title: "Add this page to Papers", contexts: ["page"] });
@@ -26,8 +26,12 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!base) return notify("Send to Papers", NOT_RUNNING.replaceAll("`", ""));
   try {
     // The page itself can be downloaded with your access (the menu click allows it); a link elsewhere is left to Papers.
-    const paper = await sendLink(base, link, { canFetch: info.menuItemId === "page" });
-    notify("Added to Papers", `${paper.title}\nClick to open it.`, paperPage(base, paper));
+    // For the goal last chosen in the popup.
+    const goals = await listGoals(base);
+    const goal = await chosenGoal(goals);
+    const paper = await sendLink(base, link, { canFetch: info.menuItemId === "page", goal });
+    const where = goals.find((g) => g.id === paper.topic_id);
+    notify("Added to Papers", `${paper.title}${where ? `\nFor: ${where.goal}` : ""}\nClick to open it.`, paperPage(base, paper));
   } catch (e) {
     notify("Couldn't add it", e.message);
   }
