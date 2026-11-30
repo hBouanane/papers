@@ -1,2 +1,2 @@
 """Papers: an AI reading companion for research papers."""
-__version__ = "0.5.2"
+__version__ = "0.6.0rc1"
