@@ -47,8 +47,9 @@ button { font: inherit; }
 h1 { margin: 8px 0 0; font: 600 21px/1.28 var(--paper); color: var(--heading); letter-spacing: -.005em; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 
-.panel { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; animation: rise .25s ease-out; }
-.label { margin: 0 0 8px; color: var(--pencil); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.panel { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; animation: rise .25s ease-out; }
+.label { margin: 0; color: var(--heading); font-size: 14px; font-weight: 700; }
+.sublabel { margin: 2px 0 10px; color: var(--pencil); font-size: 12.5px; }
 
 /* goals as chips: one is chosen */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 108px; overflow-y: auto; scrollbar-width: thin; }
@@ -61,13 +62,13 @@ h1 { margin: 8px 0 0; font: 600 21px/1.28 var(--paper); color: var(--heading); l
 .chip:focus-visible, .go:focus-visible, .command:focus-visible, .top-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* the one big button */
-.go { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 48px;
-  padding: 0 18px; border: 0; border-radius: 12px; background: var(--ink-fill); color: #fff; font-size: 15.5px; font-weight: 700;
-  text-decoration: none; cursor: pointer; overflow: hidden; box-shadow: 0 6px 18px -8px var(--ink-fill);
+.go { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 42px;
+  padding: 0 16px; border: 0; border-radius: 10px; background: var(--ink-fill); color: #fff; font-size: 14.5px; font-weight: 700;
+  text-decoration: none; cursor: pointer; overflow: hidden; box-shadow: 0 4px 12px -6px var(--ink-fill);
   transition: background .15s, transform .1s, box-shadow .15s; }
-.go:hover { background: var(--ink-fill-hover); box-shadow: 0 10px 24px -10px var(--ink-fill); }
+.go:hover { background: var(--ink-fill-hover); box-shadow: 0 6px 16px -8px var(--ink-fill); }
 .go:active { transform: translateY(1px); }
-.go kbd { position: absolute; right: 14px; padding: 1px 6px; border-radius: 5px; background: rgb(255 255 255 / .16);
+.go kbd { position: absolute; right: 12px; padding: 1px 6px; border-radius: 5px; background: rgb(255 255 255 / .16);
   font: 700 11px var(--ui); color: rgb(255 255 255 / .85); }
 .go.is-quiet { background: var(--chip); color: var(--heading); box-shadow: none; }
 .go.is-quiet:hover { background: var(--chip-hover); }
