@@ -63,3 +63,14 @@ def test_link_that_is_not_a_paper_is_400(client, monkeypatch):
     monkeypatch.setattr(scholar, "fetch_pdf", lambda url: b"<html>")
     assert add(client, "https://example.com/blog").status_code == 400
     assert add(client, "hello there").status_code == 400
+
+
+def test_adding_a_paper_again_for_a_goal_puts_it_in_that_goal(client, monkeypatch):
+    """The browser extension adds the page's paper for the goal chosen there, even when it's already in the library."""
+    monkeypatch.setattr(scholar, "lookup", lambda ident: dict(META))
+    first = add(client, "1706.03762").json()
+    t = client.post("/api/topics", json={"goal": "g"}).json()
+    again = add(client, "https://arxiv.org/abs/1706.03762", topic_id=t["id"]).json()
+    assert (again["id"], again["topic_id"]) == (first["id"], t["id"])
+    other = client.post("/api/topics", json={"goal": "h"}).json()
+    assert add(client, "1706.03762", topic_id=other["id"]).json()["topic_id"] == t["id"]  # never moved out of one

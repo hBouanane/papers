@@ -1,6 +1,7 @@
 import { cover } from "./covers.js";
 import { speak } from "./speech.js";
 import { stripBackground } from "./tracker.js";
+import { confirmAction } from "./components/confirm.js";
 
 export const app = document.getElementById("app");
 
@@ -112,7 +113,7 @@ export function bindRows(container, onChange) {
     const id = row.dataset.id;
     try {
       if (act === "delete") {
-        if (!confirm(`Delete "${row.dataset.title}"? Its PDF, notes and explanations are removed too. This can't be undone.`)) return;
+        if (!(await confirmAction({ title: `Delete "${row.dataset.title}"?`, body: "Its PDF, notes and explanations are removed too. This can't be undone.", action: "Delete", danger: true }))) return;
         await fetch(`/api/papers/${id}`, { method: "DELETE" });
         toast("Paper deleted.");
       } else {

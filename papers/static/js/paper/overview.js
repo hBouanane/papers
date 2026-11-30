@@ -5,6 +5,7 @@ import { cover, drawCovers, forgetCover } from "../covers.js";
 import { bindNotesList, noteStore } from "../notes.js";
 import { linkFigures, renderFigures, showFigure } from "./figures.js";
 import { celebrate, minutes } from "./shared.js";
+import { confirmAction } from "../components/confirm.js";
 
 // ---------- Overview ----------
 const TABS = [["overview", "Overview"], ["figures", "Figures & tables"], ["words", "Words"], ["notes", "Notes"], ["refs", "References"]];
@@ -197,9 +198,10 @@ export async function paperPage(id, stale, tab = "overview") {
       toast(p.archived ? "Archived. Find it under Archived in the Library." : "Restored to your library.");
     } catch (err) { toast(err.message); }
   };
-  app.querySelector("#delete").onclick = (e) => {
-    if (!confirm(`Delete "${p.title}"? Its PDF, notes and explanations are removed too. This can't be undone.`)) return;
-    busy(e.currentTarget, "Deleting…", async () => {
+  app.querySelector("#delete").onclick = async (e) => {
+    const button = e.currentTarget;
+    if (!(await confirmAction({ title: `Delete "${p.title}"?`, body: "Its PDF, notes and explanations are removed too. This can't be undone.", action: "Delete", danger: true }))) return;
+    busy(button, "Deleting…", async () => {
       await fetch(`/api/papers/${id}`, { method: "DELETE" });
       toast("Paper deleted.");
       go(goal ? `/goals/${goal.id}` : "/");
