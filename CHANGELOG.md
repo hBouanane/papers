@@ -2,7 +2,7 @@
 
 What changed in each release. Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## 0.6.0rc1
 
 - **Send to Papers, a browser extension** (`extension/`): one click adds the paper you're looking at (arXiv, a
   journal's page, a PDF) to your library, for one of your goals if you like, or right-click a page or a link. It uses the Papers running on your
