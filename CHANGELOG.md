@@ -11,6 +11,8 @@ What changed in each release. Versions follow [semantic versioning](https://semv
   paper, or copies it as text. Only the papers' public details go in it. Someone with Papers can import the page
   (Goals, *Import a roadmap someone shared*): it becomes a goal set up in one go, with that roadmap and all its
   papers in it, their PDFs downloading.
+- **Figures in dark mode**: in the dark themes, figures turn dark too (white page dark, lines light, colours kept),
+  in the Figures tab, the viewer, the overview and answers.
 
 ## 0.6.0rc1
 

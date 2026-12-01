@@ -12,7 +12,8 @@
 //   drawVisuals(root, ctx)             → draws the placeholders in root (lazy-loads Mermaid and Vega once needed)
 import { script, VENDOR } from "../vendor.js";
 import { esc } from "../core.js";
-import { iconButton } from "../icons.js";
+import { icon, iconButton } from "../icons.js";
+import { sealedPage } from "../components/sealed.js";
 
 const [{ Marked }, { default: DOMPurify }, { default: katex }] = await Promise.all([
   import(`${VENDOR}/marked/marked.esm.js`),
@@ -308,39 +309,71 @@ async function drawFigure(stage, spec, ctx) {
     }
   };
   stage.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".figure-box")) { e.preventDefault(); e.target.click(); } };
+  if (kind === "figure") liveIn(stage, fig, ctx);
 }
 
-// A page the model wrote (```page, only when Settings allows it): run in a sealed frame. The frame can't reach the
-// app, your files or the network (no same-origin, a Content-Security-Policy with no connections); scripts may load
-// only from the jsdelivr CDN. Otherwise the code is shown, not run.
-const PAGE_POLICY = "default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; "
-  + "img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+// A figure in an answer or the guide, alive (papers/live_figures.py): when it has a live version, Picture and Live
+// switch between the two right there; when it hasn't, a link opens the figure to bring it to life.
+async function liveIn(stage, fig, ctx = {}) {
+  const paper = Number(/\/papers\/(\d+)\//.exec(fig.url)?.[1]);
+  if (!paper) return;
+  let live;
+  try {
+    const r = await fetch(`/api/papers/${paper}/figures/figure-${fig.number}/live`);
+    if (!r.ok) return; // live figures are off (beta), or no such figure
+    live = await r.json();
+  } catch { return; }
+  if (!stage.isConnected) return;
+  const picture = [...stage.children];
+  if (live.state !== "ready") {
+    if (live.state === "not_worth") return;
+    const link = document.createElement("button");
+    link.type = "button";
+    link.className = "link-button live-link";
+    link.innerHTML = `${icon("sparkle", 14)} ${live.state === "checking" || live.state === "building" ? "Being brought to life…" : "Bring it to life"}`;
+    link.onclick = async () => (await import("../paper/figures.js")).showFigure({ id: paper }, fig);
+    stage.querySelector("figcaption")?.prepend(link);
+    return;
+  }
+  const bar = document.createElement("div");
+  bar.className = "live-switch in-answer";
+  bar.setAttribute("role", "tablist");
+  bar.innerHTML = `<button type="button" role="tab" data-view="picture" aria-selected="false">Picture</button>
+    <button type="button" role="tab" data-view="live" aria-selected="true">${icon("sparkle", 14)} Live <span class="beta">Beta</span></button>`;
+  const box = document.createElement("div");
+  box.className = "live-in-answer";
+  const frame = sealedPage(live.html, { live: true, title: `Figure ${fig.number}, live`,
+    font: getComputedStyle(document.documentElement).getPropertyValue("--ui") });
+  box.append(frame);
+  // From the live figure: open the paper at a page it quotes, or ask about a part.
+  const heard = (e) => {
+    if (!frame.isConnected) return removeEventListener("message", heard);
+    const m = e.source === frame.contentWindow && e.data?.paperLive;
+    if (m?.page) ctx.onCite?.("page", `p. ${m.page}`, ctx);
+    if (m?.ask) ctx.askAbout?.(`In Figure ${fig.number}, ${m.label || "this part"}: `);
+  };
+  addEventListener("message", heard);
+  const show = (which) => {
+    bar.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === which)));
+    picture.forEach((el) => (el.hidden = which === "live"));
+    box.hidden = which !== "live";
+  };
+  bar.onclick = (e) => { const b = e.target.closest("[data-view]"); if (b) { e.stopPropagation(); show(b.dataset.view); } };
+  stage.prepend(bar);
+  stage.append(box);
+  show("live");
+}
 
+// A page the model wrote (```page, only when Settings allows it): run in a sealed frame (components/sealed.js).
+// Otherwise the code is shown, not run.
 function drawPage(stage, html, ctx) {
   if (!ctx.allowPages) {
     stage.innerHTML = `<details class="visual-failed"><summary>An interactive page the AI wrote. Turn on "Interactive pages" in
       Settings to run it (in a sealed frame).</summary><pre>${esc(html.slice(0, 4000))}</pre></details>`;
     return;
   }
-  const theme = `<style>:root{color-scheme:${dark() ? "dark" : "light"};--ink:${css("--ink")};--text:${css("--graphite")};--muted:${css("--pencil")};
-    --line:${css("--line")};--bg:${css("--sheet")}}body{margin:0;padding:12px;font:15px/1.5 system-ui,sans-serif;color:var(--text);background:var(--bg)}</style>`;
-  const doc = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${PAGE_POLICY}">${theme}</head>
-    <body>${html}<script>{const s=()=>parent.postMessage({paperPageHeight:document.documentElement.scrollHeight},"*");
-      addEventListener("load",s);new ResizeObserver(s).observe(document.body)}<\/script></body></html>`;
-  const frame = document.createElement("iframe");
-  frame.className = "visual-page";
-  frame.setAttribute("sandbox", "allow-scripts");
-  frame.setAttribute("referrerpolicy", "no-referrer");
-  frame.title = "Interactive page";
-  frame.srcdoc = doc;
   stage.innerHTML = "";
-  stage.append(frame);
-  const resize = (e) => {
-    if (e.source === frame.contentWindow && Number.isFinite(e.data?.paperPageHeight)) {
-      frame.style.height = `${Math.min(Math.max(e.data.paperPageHeight, 120), 900)}px`;
-    }
-  };
-  addEventListener("message", resize);
+  stage.append(sealedPage(html));
 }
 
 // Two figures side by side (```compare, made with the compare_with_figure tool and checked on the server): the parts
