@@ -12,6 +12,7 @@ from papers.store import (
     DESCRIBING,
     PREPARE_ERRORS,
     PREPARING,
+    add_to_goal,
     ai_wrote,
     find_existing,
     get_paper,
@@ -102,9 +103,9 @@ def store_pdf_paper(data: bytes, text: str, fields: dict, topic_id: int | None) 
         save_pdf(paper_id, data)
         return paper_id
     paper = get_paper(existing)
-    updates = {k: v for k, v in (("text", text), ("topic_id", topic_id)) if v and not paper[k]}
-    if updates:
-        update_paper(existing, **updates)
+    if text and not paper["text"]:
+        update_paper(existing, text=text)
+    add_to_goal(existing, topic_id)  # already in the library: in this goal too, the same paper
     if not paper["has_pdf"]:
         save_pdf(existing, data)
     return existing

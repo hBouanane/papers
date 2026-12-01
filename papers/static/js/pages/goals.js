@@ -61,7 +61,7 @@ export async function goalsPage(stale) {
   const [goals, papers] = await Promise.all([api("/topics"), api("/papers")]);
   if (stale()) return;
   const card = (g) => {
-    const ps = papers.filter((p) => p.topic_id === g.id);
+    const ps = papers.filter((p) => (p.topic_ids || []).includes(g.id)); // a paper can be in several goals
     const read = ps.filter((p) => p.status === "read").length;
     const share = ps.length ? read / ps.length : 0;
     return `<a class="goal-card sheet" href="/goals/${g.id}">
@@ -99,7 +99,7 @@ export async function goalsPage(stale) {
     ${goals.length ? `<section class="page-section"><h2>Your goals</h2>
       <div class="goal-cards">${goals.map(card).join("")}</div></section>` : ""}
     ${(() => {
-      const loose = papers.filter((p) => !p.topic_id);
+      const loose = papers.filter((p) => !(p.topic_ids || []).length);
       return loose.length ? `<section class="page-section">
         <h2>Not in a goal yet</h2>
         <p class="hint">Point at one to add it to a goal or start reading it.</p>

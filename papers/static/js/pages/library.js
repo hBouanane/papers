@@ -26,7 +26,8 @@ export async function libraryPage(stale) {
   // what's due and your goals. Everything else is in the list below. Each thing always has the same place.
   const reading = papers.filter((p) => p.status === "reading"); // most recently opened first
   const [current, ...others] = reading;
-  const goalOf = (p) => (names[p.topic_id] ? `<span class="card-goal">${esc(names[p.topic_id])}</span>` : "");
+  const goalIds = (p) => (p.topic_ids || (p.topic_id ? [p.topic_id] : [])).filter((g) => names[g]);
+  const goalOf = (p) => { const g = goalIds(p); return g.length ? `<span class="card-goal">${esc(names[g[0]])}${g.length > 1 ? ` +${g.length - 1}` : ""}</span>` : ""; };
   const continueCard = (p) => `<div class="continue sheet">
       <a class="cover-link" href="/papers/${p.id}/read" tabindex="-1" aria-hidden="true">${cover(p, "large")}</a>
       <div class="continue-text">
@@ -66,7 +67,7 @@ export async function libraryPage(stale) {
     </div>`;
   const shelfItem = (p) => paperCard(p);
   const goalLine = (g) => {
-    const mine = papers.filter((p) => p.topic_id === g.id);
+    const mine = papers.filter((p) => goalIds(p).includes(g.id));
     const done = mine.filter((p) => p.status === "read").length;
     return `<a class="desk-item" href="/goals/${g.id}"><span class="desk-item-title">${esc(g.goal)}</span>
       <span class="faint num">${done}/${mine.length}</span></a>`;

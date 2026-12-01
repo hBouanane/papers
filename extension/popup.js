@@ -60,7 +60,7 @@ async function add() {
   const slow = setTimeout(() => ($("working-text").textContent = "Downloading the PDF, nearly there"), 4000);
   try {
     const paper = await sendLink(base, url, { canFetch: true, goal });
-    const where = goals.find((g) => g.id === paper.topic_id);
+    const where = goals.find((g) => g.id === goal && (paper.topic_ids || [paper.topic_id]).includes(g.id));
     $("done-goal").textContent = where ? ` for “${where.goal}”` : " to your library";
     $("open").href = paperPage(base, paper);
     $("title").textContent = paper.title;

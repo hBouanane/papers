@@ -373,9 +373,10 @@ function editDetails(p, goals) {
     <label for="f-authors">Authors</label><input id="f-authors" value="${esc(p.authors)}" placeholder="Comma-separated">
     <div class="edit-row">
       <div><label for="f-year">Year</label><input id="f-year" type="number" min="1600" max="2100" value="${p.year ?? ""}"></div>
-      <div><label for="f-goal">Goal</label><select id="f-goal"><option value="">No goal</option>
-        ${goals.map((g) => `<option value="${g.id}" ${g.id === p.topic_id ? "selected" : ""}>${esc(g.goal)}</option>`).join("")}</select></div>
     </div>
+    ${goals.length ? `<fieldset class="goal-checks"><legend>Goals <span class="hint">a paper can be in several, kept once</span></legend>
+      ${goals.map((g) => `<label class="goal-check"><input type="checkbox" name="goal" value="${g.id}" ${(p.topic_ids || []).includes(g.id) ? "checked" : ""}>
+        <span>${esc(g.goal)}</span></label>`).join("")}</fieldset>` : ""}
     <div class="form-foot"><button type="button" class="button quiet" id="f-cancel">Cancel</button><button class="button">Save</button></div>
   </form>`;
   header.querySelector("#f-cancel").onclick = () => paperPage(p.id, () => false);
@@ -383,12 +384,12 @@ function editDetails(p, goals) {
     e.preventDefault();
     busy(e.submitter, "Saving…", async () => {
       const year = header.querySelector("#f-year").value;
-      const goal = header.querySelector("#f-goal").value;
+      const chosen = [...header.querySelectorAll("input[name=goal]:checked")].map((c) => Number(c.value));
       await api(`/papers/${p.id}`, { method: "PATCH", json: {
         title: header.querySelector("#f-title").value,
         authors: header.querySelector("#f-authors").value,
         year: year ? Number(year) : null,
-        topic_id: goal ? Number(goal) : null,
+        topic_ids: chosen,
       } });
       paperPage(p.id, () => false);
     });

@@ -45,7 +45,12 @@ def delete_topic(topic_id: int):
     with db.connect() as conn:
         if not conn.execute("select 1 from topics where id = ?", (topic_id,)).fetchone():
             raise HTTPException(404, "This goal doesn't exist.")
-        kept = conn.execute("update papers set topic_id = null where topic_id = ?", (topic_id,)).rowcount
+        members = [r["paper_id"] for r in conn.execute("select paper_id from paper_goals where topic_id = ?", (topic_id,))]
+        conn.execute("delete from paper_goals where topic_id = ?", (topic_id,))
+        for pid in members:  # their first goal is now another one, or none
+            conn.execute("update papers set topic_id = (select topic_id from paper_goals where paper_id = ? order by"
+                         " added_at, rowid limit 1) where id = ?", (pid, pid))
+        kept = len(members)
         conn.execute("delete from settings where key = ?", (f"roadmap:{topic_id}",))
         conn.execute("delete from topics where id = ?", (topic_id,))
     return {"papers_kept": kept}
@@ -177,7 +182,8 @@ def bibtex_file(topic_id: int | None = None):
         if topic_id is None:
             rows, name = conn.execute("select * from papers order by year, title").fetchall(), "library"
         else:
-            rows = conn.execute("select * from papers where topic_id = ? order by year, title", (topic_id,)).fetchall()
+            rows = conn.execute("select * from papers where id in (select paper_id from paper_goals where topic_id = ?)"
+                                " order by year, title", (topic_id,)).fetchall()
             goal = conn.execute("select goal from topics where id = ?", (topic_id,)).fetchone()
             name = library.safe_name(goal["goal"]) if goal else "goal"
     return PlainTextResponse("\n".join(bibtex.entry(dict(r)) for r in rows),

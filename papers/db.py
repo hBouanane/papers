@@ -30,6 +30,14 @@ create table if not exists papers (
     source_paper_id integer references papers(id),
     updated_at text default current_timestamp
 );
+-- Which goals a paper is in: a paper is stored once and can be in several goals (papers.topic_id keeps the first,
+-- for what shows one goal). Kept by store.set_goals / add_to_goal.
+create table if not exists paper_goals (
+    paper_id integer not null references papers(id) on delete cascade,
+    topic_id integer not null references topics(id) on delete cascade,
+    added_at text default current_timestamp,
+    primary key (paper_id, topic_id)
+);
 create virtual table if not exists papers_fts using fts5(title, abstract, text, summary);
 create table if not exists settings (key text primary key, value text);
 create table if not exists explanations (
@@ -106,6 +114,9 @@ def init():
             conn.execute("insert into notes (paper_id, body) select id, trim(notes) from papers p"
                          " where trim(coalesce(notes, '')) != '' and not exists (select 1 from notes n where n.paper_id = p.id)")
             conn.execute("insert into settings (key, value) values ('notes_migrated', '1')")
+        # A paper used to be in one goal at most (papers.topic_id): that goal is its first in paper_goals.
+        conn.execute("insert or ignore into paper_goals (paper_id, topic_id) select id, topic_id from papers"
+                     " where topic_id is not null and topic_id in (select id from topics)")
         from papers.chat import store as chat  # late import: chat builds on db
         chat.init(conn)
 

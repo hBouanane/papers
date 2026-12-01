@@ -79,7 +79,9 @@ export function progressBar(p) {
 const snippetHtml = (s) => esc(s).replace(/\[([^\]]*)\]/g, "<b>$1</b>");
 
 export function paperRow(p, goals = {}, snippet = "") {
-  const goal = p.topic_id && goals[p.topic_id];
+  // A paper can be in several goals: the first one, and how many more.
+  const ids = (p.topic_ids || (p.topic_id ? [p.topic_id] : [])).filter((g) => goals[g]);
+  const goal = ids.length ? goals[ids[0]] + (ids.length > 1 ? ` +${ids.length - 1}` : "") : "";
   const actions = p.archived
     ? `<button class="button quiet small" data-act="restore">Restore</button>
        <button class="button quiet small danger" data-act="delete">Delete</button>`

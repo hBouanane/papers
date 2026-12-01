@@ -30,7 +30,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     const goals = await listGoals(base);
     const goal = await chosenGoal(goals);
     const paper = await sendLink(base, link, { canFetch: info.menuItemId === "page", goal });
-    const where = goals.find((g) => g.id === paper.topic_id);
+    const where = goals.find((g) => g.id === goal && (paper.topic_ids || [paper.topic_id]).includes(g.id));
     notify("Added to Papers", `${paper.title}${where ? `\nFor: ${where.goal}` : ""}\nClick to open it.`, paperPage(base, paper));
   } catch (e) {
     notify("Couldn't add it", e.message);

@@ -238,3 +238,13 @@
 .beta { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; background: var(--ink-tint);
   color: var(--ink); font: 700 10.5px var(--ui); letter-spacing: .04em; text-transform: uppercase; }
 .button .beta { background: rgb(255 255 255 / .2); color: inherit; }
+
+/* A paper's goals, in Edit details: it can be in several */
+.goal-checks { margin: 14px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.goal-checks legend { margin-bottom: 8px; font-weight: 700; font-size: 14px; }
+.goal-checks legend .hint { font-weight: 400; margin-left: 6px; }
+.goal-check { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+  cursor: pointer; font-size: 14px; transition: border-color .15s, background .15s; }
+.goal-check:hover { border-color: var(--pencil); }
+.goal-check:has(input:checked) { border-color: var(--ink); background: var(--ink-tint); color: var(--heading); }
+.goal-check input { width: auto; margin: 0; accent-color: var(--ink); }
