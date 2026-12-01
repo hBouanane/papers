@@ -98,3 +98,10 @@ def test_scripts_are_checked_for_updates(client):
     """After an update the browser never runs old scripts with new pages (it caught the live figures out once)."""
     assert client.get("/js/components/live-kit.js").headers["cache-control"] == "no-cache"
     assert client.get("/papers/1").headers["cache-control"] == "no-cache"
+
+
+def test_maps_photos_and_measured_data_are_never_redrawn():
+    """A rough outline of a country or a sketched noise curve explains nothing (seen on the LIGO figure)."""
+    for rule in ("redraw a map", "plot of measured data", "Leave those panels out"):
+        assert rule in live_figures.BUILD
+    assert '"focus"' in live_figures.CHECK and "{focus}" in live_figures.BUILD

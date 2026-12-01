@@ -41,7 +41,9 @@ Answer with only a ```json block, no other text:
   "what_it_shows": "one sentence: what the figure shows, in plain words",
   "why": "one or two plain sentences for the reader: why a live version would help, or why it wouldn't add much",
   "plan": "what the live version would let the reader do, in one or two sentences (also when it isn't worth it, in
-           case they want it anyway)"}}"""
+           case they want it anyway)",
+  "focus": "which panel or part of the figure to bring to life, and which panels to leave out (maps, photos, plots of
+            measured data), e.g. 'panel (b), the detector; leave out the map (a) and the noise curve (c)'"}}"""
 
 BUILD = """Look at {name} with the look_at_figure tool, and read the text that explains it (search_paper,
 read_section): the method, its equations, its numbers, and the exact sentences that describe each part. Then bring the
@@ -49,13 +51,18 @@ figure to life for someone new to the field, who finds the paper hard: they shou
 works and why, the way a great teacher with a whiteboard would make them understand.
 
 What it should let them do: {plan}
+What to bring to life: {focus}
 
 Papers provides the layout, the controls (Back, Play, Next), the cards, the look (light and dark), and the behaviour
 (pointing at and clicking parts, data moving along the arrows, predict-then-see, asking about a part). You write
 three things, as ONE ```page block:
 
 1. The figure, redrawn as one <svg viewBox="..."> with the same parts, labels, layout and direction of flow as the
-   original. Every part the reader should know is a <g class="part" data-part="an-id"> (its shapes and its label
+   original. Redraw only what a drawing can show truly: the diagram of the method, mechanism, model or set-up. Never
+   redraw a map, a photo, a microscope image, an outline of a country, organ or object, or a plot of measured data
+   (curves that come from experiments): a rough copy explains nothing and misleads. Leave those panels out (the
+   reader has the original picture one click away); if one matters for the story, say what it shows in a step.
+   A curve may be drawn only when the paper gives its equation, and then it's computed, not sketched. Every part the reader should know is a <g class="part" data-part="an-id"> (its shapes and its label
    inside). Every arrow that data, a signal or a substance travels along is a <path class="wire" data-wire="an-id"
    d="..."> (a path, not a line, so things can move along it), drawn in the direction of travel, with an arrowhead
    from a <marker>. Fills: soft colours from the original, with fill-opacity about .35 so labels stay readable in
@@ -207,7 +214,7 @@ def _work(key: tuple, data: dict, anyway: bool) -> None:
             _keep(*key, data)
         if data["verdict"].get("worth_it") or anyway:
             _working[key] = "building"
-            data["html"] = build(paper, kind, number, data["verdict"].get("plan") or "")
+            data["html"] = build(paper, kind, number, data["verdict"].get("plan") or "", data["verdict"].get("focus") or "")
             data["made_at"] = int(time.time())
             data["model"] = providers.ai_name()
     except Exception as e:  # noqa: BLE001  (whatever it is, the reader is told in plain words)
@@ -255,12 +262,14 @@ def check(paper: dict, kind: str, number: int) -> dict:
     if not isinstance(verdict, dict) or "worth_it" not in verdict:
         raise RuntimeError("The AI's answer about the figure couldn't be read. Try again.")
     return {"worth_it": bool(verdict.get("worth_it")), "what_it_shows": str(verdict.get("what_it_shows") or "")[:400],
-            "why": str(verdict.get("why") or "")[:600], "plan": str(verdict.get("plan") or "")[:600]}
+            "why": str(verdict.get("why") or "")[:600], "plan": str(verdict.get("plan") or "")[:600],
+            "focus": str(verdict.get("focus") or "")[:400]}
 
 
-def build(paper: dict, kind: str, number: int, plan: str) -> str:
+def build(paper: dict, kind: str, number: int, plan: str, focus: str = "") -> str:
     """The live version: a self-contained HTML page, run later in a sealed frame."""
-    answer = _ask(paper, kind, number, BUILD.format(name=_name(kind, number), plan=plan or "understand how it works"))
+    answer = _ask(paper, kind, number, BUILD.format(name=_name(kind, number), plan=plan or "understand how it works",
+                                                    focus=focus or "the part of the figure that shows how it works"))
     found = PAGE.search(answer)
     html = found.group(1).strip() if found else ""
     if "<" not in html or len(html) < 200:
