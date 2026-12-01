@@ -9,6 +9,9 @@ Two steps, so nothing is made that isn't worth it:
 Both are done by the Deep agent (papers/agent/loop.py), which can look at figures with every model that sees images
 and uses tools. Work goes on in the background: leaving the page doesn't stop it, and the page asks how it's going.
 The result is kept next to the figure (figures/<paper>/live/<kind>-<number>.json), so it's made once.
+
+In beta: off unless Papers is started with PAPERS_LIVE_FIGURES=on. Off, the API answers 404 and the page shows
+nothing of it, so people using a release never see it.
 """
 import json
 import re
@@ -124,6 +127,11 @@ Answer with only the ```page block."""
 
 PAGE = re.compile(r"```page[^\n]*\n(.*?)\n```", re.S)
 JSON = re.compile(r"```json[^\n]*\n(.*?)\n```", re.S)
+
+
+def enabled() -> bool:
+    import os
+    return os.environ.get("PAPERS_LIVE_FIGURES", "").lower() in ("on", "1", "yes")
 
 
 class CantDo(Exception):

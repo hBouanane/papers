@@ -13,6 +13,7 @@ PAGE = "<div id='app'><svg viewBox='0 0 100 100'><rect width='40' height='20'/><
 
 @pytest.fixture
 def paper(client, monkeypatch):
+    monkeypatch.setenv("PAPERS_LIVE_FIGURES", "on")  # in beta: off unless turned on
     p = client.post("/api/papers", json={"title": "Attention", "text": "Some text."}).json()
     folder = figures.folder(p["id"])
     folder.mkdir(parents=True, exist_ok=True)
@@ -105,3 +106,9 @@ def test_maps_photos_and_measured_data_are_never_redrawn():
     for rule in ("redraw a map", "plot of measured data", "Leave those panels out"):
         assert rule in live_figures.BUILD
     assert '"focus"' in live_figures.CHECK and "{focus}" in live_figures.BUILD
+
+
+def test_off_by_default_so_a_release_shows_nothing(client, paper, monkeypatch):
+    monkeypatch.delenv("PAPERS_LIVE_FIGURES")
+    assert client.get(f"/api/papers/{paper['id']}/figures/figure-1/live").status_code == 404
+    assert client.post(f"/api/papers/{paper['id']}/figures/figure-1/live", json={}).status_code == 404

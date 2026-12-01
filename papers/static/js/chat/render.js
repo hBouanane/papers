@@ -318,7 +318,11 @@ async function liveIn(stage, fig, ctx = {}) {
   const paper = Number(/\/papers\/(\d+)\//.exec(fig.url)?.[1]);
   if (!paper) return;
   let live;
-  try { live = await (await fetch(`/api/papers/${paper}/figures/figure-${fig.number}/live`)).json(); } catch { return; }
+  try {
+    const r = await fetch(`/api/papers/${paper}/figures/figure-${fig.number}/live`);
+    if (!r.ok) return; // live figures are off (beta), or no such figure
+    live = await r.json();
+  } catch { return; }
   if (!stage.isConnected) return;
   const picture = [...stage.children];
   if (live.state !== "ready") {

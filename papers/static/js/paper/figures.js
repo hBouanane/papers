@@ -90,7 +90,8 @@ export function showFigure(p, f) {
   };
   const poll = async () => {
     if (!view.isConnected) return;
-    try { draw(await api(`/papers/${p.id}/figures/${key}/live`)); } catch { timer = setTimeout(poll, 5000); }
+    try { draw(await api(`/papers/${p.id}/figures/${key}/live`)); }
+    catch (e) { if (e.status !== 404) timer = setTimeout(poll, 5000); } // 404: live figures are off (beta)
   };
   const start = async (body = {}) => {
     try { frame = null; draw(await api(`/papers/${p.id}/figures/${key}/live`, { method: "POST", json: body })); }

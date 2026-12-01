@@ -4,16 +4,6 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
-- **Bring a figure to life (beta)**: open one of a paper's central figures (its method, model, mechanism or set-up) and
-  choose *Bring it to life*. The AI first says whether a live version would help, and why; for a photo or a simple
-  chart it says it wouldn't, and lets you make it anyway. The live version follows one example from start to end:
-  Back, Play and Next light the parts involved while dots travel the arrows; click any part for what it is, what goes
-  in and out, and the paper's formula; a demo computes with the paper's equations and follows the steps, saying
-  plainly which numbers are the paper's and which are guesses. Short sentences, words and symbols explained with a
-  tap, the paper's own sentence a click away (it opens the page), a question to think about before the tricky
-  steps, what to remember at the end, and *I'm still lost here* to ask about any step. Made once, in the background
-  (about 3 minutes; around $0.50 of tokens at API prices), kept, and shown wherever the figure appears, in the guide
-  and in answers too. Needs a model that can see figures (Claude can).
 - **Figures in dark mode**: in the dark themes, figures turn dark too (white page dark, lines light, colours kept),
   in the Figures tab, the viewer, the overview and answers.
 

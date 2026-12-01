@@ -44,6 +44,8 @@ class LiveIn(BaseModel):
 
 
 def _figure_or_404(paper_id: int, kind: str, number: int) -> None:
+    if not live_figures.enabled():  # in beta: not there at all unless turned on
+        raise HTTPException(404, "Not found")
     get_paper(paper_id)
     if not (figures.folder(paper_id) / figures.image_name(kind, number)).exists():
         raise HTTPException(404, "No such figure")
