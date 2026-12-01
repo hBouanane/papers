@@ -35,6 +35,7 @@ export async function paperPage(id, stale, tab = "overview") {
       <div class="paper-header-text">
       <h1 class="paper-name paper-h1">${esc(p.title)}</h1>
       ${p.authors || p.year ? `<p class="paper-cite">${esc(p.authors)}${p.year ? ` (${p.year})` : ""}</p>` : ""}
+      <div class="paper-goals" id="paper-goals">${goalChips(p, goals)}</div>
       <div class="actions">
         ${readable ? `<a class="button" href="/papers/${id}/read">${readLabel}</a>`
           : `<label class="button"><span>Upload the PDF</span><input type="file" class="pdf-input" accept="application/pdf,.pdf" hidden></label>`}
@@ -172,6 +173,20 @@ export async function paperPage(id, stale, tab = "overview") {
   if (settings.ai_ready && p.text && !prepared(p) && !p.describing) await prepareAndWatch().catch(() => {});
   else watch();
 
+  // The goals it's in: open one, take it out of one, or add it to another (it's the same paper in each).
+  app.querySelector("#paper-goals").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-add-goal], [data-out-goal]");
+    if (!t) return;
+    e.preventDefault();
+    busy(t, "…", async () => {
+      if (t.dataset.addGoal) await api(`/topics/${t.dataset.addGoal}/papers`, { method: "POST", json: { paper_ids: [p.id] } });
+      else await api(`/topics/${t.dataset.outGoal}/papers/${p.id}`, { method: "DELETE" });
+      Object.assign(p, await api(`/papers/${p.id}`));
+      app.querySelector("#paper-goals").innerHTML = goalChips(p, goals);
+      const g = goals.find((x) => String(x.id) === (t.dataset.addGoal || t.dataset.outGoal));
+      toast(t.dataset.addGoal ? `Added to "${g.goal}".` : `Taken out of "${g.goal}". It's still in your library.`);
+    });
+  });
   const menu = app.querySelector(".menu");
   app.querySelector("#edit").onclick = () => { menu.open = false; editDetails(p, goals); };
   app.querySelector("#mark-read")?.addEventListener("click", (e) => busy(e.currentTarget, "Marking…", async () => {
@@ -364,6 +379,18 @@ function renderOverview(box, p, settings, regenerate) {
     if (item) showFigure(p, item);
     else toast(`${link.textContent} couldn't be cut out of the PDF; it's in the paper itself.`);
   });
+}
+
+// A paper's goals as chips, each a link to the goal with an × to take it out of it, and + Add to a goal.
+function goalChips(p, goals) {
+  const mine = goals.filter((g) => (p.topic_ids || []).includes(g.id));
+  const others = goals.filter((g) => !mine.includes(g));
+  return `${mine.length ? `<span class="paper-goals-label">In</span>` : ""}
+    ${mine.map((g) => `<span class="goal-chip"><a href="/goals/${g.id}">${esc(g.goal)}</a>
+      <button type="button" data-out-goal="${g.id}" title="Take it out of this goal (it stays in your library)" aria-label="Take it out of ${esc(g.goal)}">×</button></span>`).join("")}
+    ${others.length ? `<details class="menu add-goal-menu"><summary class="link-button">+ ${mine.length ? "Add to another goal" : "Add to a goal"}</summary>
+      <div class="menu-list sheet" role="menu">${others.map((g) => `<button role="menuitem" data-add-goal="${g.id}">${esc(g.goal)}</button>`).join("")}</div></details>`
+      : !goals.length ? `<a class="link-button" href="/goals">+ Make a goal for it</a>` : ""}`;
 }
 
 function editDetails(p, goals) {

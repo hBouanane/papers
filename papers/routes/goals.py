@@ -56,6 +56,30 @@ def delete_topic(topic_id: int):
     return {"papers_kept": kept}
 
 
+class GoalPapersIn(BaseModel):
+    paper_ids: list[int]
+
+
+@router.post("/topics/{topic_id}/papers")
+def add_papers_to_goal(topic_id: int, body: GoalPapersIn):
+    """Put papers you already have in this goal too (they stay in their other goals: one paper, several goals)."""
+    from papers.store import add_to_goal, get_paper
+    topic_or_404(topic_id)
+    for pid in dict.fromkeys(body.paper_ids):
+        get_paper(pid)  # 404 for one that doesn't exist
+        add_to_goal(pid, topic_id)
+    return {"added": len(set(body.paper_ids))}
+
+
+@router.delete("/topics/{topic_id}/papers/{paper_id}", status_code=204)
+def remove_paper_from_goal(topic_id: int, paper_id: int):
+    """Take a paper out of this goal; it stays in your library and its other goals."""
+    from papers.store import get_paper, remove_from_goal
+    topic_or_404(topic_id)
+    get_paper(paper_id)
+    remove_from_goal(paper_id, topic_id)
+
+
 @router.get("/topics/{topic_id}/search")
 def search_topic(topic_id: int):
     """Papers for a goal: the classics the AI names, the papers the results cite most, then the keyword results."""

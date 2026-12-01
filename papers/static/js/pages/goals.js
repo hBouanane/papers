@@ -101,9 +101,9 @@ export async function goalsPage(stale) {
     ${(() => {
       const loose = papers.filter((p) => !(p.topic_ids || []).length);
       return loose.length ? `<section class="page-section">
-        <h2>Not in a goal yet</h2>
-        <p class="hint">Point at one to add it to a goal or start reading it.</p>
-        <div class="shelf goal-shelf" id="loose">${loose.slice(0, 12).map((p) => looseCard(p, goals)).join("")}</div></section>` : "";
+        <h2>Not in a goal yet <span class="faint num">${loose.length}</span></h2>
+        <p class="hint">Use <strong>Add to a goal</strong> on a paper, or open a goal and choose <strong>Add paper, From your library</strong> to add several at once.</p>
+        <div class="shelf goal-shelf" id="loose">${loose.map((p) => looseCard(p, goals)).join("")}</div></section>` : "";
     })()}
   </div>`;
   drawCovers(app);
@@ -113,7 +113,7 @@ export async function goalsPage(stale) {
     if (!pick) return;
     const card = pick.closest("[data-paper]");
     busy(pick, "Adding…", async () => {
-      await api(`/papers/${card.dataset.paper}`, { method: "PATCH", json: { topic_id: Number(pick.dataset.goal) } });
+      await api(`/topics/${pick.dataset.goal}/papers`, { method: "POST", json: { paper_ids: [Number(card.dataset.paper)] } });
       toast(`Added to "${shorten(goals.find((g) => g.id === Number(pick.dataset.goal)).goal, 50)}".`);
       goalsPage(stale);
     });
@@ -177,7 +177,7 @@ export async function goalPage(id, stale) {
             <button role="menuitem" id="goal-rename">Rename goal</button>
             ${papers.length ? `<a role="menuitem" href="/api/bibtex?topic_id=${id}" download>Export BibTeX</a>` : ""}
             <button role="menuitem" id="goal-delete" class="danger">Delete goal</button>
-          </div></details>${addPaperControl(id)}</span>
+          </div></details>${addPaperControl(id, [], goal.goal)}</span>
     </div>
     <section id="goal-papers"${papers.length ? "" : " hidden"}>
       <div id="shelf">${shelf(papers)}</div>

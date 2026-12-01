@@ -75,3 +75,14 @@ def test_a_roadmap_imported_before_gets_its_papers(client):
         conn.execute("delete from settings where key = 'imported_roadmaps_linked'")
     db.init()
     assert get_paper(p["id"])["topic_ids"] == [a, b]
+
+
+def test_adding_papers_you_have_to_a_goal_and_taking_one_out(client):
+    a, b = goal(client, "A"), goal(client, "B")
+    p1 = client.post("/api/papers", json={"title": "One", "topic_id": a}).json()
+    p2 = client.post("/api/papers", json={"title": "Two"}).json()
+    assert client.post(f"/api/topics/{b}/papers", json={"paper_ids": [p1["id"], p2["id"]]}).json() == {"added": 2}
+    assert sorted(in_goal(client, b)) == sorted([p1["id"], p2["id"]]) and in_goal(client, a) == [p1["id"]]
+    assert client.delete(f"/api/topics/{b}/papers/{p1['id']}").status_code == 204
+    assert in_goal(client, b) == [p2["id"]] and get_paper(p1["id"])["topic_ids"] == [a]
+    assert client.post(f"/api/topics/{b}/papers", json={"paper_ids": [999]}).status_code == 404
