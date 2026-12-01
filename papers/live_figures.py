@@ -32,7 +32,9 @@ It's worth it when the figure shows something that moves, flows or depends on so
 - a dense plot whose trends are clearer when one series or one region can be picked out.
 
 It's not worth it when the figure is mainly a photograph, micrograph, scan, map or sample images; a simple chart or
-table that is already clear; or when what matters depends on data that isn't in the figure.
+table that is already clear; a side detail rather than one of the paper's central figures (its method, model,
+mechanism or set-up); or when what matters depends on numbers the paper doesn't give and the live version couldn't
+show it honestly even as a trend.
 
 Answer with only a ```json block, no other text:
 {{"worth_it": true or false,
@@ -61,28 +63,44 @@ three things, as ONE ```page block:
    the whole drawing. Never set a pixel width or height on the svg.
 
 2. What to say, as <script type="application/json" id="live">:
-   {{"title": "short title", "hint": "what to try first, one line",
-     "intro": "two sentences: what this figure is about and what the reader will see happen",
-     "parts": {{"an-id": {{"title": "name", "text": "what it is and why it's there, in plain words, 1 to 3 sentences",
+   {{"title": "short title", "hint": "what to try first, one line (start with Next, not the demo)",
+     "intro": "two short sentences: what this figure is about and what the reader will see happen",
+     "symbols": {{"σ": "vaccination rate (share per day)"}},  (every symbol or letter the cards use, with its meaning
+                in a few plain words; leave out when there are none)
+     "terms": {{"residual connection": "the input is added back to the output, so a layer only learns a change"}},
+              (every technical term the cards use, with a one-line meaning a newcomer understands)
+     "takeaways": ["three short things to remember from this figure, the most important first"],
+     "parts": {{"an-id": {{"title": "name", "text": "what it is and why it's there, 1 or 2 short sentences",
                          "io": "what goes in → what comes out (sizes or units when the paper gives them)",
                          "formula": "the paper's formula for it, in plain text, if any",
                          "quote": {{"text": "a short exact sentence from the paper about it", "page": 3}}}}}},
-     "steps": [{{"title": "what happens", "text": "2 or 3 plain sentences: what happens here and why it matters",
+     "steps": [{{"title": "what happens", "text": "at most 2 short sentences (about 30 words): what happens and why",
                 "parts": ["ids lit at this step"], "flow": ["wire ids, in order, that the data travels now"],
                 "data": "what the data looks like right now, concretely (for example: 'the cat sat' → 3 vectors of 512
                          numbers)", "quote": {{"text": "exact sentence", "page": 4}},
                 "predict": {{"question": "a question to think about before reading on", "choices": ["a", "b", "c"],
                             "answer": 1, "why": "why that's right, in a sentence or two"}}}}],
-     "demo": {{"title": "Try it: short name", "hint": "what to change and what to look for"}}}}
-   6 to 12 steps, following one concrete example from start to end (the same example throughout: one sentence, one
+     "demo": {{"title": "Try it: short name", "hint": "what to change and what to look for, and what its numbers are
+              (the paper's, or illustrative)"}}}}
+   6 to 10 steps, following one concrete example from start to end (the same example throughout: one sentence, one
    patient, one molecule, one market), in the order things really happen; every step has a flow when something
    moves. A predict question on the 2 or 3 steps where intuition usually goes wrong, not on every step. Quotes are
-   exact sentences from the paper (check them with read_section), with their page; leave quote out when you aren't
-   sure.
+   exact sentences from the paper (check them with read_section), with their page, and only when they say something
+   the reader gains from (never "Equation 3 shows..."); leave quote out otherwise.
+   Write for a reader whose English is basic to intermediate (level B1): short sentences, everyday words, one idea per
+   sentence. Less is more: the reader should never face a wall of text. Parts that are the same kind (for example a
+   repeated "Add & Norm" box) share one id: give every copy the same data-part and write one card for them.
 
 3. A demo that really computes, as <script> function liveDemo(box, api) {{ ... }} </script>: it builds a small
    interactive calculation into box with the paper's own equations on small made-up numbers, and updates the moment
-   the reader changes something. Use sliders (<label class="slider"><span>name <b>value</b></span><input
+   the reader changes something. It follows the walkthrough: with api.onStep((index, step) => ...) it shows the
+   moment the current step talks about (the mask appears at the masked step, the arm stretches when the wave passes),
+   and between steps the reader can still play with it.
+   Be honest, it matters more than anything: the demo and the steps must agree. When the paper doesn't give the
+   numbers the demo needs, say so in the demo's hint and in the step that quotes a result ("the demo uses guessed
+   rates, so it shows the trend, not the paper's exact numbers"). When a number in the paper looks implausible, say
+   so gently instead of repeating it as fact. Every label in the demo fits what the step is about (for example,
+   don't mix training and generating word by word in one view). Use sliders (<label class="slider"><span>name <b>value</b></span><input
    type="range"></label>), choices (<button class="chip">, class "on" when chosen), and small SVG charts or tables;
    api.light(["part ids"]) lights parts of the figure from the demo, api.onStep(fn) tells you the step (index, step).
    Choose what shows the paper's key point; for example: attention weights for a chosen word, with a mask slider; a

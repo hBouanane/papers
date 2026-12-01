@@ -44,8 +44,20 @@ body{padding:0!important;overflow:hidden}
 .card .io{margin-top:8px;font-size:13px;color:var(--muted)}
 .card .io b{color:var(--text)}
 .formula,.data{margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--raised);font-family:ui-monospace,Consolas,monospace;font-size:12.5px;overflow-x:auto;white-space:pre-wrap}
-.quote{margin:10px 0 0;padding:6px 0 6px 10px;border-left:3px solid var(--ink-tint);font-size:13px;line-height:1.5;color:var(--muted);font-style:italic}
-.quote button{font-style:normal}
+.quote{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.quote summary{cursor:pointer;color:var(--ink);font-weight:700;font-size:12.5px;list-style:none}
+.quote summary::-webkit-details-marker{display:none}
+.quote summary::before{content:"“ ";}
+.quote p{margin:6px 0 0;padding-left:10px;border-left:3px solid var(--ink-tint);font-style:italic}
+.term{border:0;padding:0;background:none;font:inherit;color:inherit;cursor:help;text-decoration:underline dotted var(--ink);text-underline-offset:3px}
+.def{display:block;margin:6px 0;padding:6px 10px;border-radius:8px;background:var(--ink-tint);font-size:13px;line-height:1.45;color:var(--heading);animation:in .2s ease-out}
+.def b{color:var(--ink)}
+.symbols{border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:13px}
+.symbols summary{cursor:pointer;padding:8px 14px;font-weight:700;color:var(--heading)}
+.symbols dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;padding:0 14px 10px}
+.symbols dt{font-family:"STIX Two Text",Georgia,serif;font-style:italic;color:var(--ink);font-weight:700}
+.symbols dd{margin:0;color:var(--text)}
+.remember ol{margin:6px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.5}
 .link{border:0;background:none;padding:0;color:var(--ink);font:700 12.5px inherit;font-family:inherit;cursor:pointer}
 .link:hover{text-decoration:underline}
 .card-foot{display:flex;gap:14px;margin-top:10px}
@@ -90,6 +102,20 @@ function liveRuntime() {
   try { data = JSON.parse($("#live")?.textContent || "{}"); } catch { /* the figure still works */ }
   const parts = data.parts || {}, steps = data.steps || [];
   const tell = (msg) => parent.postMessage({ paperLive: msg }, "*");
+  // Technical terms become tap-to-define, the first time each appears in a card.
+  const terms = Object.entries(data.terms || {}).filter(([t]) => t && t.length > 2).sort((a, b) => b[0].length - a[0].length);
+  const gloss = (text) => {
+    let out = esc(text);
+    const used = new Set();
+    for (const [t] of terms) {
+      const re = new RegExp(`\\b(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})\\b`, "i");
+      if (!used.has(t) && re.test(out)) {
+        used.add(t);
+        out = out.replace(re, `<button class="term" data-term="${esc(t)}">$1</button>`);
+      }
+    }
+    return out;
+  };
 
   // ----- layout -----
   const root = document.createElement("div");
@@ -101,7 +127,9 @@ function liveRuntime() {
       <button class="btn primary" data-play><span>Play</span></button>
       <button class="btn" data-go="1" aria-label="Next"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5z"/></svg></button>
       <span class="count"></span><span class="dots">${steps.map((_, i) => `<button data-dot="${i}" aria-label="Step ${i + 1}"></button>`).join("")}</span></div>` : ""}
-    <div class="live-scroll"><div class="now"></div><div class="demo-card" hidden></div></div></div>`;
+    <div class="live-scroll">${Object.keys(data.symbols || {}).length ? `<details class="symbols"><summary>What the symbols mean</summary>
+      <dl>${Object.entries(data.symbols).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>` : ""}
+      <div class="now"></div><div class="demo-card" hidden></div></div></div>`;
   const figure = $(".live-figure", root);
   if (svg) figure.append(svg);
   document.body.prepend(root);
@@ -158,23 +186,31 @@ function liveRuntime() {
   };
 
   // ----- cards -----
-  const quote = (q) => q?.text ? `<p class="quote">“${esc(q.text)}”${q.page ? ` <button class="link" data-page="${Number(q.page)}">page ${Number(q.page)} in the paper</button>` : ""}</p>` : "";
+  const quote = (q) => q?.text ? `<details class="quote"><summary>From the paper${q.page ? ` (p. ${Number(q.page)})` : ""}</summary>
+    <p>“${esc(q.text)}”${q.page ? ` <button class="link" data-page="${Number(q.page)}">open page ${Number(q.page)}</button>` : ""}</p></details>` : "";
+  const takeaways = Array.isArray(data.takeaways) ? data.takeaways.filter(Boolean) : [];
+  const last = steps.length - 1 + (takeaways.length ? 1 : 0); // the end card, after the last step
   let at = -1, pinned = null, playing = 0;
   const stepCard = () => {
     if (at < 0) {
       return `<div class="card"><span class="kicker">Start here</span><p>${esc(data.intro || "Press Play to follow it from the start, or click any part of the figure to see what it is.")}</p></div>`;
     }
+    if (at >= steps.length) {
+      return `<div class="card remember"><span class="kicker">What to remember</span><ol>${takeaways.map((t) => `<li>${gloss(t)}</li>`).join("")}</ol>
+        <div class="card-foot"><button class="link" data-restart>Go through it again</button><button class="link" data-lost="end">I'm still lost</button></div></div>`;
+    }
     const s = steps[at];
     const pr = s.predict;
-    return `<div class="card"><span class="kicker">Step ${at + 1} of ${steps.length}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
+    return `<div class="card"><span class="kicker">Step ${at + 1} of ${steps.length}</span><h3>${esc(s.title)}</h3><p>${gloss(s.text)}</p>
       ${s.data ? `<div class="data">${esc(s.data)}</div>` : ""}${quote(s.quote)}
       ${pr?.question && Array.isArray(pr.choices) ? `<div class="predict"><p>Before you go on: ${esc(pr.question)}</p>
         <div class="choices">${pr.choices.map((c, i) => `<button class="choice" data-choice="${i}">${esc(c)}</button>`).join("")}</div>
-        <p class="why" hidden>${esc(pr.why || "")}</p></div>` : ""}</div>`;
+        <p class="why" hidden>${esc(pr.why || "")}</p></div>` : ""}
+      <div class="card-foot"><button class="link" data-lost="${at}">I'm still lost here</button></div></div>`;
   };
   const partCard = (id) => {
     const p = parts[id] || {};
-    return `<div class="card is-part"><span class="kicker">Part of the figure</span><h3>${esc(p.title || id)}</h3><p>${esc(p.text || "")}</p>
+    return `<div class="card is-part"><span class="kicker">Part of the figure</span><h3>${esc(p.title || id)}</h3><p>${gloss(p.text || "")}</p>
       ${p.io ? `<p class="io"><b>In → out:</b> ${esc(p.io)}</p>` : ""}${p.formula ? `<div class="formula">${esc(p.formula)}</div>` : ""}${quote(p.quote)}
       <div class="card-foot"><button class="link" data-ask="${esc(id)}">Ask about this</button><button class="link" data-unpin>${at >= 0 ? "Back to the step" : "Close"}</button></div></div>`;
   };
@@ -182,30 +218,30 @@ function liveRuntime() {
     const showing = preview ?? pinned;
     now.innerHTML = showing ? partCard(showing) : stepCard();
     if (showing) light([showing], []);
-    else if (at >= 0) light(steps[at].parts || [], steps[at].flow || []);
+    else if (at >= 0 && at < steps.length) light(steps[at].parts || [], steps[at].flow || []);
     else light();
-    root.querySelector(".count") && (root.querySelector(".count").textContent = at >= 0 ? `${at + 1} / ${steps.length}` : "");
+    root.querySelector(".count") && (root.querySelector(".count").textContent = at >= steps.length ? "Done" : at >= 0 ? `${at + 1} / ${steps.length}` : "");
     root.querySelectorAll("[data-dot]").forEach((d) => d.classList.toggle("on", Number(d.dataset.dot) === at));
     const back = root.querySelector('[data-go="-1"]'), next = root.querySelector('[data-go="1"]');
     if (back) back.disabled = at < 0;
-    if (next) next.disabled = at >= steps.length - 1;
+    if (next) next.disabled = at >= last;
     document.querySelectorAll(".part.pinned").forEach((el) => el.classList.remove("pinned"));
     if (pinned) partEls(pinned).forEach((el) => el.classList.add("pinned"));
   };
   const go = (to) => {
-    at = Math.max(-1, Math.min(steps.length - 1, to));
+    at = Math.max(-1, Math.min(last, to));
     pinned = null;
     draw();
-    flow(at >= 0 ? steps[at].flow || [] : []);
+    flow(at >= 0 && at < steps.length ? steps[at].flow || [] : []);
     listeners.forEach((fn) => { try { fn(at, steps[at]); } catch { /* the demo's own */ } });
   };
   const stop = () => { clearInterval(playing); playing = 0; const b = root.querySelector("[data-play] span"); if (b) b.textContent = "Play"; };
   const play = () => {
     if (playing) return stop();
-    if (at >= steps.length - 1) go(-1);
+    if (at >= last) go(-1);
     root.querySelector("[data-play] span").textContent = "Pause";
     go(at + 1);
-    playing = setInterval(() => (at >= steps.length - 1 ? stop() : go(at + 1)), 5200);
+    playing = setInterval(() => (at >= last ? stop() : go(at + 1)), 5200);
   };
 
   // ----- pointing and clicking -----
@@ -228,6 +264,19 @@ function liveRuntime() {
     if (t.hasAttribute("data-play")) play();
     if (t.dataset.dot) { stop(); go(Number(t.dataset.dot)); }
     if (t.hasAttribute("data-unpin")) { pinned = null; draw(); }
+    if (t.hasAttribute("data-restart")) go(-1);
+    if (t.dataset.term) {
+      const next = t.nextElementSibling;
+      if (next?.classList.contains("def")) next.remove();
+      else t.insertAdjacentHTML("afterend", `<span class="def"><b>${esc(t.dataset.term)}</b>: ${esc(data.terms[t.dataset.term] || "")}</span>`);
+      stop();
+    }
+    if (t.dataset.lost != null) {
+      stop();
+      const s = steps[t.dataset.lost];
+      tell(s ? { ask: `I'm still lost at step ${Number(t.dataset.lost) + 1}, "${s.title}": ${s.text}`, label: `step ${Number(t.dataset.lost) + 1}: ${s.title}` }
+        : { ask: `I went through ${data.title || "this figure"} and I'm still lost.`, label: "the whole figure" });
+    }
     if (t.dataset.page) tell({ page: Number(t.dataset.page) });
     if (t.dataset.ask) { const p = parts[t.dataset.ask] || {}; tell({ ask: `${p.title || t.dataset.ask}: ${p.text || ""}`, label: p.title || "" }); }
     if (t.dataset.choice != null) {
