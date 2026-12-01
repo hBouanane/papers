@@ -129,11 +129,16 @@ class Pages(StaticFiles):
 
     async def get_response(self, path, scope):
         try:
-            return await super().get_response(path, scope)
+            response = await super().get_response(path, scope)
         except HTTPException as e:
             if e.status_code != 404 or path.startswith("api") or "." in path.rsplit("/", 1)[-1]:
                 raise
-            return await super().get_response("index.html", scope)
+            response = await super().get_response("index.html", scope)
+        # Always ask before reusing a page or script (a quick "not modified" when nothing changed): after an update,
+        # the browser never mixes old scripts with new ones.
+        if not path.startswith(("vendor/", "icons/")):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 app.mount("/", Pages(directory=config.STATIC_DIR, html=True), name="static")

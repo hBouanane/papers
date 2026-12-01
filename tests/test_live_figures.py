@@ -92,3 +92,9 @@ def test_the_prompts_are_for_every_field():
     assert "No green" in live_figures.BUILD and "var(--text)" in live_figures.BUILD
     for kit in ('class="part" data-part', 'class="wire" data-wire', 'id="live"', "liveDemo", "predict", "really computes"):
         assert kit in live_figures.BUILD
+
+
+def test_scripts_are_checked_for_updates(client):
+    """After an update the browser never runs old scripts with new pages (it caught the live figures out once)."""
+    assert client.get("/js/components/live-kit.js").headers["cache-control"] == "no-cache"
+    assert client.get("/papers/1").headers["cache-control"] == "no-cache"
