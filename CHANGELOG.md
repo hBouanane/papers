@@ -4,6 +4,13 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
+- **Design your own roadmap**: on a goal, *Design your own* (or *Edit* on a roadmap the AI made) turns the roadmap
+  into a form: name the stages and say what each gives, put papers in the order to read them (from your library or
+  an arXiv, DOI or Semantic Scholar link), and add why to read each and about how long it takes.
+- **Share a roadmap**: *Share* downloads the roadmap as one page anyone can open in a browser, with links to every
+  paper, or copies it as text. Only the papers' public details go in it. Someone with Papers can import the page
+  (Goals, *Import a roadmap someone shared*): it becomes a goal set up in one go, with that roadmap and all its
+  papers in it, their PDFs downloading.
 - **Figures in dark mode**: in the dark themes, figures turn dark too (white page dark, lines light, colours kept),
   in the Figures tab, the viewer, the overview and answers.
 
