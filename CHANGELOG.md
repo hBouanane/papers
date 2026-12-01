@@ -2,6 +2,11 @@
 
 What changed in each release. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- **Figures in dark mode**: in the dark themes, figures turn dark too (white page dark, lines light, colours kept),
+  in the Figures tab, the viewer, the overview and answers.
+
 ## 0.6.0rc1
 
 - **Send to Papers, a browser extension** (`extension/`): one click adds the paper you're looking at (arXiv, a

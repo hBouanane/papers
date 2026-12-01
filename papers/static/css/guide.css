@@ -39,7 +39,7 @@
 .ov-number span:last-child { color: var(--graphite); font-size: 15px; line-height: 1.5; }
 .ov-figure-body { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 16px; align-items: center; }
 .ov-figure-body p { margin: 0; color: var(--graphite); line-height: 1.55; }
-.ov-figure-open { display: block; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; cursor: zoom-in; }
+.ov-figure-open { display: block; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--figure-bg); cursor: zoom-in; }
 .ov-figure-open img { display: block; width: 100%; }
 .ov-caveats ul { margin: 0; padding-left: 20px; color: var(--graphite); display: grid; gap: 4px; }
 .ov-guide { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 20px 22px;
