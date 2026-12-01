@@ -2,7 +2,7 @@
 
 What changed in each release. Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## 0.6.0
 
 - **Design your own roadmap**: on a goal, *Design your own* (or *Edit* on a roadmap the AI made) turns the roadmap
   into a form: name the stages and say what each gives, put papers in the order to read them (from your library or
@@ -13,8 +13,6 @@ What changed in each release. Versions follow [semantic versioning](https://semv
   papers in it, their PDFs downloading.
 - **Figures in dark mode**: in the dark themes, figures turn dark too (white page dark, lines light, colours kept),
   in the Figures tab, the viewer, the overview and answers.
-
-## 0.6.0rc1
 
 - **Send to Papers, a browser extension** (`extension/`): one click adds the paper you're looking at (arXiv, a
   journal's page, a PDF) to your library, for one of your goals if you like, or right-click a page or a link. It uses the Papers running on your
