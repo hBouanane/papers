@@ -43,13 +43,14 @@ export function showFigure(p, f) {
       <div class="live-bar" hidden><div class="live-switch" role="tablist" aria-label="View">
         <button type="button" role="tab" data-view="picture" aria-selected="true">Picture</button>
         <button type="button" role="tab" data-view="live" aria-selected="false">${icon("sparkle", 14)} Live</button>
-      </div><button type="button" class="link-button live-again" data-again>Make a new one</button></div>
+      </div><span class="beta" title="New, and still improving. A live figure is the AI's redrawing: check it against the picture.">Beta</span>
+      <button type="button" class="link-button live-again" data-again>Make a new one</button></div>
       <div class="lightbox-stage"><img src="${f.url}" alt=""></div>
       <div class="live-note" aria-live="polite" hidden></div>
       <p class="lightbox-caption">${esc(f.caption)}</p>
       <div class="lightbox-actions">
         <button class="button secondary" data-open>Open at page ${f.page}</button>
-        <button class="button live-go" data-live hidden>${icon("sparkle", 16)} <span>Bring it to life</span></button>
+        <button class="button live-go" data-live hidden title="Beta: new, and still improving">${icon("sparkle", 16)} <span>Bring it to life</span> <span class="beta">Beta</span></button>
       </div></div>`;
   const $ = (sel) => view.querySelector(sel);
   const stage = $(".lightbox-stage"), note = $(".live-note"), go_ = $("[data-live]");

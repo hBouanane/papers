@@ -233,3 +233,8 @@
 .live-in-answer .live-page { display: block; width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); }
 .live-link { display: inline-flex; align-items: center; gap: 5px; margin-right: 10px; font-size: 13px; }
 .live-link .icon { color: var(--ink); }
+
+/* Live figures are in beta: said on the button and the view */
+.beta { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; background: var(--ink-tint);
+  color: var(--ink); font: 700 10.5px var(--ui); letter-spacing: .04em; text-transform: uppercase; }
+.button .beta { background: rgb(255 255 255 / .2); color: inherit; }

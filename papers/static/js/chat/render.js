@@ -335,7 +335,7 @@ async function liveIn(stage, fig, ctx = {}) {
   bar.className = "live-switch in-answer";
   bar.setAttribute("role", "tablist");
   bar.innerHTML = `<button type="button" role="tab" data-view="picture" aria-selected="false">Picture</button>
-    <button type="button" role="tab" data-view="live" aria-selected="true">${icon("sparkle", 14)} Live</button>`;
+    <button type="button" role="tab" data-view="live" aria-selected="true">${icon("sparkle", 14)} Live <span class="beta">Beta</span></button>`;
   const box = document.createElement("div");
   box.className = "live-in-answer";
   const frame = sealedPage(live.html, { live: true, title: `Figure ${fig.number}, live`,

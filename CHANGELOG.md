@@ -4,7 +4,7 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
-- **Bring a figure to life**: open one of a paper's central figures (its method, model, mechanism or set-up) and
+- **Bring a figure to life (beta)**: open one of a paper's central figures (its method, model, mechanism or set-up) and
   choose *Bring it to life*. The AI first says whether a live version would help, and why; for a photo or a simple
   chart it says it wouldn't, and lets you make it anyway. The live version follows one example from start to end:
   Back, Play and Next light the parts involved while dots travel the arrows; click any part for what it is, what goes
