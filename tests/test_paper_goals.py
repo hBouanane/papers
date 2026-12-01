@@ -62,3 +62,16 @@ def test_a_library_from_before_keeps_each_papers_goal(client):
         conn.execute("delete from paper_goals")
     db.init()
     assert get_paper(p["id"])["topic_ids"] == [a]
+
+
+def test_a_roadmap_imported_before_gets_its_papers(client):
+    """Imported when a paper could be in one goal only: on the next start, its papers are in its goal too."""
+    import json
+    a, b = goal(client, "A"), goal(client, "B (imported)")
+    p = client.post("/api/papers", json={"title": "P", "topic_id": a}).json()
+    with db.connect() as conn:
+        conn.execute("insert or replace into settings (key, value) values (?, ?)", (f"roadmap:{b}", json.dumps(
+            {"goal": "B", "shared_by": "Sam", "stages": [{"title": "S", "items": [{"title": "P", "paper_id": p["id"]}]}], "others": []})))
+        conn.execute("delete from settings where key = 'imported_roadmaps_linked'")
+    db.init()
+    assert get_paper(p["id"])["topic_ids"] == [a, b]

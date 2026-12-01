@@ -151,7 +151,7 @@ def import_shared(data: dict) -> int:
         for i in s["items"]:
             i.pop("paper_id", None)  # the sender's library, not yours
     _link_to_library([i for s in data["stages"] for i in s["items"]])
-    _save(topic_id, {"goal": data["goal"], "intro": data["intro"], "by_ai": False, "shared_by": data["author"],
+    _save(topic_id, {"goal": data["goal"], "intro": data["intro"], "by_ai": False, "shared_by": data["author"], "imported": True,
                      "made_at": int(time.time()), "stages": data["stages"], "others": []})
     return topic_id
 
