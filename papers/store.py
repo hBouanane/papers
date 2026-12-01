@@ -27,13 +27,62 @@ def get_paper(paper_id: int) -> dict:
     own = pdf.abstract_from(paper["text"] or "")
     paper["paper_abstract"], paper["abstract_from_paper"] = (own, True) if own else (paper["abstract"] or "", False)
     paper["can_fetch_pdf"] = not paper["has_pdf"] and pdf_source(paper) is not None
+    paper["topic_ids"] = goals_of(paper_id)
     return paper
 
 
-def update_paper(paper_id: int, **fields) -> dict:
-    sets = ", ".join(f"{k} = ?" for k in fields)
+# ---------- Goals: a paper is stored once and can be in several goals ----------
+def goals_of(paper_id: int) -> list[int]:
     with db.connect() as conn:
-        conn.execute(f"update papers set {sets}, updated_at = current_timestamp where id = ?", (*fields.values(), paper_id))
+        return [r["topic_id"] for r in conn.execute(
+            "select topic_id from paper_goals where paper_id = ? order by added_at, rowid", (paper_id,))]
+
+
+def _first_goal(conn, paper_id: int) -> None:
+    """papers.topic_id is the paper's first goal (or none), for what shows a single goal."""
+    conn.execute("update papers set topic_id = (select topic_id from paper_goals where paper_id = ? order by added_at,"
+                 " rowid limit 1), updated_at = current_timestamp where id = ?", (paper_id, paper_id))
+
+
+def set_goals(paper_id: int, topic_ids: list[int]) -> None:
+    """The paper is in exactly these goals (none: in no goal)."""
+    with db.connect() as conn:
+        conn.execute("delete from paper_goals where paper_id = ?", (paper_id,))
+        for tid in dict.fromkeys(t for t in topic_ids if t):
+            conn.execute("insert or ignore into paper_goals (paper_id, topic_id) select ?, id from topics where id = ?",
+                         (paper_id, tid))
+        _first_goal(conn, paper_id)
+
+
+def add_to_goal(paper_id: int, topic_id: int | None) -> None:
+    """Put the paper in this goal too (it stays in its others). The same paper, not a copy."""
+    if not topic_id:
+        return
+    with db.connect() as conn:
+        conn.execute("insert or ignore into paper_goals (paper_id, topic_id) select ?, id from topics where id = ?",
+                     (paper_id, topic_id))
+        _first_goal(conn, paper_id)
+    library.sync_paper(paper_id)
+
+
+def remove_from_goal(paper_id: int, topic_id: int) -> None:
+    with db.connect() as conn:
+        conn.execute("delete from paper_goals where paper_id = ? and topic_id = ?", (paper_id, topic_id))
+        _first_goal(conn, paper_id)
+    library.sync_paper(paper_id)
+
+
+def update_paper(paper_id: int, **fields) -> dict:
+    """Change a paper. topic_id puts it in that one goal (none: in no goal); topic_ids, in exactly those goals."""
+    if "topic_ids" in fields:
+        set_goals(paper_id, fields.pop("topic_ids") or [])
+    if "topic_id" in fields:
+        tid = fields.pop("topic_id")
+        set_goals(paper_id, [tid] if tid else [])
+    if fields:
+        sets = ", ".join(f"{k} = ?" for k in fields)
+        with db.connect() as conn:
+            conn.execute(f"update papers set {sets}, updated_at = current_timestamp where id = ?", (*fields.values(), paper_id))
     index.index_paper(get_paper(paper_id))
     library.sync_paper(paper_id)
     return get_paper(paper_id)
@@ -45,8 +94,11 @@ def insert_paper(fields: dict) -> int:
     with db.connect() as conn:
         columns = {row["name"] for row in conn.execute("pragma table_info(papers)")}
         fields = {k: v for k, v in fields.items() if k in columns}
+        topic_id = fields.pop("topic_id", None)
         cur = conn.execute(f"insert into papers ({', '.join(fields)}) values ({', '.join('?' * len(fields))})",
                            tuple(fields.values()))
+    if topic_id:
+        set_goals(cur.lastrowid, [topic_id])
     index.index_paper(get_paper(cur.lastrowid))
     library.sync_paper(cur.lastrowid)
     return cur.lastrowid

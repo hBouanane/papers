@@ -238,3 +238,26 @@
 .beta { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; background: var(--ink-tint);
   color: var(--ink); font: 700 10.5px var(--ui); letter-spacing: .04em; text-transform: uppercase; }
 .button .beta { background: rgb(255 255 255 / .2); color: inherit; }
+
+/* A paper's goals, in Edit details: it can be in several */
+.goal-checks { margin: 14px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.goal-checks legend { margin-bottom: 8px; font-weight: 700; font-size: 14px; }
+.goal-checks legend .hint { font-weight: 400; margin-left: 6px; }
+.goal-check { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+  cursor: pointer; font-size: 14px; transition: border-color .15s, background .15s; }
+.goal-check:hover { border-color: var(--pencil); }
+.goal-check:has(input:checked) { border-color: var(--ink); background: var(--ink-tint); color: var(--heading); }
+.goal-check input { width: auto; margin: 0; accent-color: var(--ink); }
+
+/* A paper's goals, under its title (paper/overview.js) */
+.paper-goals { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 14px; }
+.paper-goals-label { font-size: 13px; color: var(--pencil); margin-right: 2px; }
+.goal-chip { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--sheet); overflow: hidden; }
+.goal-chip a { padding: 3px 4px 3px 12px; font-size: 13px; font-weight: 700; color: var(--heading); text-decoration: none; }
+.goal-chip a:hover { color: var(--ink); }
+.goal-chip button { border: 0; background: none; color: var(--pencil); font-size: 15px; line-height: 1; padding: 3px 10px 3px 6px; cursor: pointer; }
+.goal-chip button:hover { color: var(--miss); }
+.add-goal-menu { position: relative; }
+.add-goal-menu summary { list-style: none; font-size: 13px; }
+.add-goal-menu summary::-webkit-details-marker { display: none; }
+.add-goal-menu .menu-list { min-width: 240px; }

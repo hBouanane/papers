@@ -30,6 +30,14 @@ create table if not exists papers (
     source_paper_id integer references papers(id),
     updated_at text default current_timestamp
 );
+-- Which goals a paper is in: a paper is stored once and can be in several goals (papers.topic_id keeps the first,
+-- for what shows one goal). Kept by store.set_goals / add_to_goal.
+create table if not exists paper_goals (
+    paper_id integer not null references papers(id) on delete cascade,
+    topic_id integer not null references topics(id) on delete cascade,
+    added_at text default current_timestamp,
+    primary key (paper_id, topic_id)
+);
 create virtual table if not exists papers_fts using fts5(title, abstract, text, summary);
 create table if not exists settings (key text primary key, value text);
 create table if not exists explanations (
@@ -106,6 +114,25 @@ def init():
             conn.execute("insert into notes (paper_id, body) select id, trim(notes) from papers p"
                          " where trim(coalesce(notes, '')) != '' and not exists (select 1 from notes n where n.paper_id = p.id)")
             conn.execute("insert into settings (key, value) values ('notes_migrated', '1')")
+        # A paper used to be in one goal at most (papers.topic_id): that goal is its first in paper_goals.
+        conn.execute("insert or ignore into paper_goals (paper_id, topic_id) select id, topic_id from papers"
+                     " where topic_id is not null and topic_id in (select id from topics)")
+        # Roadmaps imported before a paper could be in several goals left out the papers you already had (they stayed
+        # in their goal): once, put them in the imported goal too.
+        if not conn.execute("select 1 from settings where key = 'imported_roadmaps_linked'").fetchone():
+            for row in conn.execute("select key, value from settings where key like 'roadmap:%'").fetchall():
+                try:
+                    plan = json.loads(row["value"])
+                    topic_id = int(row["key"].split(":", 1)[1])
+                except (ValueError, TypeError):
+                    continue
+                if not plan.get("shared_by") and not plan.get("imported"):
+                    continue
+                for item in [i for s in plan.get("stages", []) for i in s.get("items", [])]:
+                    if item.get("paper_id"):
+                        conn.execute("insert or ignore into paper_goals (paper_id, topic_id) select p.id, t.id from papers p,"
+                                     " topics t where p.id = ? and t.id = ?", (item["paper_id"], topic_id))
+            conn.execute("insert into settings (key, value) values ('imported_roadmaps_linked', '1')")
         from papers.chat import store as chat  # late import: chat builds on db
         chat.init(conn)
 

@@ -7,6 +7,8 @@ const PATHS = {
   share: `<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>`,
   download: `<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>`,
   upload: `<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>`,
+  library: `<path d="M5 4h3v16H5zM10 4h3v16h-3z"/><path d="M15.5 5.2l2.9-.8 3.6 14.6-2.9.8z"/>`,
+  search: `<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>`,
   plus: `<path d="M12 5v14M5 12h14"/>`,
   expand: `<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>`,
   wider: `<path d="M9 6 3 12l6 6M3 12h18"/><path d="M21 5v14"/>`,

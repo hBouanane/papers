@@ -14,7 +14,7 @@ import time
 from pydantic import BaseModel
 
 from papers import ai, db, llm, pdf, scholar
-from papers.store import find_existing, get_paper, insert_paper, save_pdf, update_paper
+from papers.store import add_to_goal, find_existing, get_paper, insert_paper, save_pdf, update_paper
 
 
 class Pick(BaseModel):
@@ -145,9 +145,8 @@ def add(topic_id: int, external_ids: list[str]) -> tuple[dict, list[int]]:
         key = item["external_id"] or item["title"]
         if key not in wanted:
             continue
-        if item.get("paper_id"):  # already in the library: into this goal if it has none yet
-            if not get_paper(item["paper_id"]).get("topic_id"):
-                update_paper(item["paper_id"], topic_id=topic_id)
+        if item.get("paper_id"):  # already in the library: in this goal too (the same paper, not a copy)
+            add_to_goal(item["paper_id"], topic_id)
             continue
         fields = {k: item.get(k) or "" for k in ("title", "authors", "abstract", "url", "pdf_url", "external_id")}
         item["paper_id"] = insert_paper({**fields, "year": item.get("year"), "topic_id": topic_id, "text": ""})

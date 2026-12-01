@@ -73,4 +73,5 @@ def test_adding_a_paper_again_for_a_goal_puts_it_in_that_goal(client, monkeypatc
     again = add(client, "https://arxiv.org/abs/1706.03762", topic_id=t["id"]).json()
     assert (again["id"], again["topic_id"]) == (first["id"], t["id"])
     other = client.post("/api/topics", json={"goal": "h"}).json()
-    assert add(client, "1706.03762", topic_id=other["id"]).json()["topic_id"] == t["id"]  # never moved out of one
+    both = add(client, "1706.03762", topic_id=other["id"]).json()
+    assert both["id"] == first["id"] and both["topic_ids"] == [t["id"], other["id"]]  # in both goals, one paper

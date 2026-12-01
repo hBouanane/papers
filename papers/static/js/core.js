@@ -2,6 +2,7 @@ import { cover } from "./covers.js";
 import { speak } from "./speech.js";
 import { stripBackground } from "./tracker.js";
 import { confirmAction } from "./components/confirm.js";
+import { icon } from "./icons.js";
 
 export const app = document.getElementById("app");
 
@@ -79,7 +80,9 @@ export function progressBar(p) {
 const snippetHtml = (s) => esc(s).replace(/\[([^\]]*)\]/g, "<b>$1</b>");
 
 export function paperRow(p, goals = {}, snippet = "") {
-  const goal = p.topic_id && goals[p.topic_id];
+  // A paper can be in several goals: the first one, and how many more.
+  const ids = (p.topic_ids || (p.topic_id ? [p.topic_id] : [])).filter((g) => goals[g]);
+  const goal = ids.length ? goals[ids[0]] + (ids.length > 1 ? ` +${ids.length - 1}` : "") : "";
   const actions = p.archived
     ? `<button class="button quiet small" data-act="restore">Restore</button>
        <button class="button quiet small danger" data-act="delete">Delete</button>`
@@ -168,9 +171,14 @@ export function go(path, replace = false) {
 }
 
 // "Add paper" control: paste a link or upload PDFs. Pair with bindAddPaper() after rendering.
-export const addPaperControl = (topicId = "", goals = []) => `<details class="add-paper" data-topic="${topicId}">
+export const addPaperControl = (topicId = "", goals = [], goalName = "") => `<details class="add-paper" data-topic="${topicId}" data-goal-name="${esc(goalName)}">
   <summary class="button">Add paper</summary>
   <div class="add-panel sheet">
+    ${topicId ? `<button type="button" class="add-library" data-from-library>
+      <span class="add-library-icon">${icon("library", 18)}</span>
+      <span><strong>From your library</strong><span>Papers you already have: they stay in their other goals.</span></span>
+      <span class="arrow" aria-hidden="true">→</span></button>
+    <p class="add-or">or a new one</p>` : ""}
     <form class="add-link">
       <label>Paste a link
         <input name="link" required placeholder="arxiv.org/abs/1706.03762, a DOI, or a PDF link"></label>
@@ -190,7 +198,12 @@ export function bindAddPaper() {
     const topic = () => box.dataset.topic || box.querySelector("select[name=goal]")?.value || "";
     const status = box.querySelector(".add-status");
     const fail = (msg) => { status.textContent = msg; status.classList.add("error"); };
-    box.addEventListener("toggle", () => box.open && box.querySelector("input[name=link]").focus());
+    box.addEventListener("toggle", () => box.open && !box.dataset.topic && box.querySelector("input[name=link]").focus());
+    box.querySelector("[data-from-library]")?.addEventListener("click", async () => {
+      box.open = false;
+      const { pickFromLibrary } = await import("./components/library-picker.js");
+      pickFromLibrary({ id: Number(box.dataset.topic), goal: box.dataset.goalName }, () => window.dispatchEvent(new Event("route")));
+    });
     box.querySelector(".add-link").onsubmit = (e) => {
       e.preventDefault();
       status.classList.remove("error");
