@@ -11,7 +11,7 @@ from papers import db, figure_queue, figures, index, library, pdf, scholar
 from papers.ai import providers
 from papers.chat import store as chat
 from papers.ingest import after_upload, describe_pdf, describe_pdf_here, prepare_paper, read_pdf, store_pdf_paper
-from papers.store import find_existing, get_paper, insert_paper, pdf_source, save_pdf, update_paper
+from papers.store import add_to_goal, find_existing, get_paper, insert_paper, pdf_source, save_pdf, update_paper
 
 router = APIRouter(prefix="/api/papers", tags=["papers"])
 
@@ -32,7 +32,8 @@ class PaperEdit(BaseModel):
     title: str | None = Field(None, min_length=1)
     authors: str | None = None
     year: int | None = None
-    topic_id: int | None = None
+    topic_id: int | None = None  # in this one goal (none: in no goal)
+    topic_ids: list[int] | None = None  # in exactly these goals
     archived: bool | None = None
 
     @field_validator("title", "authors", mode="before")
@@ -78,9 +79,8 @@ def add_from_link(body: LinkIn, background: BackgroundTasks):
         if not meta:
             raise HTTPException(404, "Couldn't find a paper for that link. Check it, or upload the PDF instead.")
         if existing := find_existing(meta):
-            # Already in the library: added again for a goal, it goes in that goal (when it isn't in one yet).
-            if body.topic_id and not get_paper(existing).get("topic_id"):
-                return update_paper(existing, topic_id=body.topic_id)
+            # Already in the library: added again for a goal, it's in that goal too (the same paper, not a copy).
+            add_to_goal(existing, body.topic_id)
             return get_paper(existing)
         return create_paper(PaperIn(**meta, topic_id=body.topic_id), background)
     url = body.link.strip()
@@ -129,11 +129,16 @@ def list_papers(topic_id: int | None = None, archived: bool = False):
             " json_extract(skim, '$.tldr') as tldr, json_extract(skim, '$.key_idea') as key_idea")
     where, args = ["coalesce(archived, 0) = ?"], [int(archived)]
     if topic_id is not None:
-        where.append("topic_id = ?")
+        where.append("id in (select paper_id from paper_goals where topic_id = ?)")
         args.append(topic_id)
     with db.connect() as conn:
         rows = conn.execute(f"select {cols} from papers where {' and '.join(where)} order by updated_at desc", args)
         papers = [dict(r) for r in rows]
+        goals: dict[int, list[int]] = {}
+        for r in conn.execute("select paper_id, topic_id from paper_goals order by added_at, rowid"):
+            goals.setdefault(r["paper_id"], []).append(r["topic_id"])
+    for p in papers:
+        p["topic_ids"] = goals.get(p["id"], [])
     for p in papers:
         text = p.pop("text")
         p["resume_text"] = resume_text(text, p["position"]) if p["status"] == "reading" and text else ""
@@ -171,6 +176,7 @@ def delete_paper(paper_id: int):
     figures.forget(paper_id)
     with db.connect() as conn:
         conn.execute("delete from explanations where paper_id = ?", (paper_id,))
+        conn.execute("delete from paper_goals where paper_id = ?", (paper_id,))
     chat.delete_for_paper(paper_id)
     with db.connect() as conn:
         conn.execute("delete from notes where paper_id = ?", (paper_id,))

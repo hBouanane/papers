@@ -45,10 +45,39 @@ def delete_topic(topic_id: int):
     with db.connect() as conn:
         if not conn.execute("select 1 from topics where id = ?", (topic_id,)).fetchone():
             raise HTTPException(404, "This goal doesn't exist.")
-        kept = conn.execute("update papers set topic_id = null where topic_id = ?", (topic_id,)).rowcount
+        members = [r["paper_id"] for r in conn.execute("select paper_id from paper_goals where topic_id = ?", (topic_id,))]
+        conn.execute("delete from paper_goals where topic_id = ?", (topic_id,))
+        for pid in members:  # their first goal is now another one, or none
+            conn.execute("update papers set topic_id = (select topic_id from paper_goals where paper_id = ? order by"
+                         " added_at, rowid limit 1) where id = ?", (pid, pid))
+        kept = len(members)
         conn.execute("delete from settings where key = ?", (f"roadmap:{topic_id}",))
         conn.execute("delete from topics where id = ?", (topic_id,))
     return {"papers_kept": kept}
+
+
+class GoalPapersIn(BaseModel):
+    paper_ids: list[int]
+
+
+@router.post("/topics/{topic_id}/papers")
+def add_papers_to_goal(topic_id: int, body: GoalPapersIn):
+    """Put papers you already have in this goal too (they stay in their other goals: one paper, several goals)."""
+    from papers.store import add_to_goal, get_paper
+    topic_or_404(topic_id)
+    for pid in dict.fromkeys(body.paper_ids):
+        get_paper(pid)  # 404 for one that doesn't exist
+        add_to_goal(pid, topic_id)
+    return {"added": len(set(body.paper_ids))}
+
+
+@router.delete("/topics/{topic_id}/papers/{paper_id}", status_code=204)
+def remove_paper_from_goal(topic_id: int, paper_id: int):
+    """Take a paper out of this goal; it stays in your library and its other goals."""
+    from papers.store import get_paper, remove_from_goal
+    topic_or_404(topic_id)
+    get_paper(paper_id)
+    remove_from_goal(paper_id, topic_id)
 
 
 @router.get("/topics/{topic_id}/search")
@@ -177,7 +206,8 @@ def bibtex_file(topic_id: int | None = None):
         if topic_id is None:
             rows, name = conn.execute("select * from papers order by year, title").fetchall(), "library"
         else:
-            rows = conn.execute("select * from papers where topic_id = ? order by year, title", (topic_id,)).fetchall()
+            rows = conn.execute("select * from papers where id in (select paper_id from paper_goals where topic_id = ?)"
+                                " order by year, title", (topic_id,)).fetchall()
             goal = conn.execute("select goal from topics where id = ?", (topic_id,)).fetchone()
             name = library.safe_name(goal["goal"]) if goal else "goal"
     return PlainTextResponse("\n".join(bibtex.entry(dict(r)) for r in rows),

@@ -2,6 +2,17 @@
 
 What changed in each release. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- **A paper can be in several goals**: it's kept once, and each goal shows it. A roadmap imported or added to a goal
+  includes the papers you already have, even when they're in another goal (before, they stayed in their goal and
+  the new one said "No papers yet"). In a paper's *Edit details*, tick every goal it belongs to; deleting a goal
+  keeps its papers in their other goals. Libraries from before keep each paper's goal.
+- **Putting papers you have into a goal is easy to find**: on a goal, *Add paper* starts with *From your library*:
+  search your papers, the ones in no goal first, each saying which goals it's in already, tick several and add them.
+  On a paper, its goals show under the title, each with a × to take it out, and *+ Add to a goal* is right there.
+  On the Goals page, every paper in no goal shows *Add to a goal* (before, only the first 12, and only on hover).
+
 ## 0.6.0
 
 - **Design your own roadmap**: on a goal, *Design your own* (or *Edit* on a roadmap the AI made) turns the roadmap

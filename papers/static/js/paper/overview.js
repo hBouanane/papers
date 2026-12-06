@@ -35,6 +35,7 @@ export async function paperPage(id, stale, tab = "overview") {
       <div class="paper-header-text">
       <h1 class="paper-name paper-h1">${esc(p.title)}</h1>
       ${p.authors || p.year ? `<p class="paper-cite">${esc(p.authors)}${p.year ? ` (${p.year})` : ""}</p>` : ""}
+      <div class="paper-goals" id="paper-goals">${goalChips(p, goals)}</div>
       <div class="actions">
         ${readable ? `<a class="button" href="/papers/${id}/read">${readLabel}</a>`
           : `<label class="button"><span>Upload the PDF</span><input type="file" class="pdf-input" accept="application/pdf,.pdf" hidden></label>`}
@@ -172,6 +173,20 @@ export async function paperPage(id, stale, tab = "overview") {
   if (settings.ai_ready && p.text && !prepared(p) && !p.describing) await prepareAndWatch().catch(() => {});
   else watch();
 
+  // The goals it's in: open one, take it out of one, or add it to another (it's the same paper in each).
+  app.querySelector("#paper-goals").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-add-goal], [data-out-goal]");
+    if (!t) return;
+    e.preventDefault();
+    busy(t, "…", async () => {
+      if (t.dataset.addGoal) await api(`/topics/${t.dataset.addGoal}/papers`, { method: "POST", json: { paper_ids: [p.id] } });
+      else await api(`/topics/${t.dataset.outGoal}/papers/${p.id}`, { method: "DELETE" });
+      Object.assign(p, await api(`/papers/${p.id}`));
+      app.querySelector("#paper-goals").innerHTML = goalChips(p, goals);
+      const g = goals.find((x) => String(x.id) === (t.dataset.addGoal || t.dataset.outGoal));
+      toast(t.dataset.addGoal ? `Added to "${g.goal}".` : `Taken out of "${g.goal}". It's still in your library.`);
+    });
+  });
   const menu = app.querySelector(".menu");
   app.querySelector("#edit").onclick = () => { menu.open = false; editDetails(p, goals); };
   app.querySelector("#mark-read")?.addEventListener("click", (e) => busy(e.currentTarget, "Marking…", async () => {
@@ -366,6 +381,18 @@ function renderOverview(box, p, settings, regenerate) {
   });
 }
 
+// A paper's goals as chips, each a link to the goal with an × to take it out of it, and + Add to a goal.
+function goalChips(p, goals) {
+  const mine = goals.filter((g) => (p.topic_ids || []).includes(g.id));
+  const others = goals.filter((g) => !mine.includes(g));
+  return `${mine.length ? `<span class="paper-goals-label">In</span>` : ""}
+    ${mine.map((g) => `<span class="goal-chip"><a href="/goals/${g.id}">${esc(g.goal)}</a>
+      <button type="button" data-out-goal="${g.id}" title="Take it out of this goal (it stays in your library)" aria-label="Take it out of ${esc(g.goal)}">×</button></span>`).join("")}
+    ${others.length ? `<details class="menu add-goal-menu"><summary class="link-button">+ ${mine.length ? "Add to another goal" : "Add to a goal"}</summary>
+      <div class="menu-list sheet" role="menu">${others.map((g) => `<button role="menuitem" data-add-goal="${g.id}">${esc(g.goal)}</button>`).join("")}</div></details>`
+      : !goals.length ? `<a class="link-button" href="/goals">+ Make a goal for it</a>` : ""}`;
+}
+
 function editDetails(p, goals) {
   const header = app.querySelector("#header");
   header.innerHTML = `<form class="sheet form edit-form" id="edit-form">
@@ -373,9 +400,10 @@ function editDetails(p, goals) {
     <label for="f-authors">Authors</label><input id="f-authors" value="${esc(p.authors)}" placeholder="Comma-separated">
     <div class="edit-row">
       <div><label for="f-year">Year</label><input id="f-year" type="number" min="1600" max="2100" value="${p.year ?? ""}"></div>
-      <div><label for="f-goal">Goal</label><select id="f-goal"><option value="">No goal</option>
-        ${goals.map((g) => `<option value="${g.id}" ${g.id === p.topic_id ? "selected" : ""}>${esc(g.goal)}</option>`).join("")}</select></div>
     </div>
+    ${goals.length ? `<fieldset class="goal-checks"><legend>Goals <span class="hint">a paper can be in several, kept once</span></legend>
+      ${goals.map((g) => `<label class="goal-check"><input type="checkbox" name="goal" value="${g.id}" ${(p.topic_ids || []).includes(g.id) ? "checked" : ""}>
+        <span>${esc(g.goal)}</span></label>`).join("")}</fieldset>` : ""}
     <div class="form-foot"><button type="button" class="button quiet" id="f-cancel">Cancel</button><button class="button">Save</button></div>
   </form>`;
   header.querySelector("#f-cancel").onclick = () => paperPage(p.id, () => false);
@@ -383,12 +411,12 @@ function editDetails(p, goals) {
     e.preventDefault();
     busy(e.submitter, "Saving…", async () => {
       const year = header.querySelector("#f-year").value;
-      const goal = header.querySelector("#f-goal").value;
+      const chosen = [...header.querySelectorAll("input[name=goal]:checked")].map((c) => Number(c.value));
       await api(`/papers/${p.id}`, { method: "PATCH", json: {
         title: header.querySelector("#f-title").value,
         authors: header.querySelector("#f-authors").value,
         year: year ? Number(year) : null,
-        topic_id: goal ? Number(goal) : null,
+        topic_ids: chosen,
       } });
       paperPage(p.id, () => false);
     });
