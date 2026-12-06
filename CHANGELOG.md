@@ -2,7 +2,7 @@
 
 What changed in each release. Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## 0.6.1
 
 - **A paper can be in several goals**: it's kept once, and each goal shows it. A roadmap imported or added to a goal
   includes the papers you already have, even when they're in another goal (before, they stayed in their goal and
