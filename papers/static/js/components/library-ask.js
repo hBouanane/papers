@@ -15,6 +15,7 @@ import { renderAnswer } from "../chat/render.js";
 import { streamEvents } from "../chat/stream.js";
 import { createRail } from "../rail.js";
 import { askLine } from "./ask-line.js";
+import { openAtPassage } from "../passage.js";
 
 const KEY = "papers.libraryAsk";
 const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; } };
@@ -66,6 +67,11 @@ export function initAskBar() {
       ? `<button type="button" class="lib-ask-resume" data-open>${turns.length} question${turns.length === 1 ? "" : "s"}</button>` : "";
   };
 
+  // How much of the question the passages answer (the model says so first): said before the answer, not buried in it.
+  const COVERAGE = {
+    partial: "Your papers answer only part of this. What's missing is said below.",
+    none: "Your papers don't answer this. Nothing below is filled in from elsewhere.",
+  };
   const cite = (t) => (all, n) => t.sources?.[n - 1]
     ? `<button type="button" class="src-cite" data-n="${n}" title="${esc(t.sources[n - 1].title)}${t.sources[n - 1].page ? `, page ${t.sources[n - 1].page}` : ""}">${n}</button>` : all;
   const sourceChips = (t) => t.sources?.length ? `<div class="lib-srcs"><span class="lib-srcs-label">From your papers</span>
@@ -74,6 +80,7 @@ export function initAskBar() {
       <div class="lib-src-open" hidden></div>` : "";
   const turnHtml = (t, i) => `<section class="lib-turn" data-i="${i}">
       <h2 class="lib-q${t.q.length > 140 ? " is-wordy" : ""}">${esc(t.q)}${t.about ? `<span class="lib-q-about">${esc(t.about)}</span>` : ""}</h2>
+      ${COVERAGE[t.coverage] && !t.error ? `<p class="lib-coverage is-${t.coverage}">${COVERAGE[t.coverage]}</p>` : ""}
       <div class="lib-a guide-doc answer answer-body">${t.error ? `<p class="error">${esc(t.error)}</p>`
         : t.text ? renderAnswer(t.text, { streaming: t.streaming }).replace(/\[(\d{1,2})\]/g, cite(t))
         : `<p class="faint lib-wait">${t.sources ? `Writing the answer from ${t.sources.length} passage${t.sources.length === 1 ? "" : "s"}…` : "Finding the passages…"}</p>`}</div>
@@ -121,6 +128,7 @@ export function initAskBar() {
     try {
       await streamEvents("/library/ask", { question: q, history, paper_ids: ctx?.paper_ids?.length ? ctx.paper_ids : null }, (type, msg) => {
         if (type === "sources") { t.sources = msg.sources; t.note = msg.note; drawTurn(i); }
+        if (type === "coverage") { t.coverage = msg.coverage; drawTurn(i); }
         if (type === "text") {
           t.text += msg.text;
           cancelAnimationFrame(frame);
@@ -154,9 +162,9 @@ export function initAskBar() {
     if (e.target.closest("[data-close]")) return close();
     const goTo = e.target.closest("[data-go]");
     if (goTo) {
-      try { if (goTo.dataset.page) sessionStorage.setItem(`papers.page.${goTo.dataset.go}`, goTo.dataset.page); } catch { /* opens where you were */ }
+      const turn = goTo.closest(".lib-turn"), src = turn && turns[turn.dataset.i]?.sources?.[goTo.closest(".lib-src-open")?.dataset.n - 1];
       close();
-      return go(`/papers/${goTo.dataset.go}/read`);
+      return openAtPassage(go, goTo.dataset.go, goTo.dataset.page, src?.text);
     }
     const n = e.target.closest(".src-cite, .lib-src")?.dataset.n;
     if (!n) return;

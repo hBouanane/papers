@@ -3,6 +3,7 @@
 // and jumping to a note.
 import { esc, loading, pct, toast } from "../../core.js";
 import { drawPdf, drawPdfPage, drawPdfQuotes, drawText } from "../../highlights.js";
+import { markPdfPassage, markTextPassage, takePassage } from "../../passage.js";
 import { openPdf } from "../../pdfview.js";
 import { pdfPagesDark } from "../../readprefs.js";
 import { renderPaperText } from "../../textview.js";
@@ -71,8 +72,9 @@ export function createViews(r, { notes, vocab, fitBar }) {
     $(".prefs-menu").hidden = r.view !== "text"; // text size, spacing and font only apply to the Text view
     if (r.pdf) $("#zoom .zoom-value").textContent = pct(r.pdf.zoom);
     if (r.pdf) r.pdf.onPageRendered((n, div) => drawPdfPage(div, n, notes.items));
-    if (r.pdf) r.pdf.onTextLayerRendered((n, layer) => { vocab.markPage(layer); drawPdfQuotes(layer, notes.items); });
+    if (r.pdf) r.pdf.onTextLayerRendered((n, layer) => { vocab.markPage(layer); drawPdfQuotes(layer, notes.items); markCitedPage(n, layer); });
     drawMarks();
+    if (r.view === "text" && r.cited) markTextPassage(scroller.querySelector("#article"), r.cited.text);
     setTimeout(() => (r.settling = false), 800); // callers put you back where you were in the meantime
     fitBar();
   };
@@ -82,6 +84,29 @@ export function createViews(r, { notes, vocab, fitBar }) {
     const position = r.positionNow();
     await show(next);
     r.scrollToPosition(position);
+  };
+
+  // A passage an answer cited (passage.js): marked on its page and the next one (a passage can run on), and
+  // shown the first time it's found.
+  const markCitedPage = (n, layer) => {
+    const c = r.cited;
+    if (!c || (c.page && n !== c.page && n !== c.page + 1)) return;
+    const at = markPdfPassage(layer, c.text);
+    if (at && !c.found) { c.found = true; setTimeout(() => r.pdf?.showPoint(at.page, at.y), 60); }
+  };
+  const showCited = (cited) => {
+    r.cited = cited;
+    if (r.view === "text") {
+      const mark = markTextPassage(scroller.querySelector("#article"), cited.text);
+      if (mark) { cited.found = true; r.scrollToElement(mark); }
+    } else {
+      scroller.querySelectorAll(".page[data-page-number] .textLayer").forEach((layer) => {
+        if (layer.childElementCount) markCitedPage(Number(layer.closest(".page").dataset.pageNumber), layer);
+      });
+    }
+    setTimeout(() => {
+      if (r.cited === cited && !cited.found) toast(cited.page ? `Opened at page ${cited.page}; the exact passage couldn't be marked.` : "Couldn't find the exact passage in this view.");
+    }, 3000);
   };
 
   // Back to where you stopped, unless you came to see a note or a page.
@@ -94,6 +119,8 @@ export function createViews(r, { notes, vocab, fitBar }) {
       toPage = Number(sessionStorage.getItem(`papers.page.${id}`)) || null; sessionStorage.removeItem(`papers.page.${id}`);
     } catch { /* none */ }
     if (toPage && r.pdf) { r.pdf.goToPage(toPage); jumpTo = jumpTo || -1; }
+    const cited = takePassage(id);
+    if (cited) { showCited(cited); jumpTo = jumpTo || -1; }
     if (r.saved > 0.01 && r.saved < 0.99 && !jumpTo) {
       r.scrollToPosition(r.saved);
       if (!quiet) toast(`Back where you stopped, ${pct(r.saved)} in`);

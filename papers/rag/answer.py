@@ -2,6 +2,7 @@
 
 The answer streams as NDJSON lines, like the chat's:
     {"type": "sources", "sources": [...], "meaning": bool, "note": "..."}   the passages found, numbered from 1
+    {"type": "coverage", "coverage": "full" | "partial" | "none"}             how much of it the passages answer
     {"type": "text", "text": "..."}                                          the answer, as it's written
     {"type": "done"} / {"type": "error", "error": "..."}
 
@@ -9,6 +10,7 @@ Without search by meaning, the AI first adds a few search words (other names for
 finds passages that say it differently.
 """
 import json
+import re
 
 from pydantic import BaseModel
 
@@ -22,7 +24,14 @@ class Terms(BaseModel):
 
 
 ANSWER = """You answer questions from the reader's own library of research papers, using only the passages below
-(numbered [1], [2], ...). Write for someone who may be new to the field and whose first language may not be English:
+(numbered [1], [2], ...).
+
+The very first line of your reply is exactly one of these, on its own, then a blank line, then the answer:
+COVERAGE: full      (the passages answer the whole question)
+COVERAGE: partial   (they answer part of it)
+COVERAGE: none      (they don't answer it)
+
+Write for someone who may be new to the field and whose first language may not be English:
 plain words, short sentences, a technical term explained the first time.
 
 - Start with the direct answer in one or two sentences, then the details.
@@ -35,6 +44,22 @@ plain words, short sentences, a technical term explained the first time.
 
 def _line(**event) -> str:
     return json.dumps(event, ensure_ascii=False) + "\n"
+
+
+COVERAGE = re.compile(r"^\s*\**\s*coverage\s*:\s*\**\s*(full|partial|none)\b\**[^\n]*\n?", re.I)
+
+
+def _coverage(start: str, final: bool = False) -> tuple[str | None, str]:
+    """The answer's COVERAGE line, once it can be told: (verdict or "" when there is none, the text after it).
+    (None, "") while it can't be told yet."""
+    m = COVERAGE.match(start)
+    if m and ("\n" in start[m.start():] or final):
+        return m.group(1).lower(), start[m.end():].lstrip("\n")
+    if m and len(start) > 80:  # the answer went on on the same line
+        return m.group(1).lower(), start[m.end(1):].lstrip("*). \n")
+    if not final and len(start) < 40 and "\n" not in start.strip():
+        return None, ""
+    return "", start
 
 
 def _more_words(question: str) -> str:
@@ -81,10 +106,28 @@ def ask(question: str, paper_ids: list[int] | None = None, history: list[dict] |
                    + (f"<conversation_so_far>\n{earlier}</conversation_so_far>\n(Answer the new question in its light; cite "
                       "only the passages above, numbered as they are now.)\n\n" if earlier else "")
                    + f"<question>{question}</question>")
+        head_seen, start = False, ""
         for piece in ai.stream(system, content):
             if isinstance(piece, Thinking) or not piece:
                 continue
+            if not head_seen:  # hold the start until the COVERAGE line is complete (or clearly isn't one)
+                start += piece
+                coverage, rest = _coverage(start)
+                if coverage is None:
+                    continue
+                head_seen = True
+                if coverage:
+                    yield _line(type="coverage", coverage=coverage)
+                piece = rest
+                if not piece:
+                    continue
             yield _line(type="text", text=piece)
+        if not head_seen and start:
+            coverage, rest = _coverage(start, final=True)
+            if coverage:
+                yield _line(type="coverage", coverage=coverage)
+            if rest:
+                yield _line(type="text", text=rest)
         yield _line(type="done")
     except Exception as e:  # noqa: BLE001  (whatever it is, the page hears it in plain words)
         from papers.ai.errors import plain
