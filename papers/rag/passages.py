@@ -192,3 +192,26 @@ def status() -> dict:
     return {"papers": papers_total, "indexed": papers_done, "passages": passages, "vectors": vectors,
             "meaning": embed.mode(), "model": model, "working": state["working"] is not None or bool(_wanted),
             "waiting": len(_wanted), "error": state["error"]}
+
+
+def paper_state(paper_id: int) -> str:
+    """Where one paper is in the library's index, for its "Getting it ready" list: "done" (its passages, and their
+    vectors when search by meaning is on), "working", "waiting", or "none" (nothing to index: no text)."""
+    from papers.rag import embed
+    if state["working"] == paper_id:
+        return "working"
+    if paper_id in _wanted:
+        return "waiting"
+    model = embed.model_name()
+    with db.connect() as conn:
+        n = conn.execute("select count(*) from passages where paper_id = ?", (paper_id,)).fetchone()[0]
+        if not n:
+            has_text = conn.execute("select length(coalesce(text, '')) + length(coalesce(abstract, '')) from papers where id = ?",
+                                    (paper_id,)).fetchone()[0]
+            return "waiting" if has_text else "none"
+        if model:
+            done = conn.execute("select count(*) from passage_vectors v join passages p on p.id = v.passage_id"
+                                " where p.paper_id = ? and v.model = ?", (paper_id, model)).fetchone()[0]
+            if done < n:
+                return "waiting"
+    return "done"

@@ -1,16 +1,20 @@
 """Search by meaning (optional): each passage becomes a vector, and a question finds the passages closest to it, even
 when they use other words ("attention" finds "each token weighs the others").
 
-Off by default: keyword search needs nothing more. Settings chooses where vectors are made (setting rag_embed):
-    ""          off
+Settings chooses where vectors are made (setting rag_embed). Not chosen yet: Papers' own model when it's installed,
+keywords only otherwise (never a provider: that's only by choice). Keyword search always works, with nothing more.
+    "off"       keywords only, chosen
     "local"     a small model on this computer (BAAI/bge-small-en-v1.5, about 70 MB, downloaded once), through the
                 optional fastembed package: `uv tool install "papers-app[local-search]"` (or pip). Private, offline.
     a provider  an AI provider's embeddings, through its OpenAI-compatible /embeddings: OpenAI, Gemini, Mistral,
                 Ollama, LM Studio, or any compatible server, with the key already saved for it in Settings.
-The model can be changed (rag_embed_model); vectors made by another model aren't used, and are made again.
+The model can be changed (rag_embed_model). Vectors are kept per model (passage_vectors: one per passage and model):
+switching back to a model, or turning search by meaning off and on, reuses what was made; nothing is made twice.
+`stored()` says what's kept for which model; `forget_model()` frees the space of one you won't use again.
 
-Vectors are stored as float32, normalised, so closeness is a dot product. No numpy needed: a library of a few
-thousand passages is compared in a fraction of a second.
+Vectors are stored as float32, normalised, so closeness is a dot product: with numpy when it's there (it comes with
+Papers' own model; tens of thousands of passages in milliseconds), in plain Python otherwise (a few thousand in a
+fraction of a second). No separate vector database: they live in the library's SQLite file.
 """
 import array
 import math
@@ -29,7 +33,13 @@ BATCH = 64
 
 
 def mode() -> str:
-    return db.setting("rag_embed") or ""
+    """Where vectors are made now: "local", a provider id, or "" for keywords only."""
+    chosen = db.setting("rag_embed")
+    if chosen == "off":
+        return ""
+    if chosen:
+        return chosen
+    return "local" if local_available() else ""  # not chosen yet: Papers' own model when it's there
 
 
 def model_name() -> str:
@@ -41,11 +51,10 @@ def model_name() -> str:
 
 
 def local_available() -> bool:
-    try:
-        import fastembed  # noqa: F401
-        return True
-    except ImportError:
+    import importlib.util
+    if os.environ.get("PAPERS_LOCAL_EMBED") == "off":  # tests: never download a model
         return False
+    return importlib.util.find_spec("fastembed") is not None
 
 
 _local_model = None
@@ -103,14 +112,14 @@ def embed_paper(paper_id: int) -> int:
     if not model:
         return 0
     with db.connect() as conn:
-        todo = conn.execute("select p.id, p.text from passages p left join passage_vectors v on v.passage_id = p.id"
-                            " where p.paper_id = ? and (v.model is null or v.model != ?) order by p.pos", (paper_id, model)).fetchall()
+        todo = conn.execute("select p.id, p.text from passages p left join passage_vectors v on v.passage_id = p.id and v.model = ?"
+                            " where p.paper_id = ? and v.passage_id is null order by p.pos", (model, paper_id)).fetchall()
     made = 0
     for i in range(0, len(todo), BATCH):
         chunk = todo[i:i + BATCH]
         vecs = vectors([r["text"] for r in chunk])
         with db.connect() as conn:
-            conn.executemany("insert or replace into passage_vectors (passage_id, model, vec) values (?, ?, ?)",
+            conn.executemany("insert or ignore into passage_vectors (passage_id, model, vec) values (?, ?, ?)",
                              [(r["id"], model, v) for r, v in zip(chunk, vecs)])
         made += len(chunk)
     return made
@@ -130,6 +139,20 @@ def closest(question: str, limit: int = 60, paper_ids: list[int] | None = None) 
     with db.connect() as conn:
         rows = conn.execute(f"select v.passage_id, v.vec from passage_vectors v join passages p on p.id = v.passage_id"
                             f" where {where}", args).fetchall()
+    if not rows:
+        return []
+    try:  # numpy: all the vectors at once
+        import numpy as np
+        qv = np.frombuffer(q.tobytes(), dtype=np.float32)
+        same = [r for r in rows if len(r["vec"]) == len(qv) * 4]
+        if not same:
+            return []
+        m = np.frombuffer(b"".join(r["vec"] for r in same), dtype=np.float32).reshape(len(same), len(qv))
+        sims = m @ qv
+        best = np.argsort(-sims)[:limit]
+        return [(same[i]["passage_id"], float(sims[i])) for i in best]
+    except ImportError:
+        pass
     scored = []
     for r in rows:
         v = array.array("f")
@@ -138,3 +161,16 @@ def closest(question: str, limit: int = 60, paper_ids: list[int] | None = None) 
             scored.append((r["passage_id"], sum(a * b for a, b in zip(q, v))))
     scored.sort(key=lambda x: -x[1])
     return scored[:limit]
+
+
+def stored() -> list[dict]:
+    """What's kept, per model: how many passages have its vectors, and the space they take."""
+    with db.connect() as conn:
+        rows = conn.execute("select model, count(*) as passages, sum(length(vec)) as bytes from passage_vectors group by model").fetchall()
+    return [{"model": r["model"], "passages": r["passages"], "bytes": r["bytes"] or 0} for r in rows]
+
+
+def forget_model(model: str) -> int:
+    """Delete one model's vectors (to free their space). Returns how many went."""
+    with db.connect() as conn:
+        return conn.execute("delete from passage_vectors where model = ?", (model,)).rowcount

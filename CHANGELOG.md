@@ -18,6 +18,10 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 - **The reader**: where you are (Library › the paper) moves into the top bar, so the bottom is the ask box's, in every
   view: in the paper it asks about the paper, in the guide about the guide.
 - **Make a goal right from a paper**: in its goals, type a new goal and the paper goes in it, without leaving the page.
+- **Search by meaning, by default and remembered**: Papers' own small model is used when it's installed (Settings can
+  install it in one click); a provider only if you choose one. Vectors are kept per model, so turning it off and on,
+  or going back to a model, reuses them; Settings shows what's kept per model, and frees the space of one you don't
+  use. Each paper's *Getting it ready* shows whether it's in the search index yet.
 - **Recall shows where**: each paper it finds comes with the passage that says it, and its page; click to open there.
 - **Settings, shorter and in one shape**: you (name, language) in one place; the AI's two jobs (writing answers,
   finding passages by meaning) set up the same way; one-line hints.
