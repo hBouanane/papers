@@ -154,7 +154,12 @@ def closest(question: str, limit: int = 60, paper_ids: list[int] | None = None) 
     except ImportError:
         pass
     scored = []
-    for r in rows:    scored.sort(key=lambda x: -x[1])
+    for r in rows:
+        v = array.array("f")
+        v.frombytes(r["vec"])
+        if len(v) == len(q):
+            scored.append((r["passage_id"], sum(a * b for a, b in zip(q, v))))
+    scored.sort(key=lambda x: -x[1])
     return scored[:limit]
 
 

@@ -212,3 +212,17 @@ def test_an_older_library_keeps_its_vectors(client):
     with db.connect() as conn:
         assert conn.execute("select count(*) from passage_vectors where model = 'openai:x'").fetchone()[0] == 1
         assert "primary key (passage_id, model)" in conn.execute("select sql from sqlite_master where name = 'passage_vectors'").fetchone()["sql"]
+
+
+def test_meaning_search_works_without_numpy(client, monkeypatch):
+    """Without Papers' own model there may be no numpy: the plain comparison finds the same passages."""
+    import builtins
+    real_import = builtins.__import__
+    monkeypatch.setattr(builtins, "__import__", lambda name, *a, **k: (_ for _ in ()).throw(ImportError()) if name == "numpy" else real_import(name, *a, **k))
+    monkeypatch.setattr(embed, "vectors", fake_vectors)
+    r = add(client, "Deep Residual Learning", RESNET)
+    add(client, "Attention Is All You Need", TRANSFORMER)
+    client.put("/api/library/index", json={"meaning": "openai"})
+    for pid in (1, 2):
+        embed.embed_paper(pid)
+    assert embed.closest("skip links")[0][0] in {p["id"] for p in search.search("skip links")["passages"] if p["paper_id"] == r["id"]}
