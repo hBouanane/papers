@@ -272,10 +272,12 @@ a.bubble-hit:hover .bubble-name, button.bubble-hit:hover .bubble-name { color: v
 .add-goal-menu { position: relative; }
 .add-goal-menu summary { list-style: none; font-size: 13px; }
 .add-goal-menu summary::-webkit-details-marker { display: none; }
-.add-goal-menu .menu-list { min-width: 240px; }
+.add-goal-menu .menu-list { width: 340px; max-width: calc(100vw - 32px); }
+.add-goal-menu .menu-list button[data-add-goal] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .add-goal-menu summary { display: inline-flex; align-items: center; gap: 5px; }
-.new-goal-inline { display: flex; gap: 6px; padding: 8px; }
-.new-goal-inline input { flex: 1; min-width: 0; padding: 6px 10px; font-size: 14px; }
+.new-goal-inline { display: flex; flex-wrap: nowrap; gap: 6px; padding: 8px; }
+.new-goal-inline input { flex: 1; width: auto; min-width: 0; height: 36px; padding: 6px 12px; font-size: 14px; }
+.new-goal-inline .button { flex-shrink: 0; height: 36px; }
 
 /* A paper's goals, in Edit details: it can be in several */
 .goal-checks { margin: 14px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
