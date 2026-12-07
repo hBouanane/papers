@@ -20,9 +20,20 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
     if (!pane) return;
     r.$$(".panel-tabs [data-pane]").forEach((b) => b.setAttribute("aria-selected", b.dataset.pane === pane));
     r.$$(".pane").forEach((el) => (el.hidden = el.dataset.pane !== pane));
-    if (pane === "notes" && !doc) import("../../components/notes-doc.js").then(({ notesDoc }) => { doc = doc || notesDoc($("#notes-doc"), id); });
   };
-  let doc = null; // the notes page, drawn the first time Notes opens
+  // The notes page: its own pane between the paper and this panel (the button on the tabs row opens and closes it).
+  let doc = null;
+  const setNotesPage = (open) => {
+    document.body.classList.toggle("notesdoc-open", open);
+    $("#notes-page").hidden = !open;
+    $("#toggle-notes-page").classList.toggle("is-on", open);
+    try { localStorage.setItem("papers.notesPage", open ? "open" : ""); } catch { /* this visit */ }
+    if (open && !doc) import("../../components/notes-doc.js").then(({ notesDoc }) => { doc = doc || notesDoc($("#notes-page-doc"), id, { docked: true }); });
+  };
+  $("#toggle-notes-page").onclick = () => setNotesPage($("#notes-page").hidden);
+  $("#close-notes-page").onclick = () => setNotesPage(false);
+  try { if (localStorage.getItem("papers.notesPage") === "open") setNotesPage(true); } catch { /* closed */ }
+  addEventListener("route", function closeNotesPage() { document.body.classList.remove("notesdoc-open"); removeEventListener("route", closeNotesPage); });
 
   // ----- Width: drag the left edge -----
   const setWidth = (w, remember = true) => {

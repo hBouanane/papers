@@ -14,8 +14,10 @@ export const readerHtml = (p, id, language) => `
         <a href="/" class="tool-btn reader-back" id="reader-back" title="Back" aria-label="Back">${icon("back", 17)}</a>
         <nav class="open-tabs" data-open-tabs aria-label="Open papers"></nav>
         <a href="/" class="reader-tab-add" title="Open another paper" aria-label="Open another paper">${icon("plus", 16)}</a>
-        <button class="tool-btn reader-pin" id="tools-pin" aria-pressed="true" title="Tools: shown only when you point here" aria-label="Show the tools only when pointing at them">${icon("pin", 16)}</button>
+        <button class="tool-btn reader-notes-btn" id="toggle-notes-page" title="Your notes (a page beside the paper)" aria-label="Your notes">${icon("note", 17)}</button>
         <button class="tool-btn reader-panel-btn" id="toggle-notes" title="Ask, words and notes (n)" aria-label="Ask, words and notes">${icon("panel", 18)}</button></div>
+      <button type="button" class="tools-handle" id="tools-handle" title="Point here for the tools; click to keep them shown"
+        aria-label="Keep the tools shown"><span aria-hidden="true"></span></button>
       <div class="reader-bar-inner">
         <div class="segmented small" role="group" aria-label="View" id="views">
           ${p.has_pdf ? `<button data-view="pdf">Original</button>` : ""}${p.text ? `<button data-view="text">Text</button>` : ""}<button data-view="guide" title="The in-depth guide: the whole paper explained">Guide</button></div>
@@ -35,6 +37,8 @@ export const readerHtml = (p, id, language) => `
         <span class="bar-gap"></span>
         <span id="today-ring"></span>
         <span class="reader-pct num" id="pct" title="How much you've actually read. Fast scrolling and jumps don't count."></span>
+        <button type="button" class="tool-btn" id="tools-hide" title="Hide the tools (point at the line under the tabs to see them)"
+          aria-label="Hide the tools">${icon("up", 16)}</button>
         <details class="menu bar-more" id="bar-more"><summary class="tool-btn" title="More tools" aria-label="More tools">${icon("more", 17)}</summary>
           <div class="menu-list sheet bar-more-list" id="bar-more-list">
             <a class="bar-more-link" href="/papers/${id}">${icon("info", 15)} The paper's page</a>
@@ -60,15 +64,19 @@ export const readerHtml = (p, id, language) => `
         <div class="panel-tabs" role="tablist">
           <button role="tab" data-pane="ask" aria-selected="true">Ask</button>
           <button role="tab" data-pane="words" aria-selected="false">Words</button>
-          <button role="tab" data-pane="notes" aria-selected="false">Notes</button>
+          <button role="tab" data-pane="notes" aria-selected="false">Highlights</button>
         </div>
         <span class="panel-head-tools">${iconButton("panel", "Close the panel (n)", { attrs: 'id="close-notes"' })}</span>
       </div>
       <div class="pane pane-ask" data-pane="ask" id="chat"></div>
       <div class="pane" data-pane="words" hidden><div id="reader-vocab" class="reader-vocab"></div></div>
-      <div class="pane pane-notes" data-pane="notes" hidden><div id="notes-doc"></div>
-        <h3 class="notes-list-head">Highlights and notes on the page</h3><div id="notes-list"></div></div>
+      <div class="pane pane-notes" data-pane="notes" hidden><div id="notes-list"></div></div>
     </aside>
+    <section class="notes-page" id="notes-page" aria-label="Your notes on this paper" hidden>
+      <header class="notes-page-head">${icon("note", 16)}<span>Notes</span>
+        <button type="button" class="tool-btn" id="close-notes-page" title="Close the notes" aria-label="Close the notes">${icon("close", 16)}</button></header>
+      <div class="notes-page-body" id="notes-page-doc"></div>
+    </section>
     <div class="finish-card sheet" id="finish-card" role="dialog" aria-live="polite" hidden></div>
     <div class="word-card sheet" id="word-card" role="dialog" aria-label="What this word means" hidden></div>
     <div class="sel-bar hl-pop" id="hl-pop" role="toolbar" aria-label="Highlight" hidden>

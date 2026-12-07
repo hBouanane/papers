@@ -22,8 +22,8 @@ const keep = () => { try { localStorage.setItem(TABS, JSON.stringify(tabs)); } c
 export function initShell() {
   tabs = load();
   const side = document.getElementById("sidebar");
-  side.innerHTML = `<div class="side-top"><a href="/" class="wordmark">Papers</a>
-      <button type="button" class="side-btn side-toggle" data-side-toggle aria-label="Shrink the sidebar to icons">${icon("panel-left", 18)}</button></div>
+  side.innerHTML = `<div class="side-top"><button type="button" class="side-btn side-toggle" data-side-toggle aria-label="Shrink the sidebar to icons">${icon("panel-left", 18)}</button>
+      <a href="/" class="wordmark">Papers</a></div>
     <nav class="side-nav" aria-label="Sections">${SECTIONS.map(([key, href, ico, label]) =>
       `<a href="${href}" data-nav="${key}" title="${label}">${icon(ico, 18)}<span>${label}</span></a>`).join("")}</nav>
     <div class="side-group"><div class="side-label"><span>Your goals</span>

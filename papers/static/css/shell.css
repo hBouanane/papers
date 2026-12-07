@@ -8,7 +8,7 @@ body.side-hidden { --side-w: 0px; }
   display: flex; flex-direction: column; gap: 2px; padding: 10px 8px 12px; background: var(--header);
   transition: width .2s ease, padding .2s ease; scrollbar-width: thin; }
 body.side-hidden .sidebar { padding-inline: 0; border-right: 0; }
-.side-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 4px 10px 8px; }
+.side-top { display: flex; align-items: center; gap: 6px; padding: 2px 4px 10px 4px; white-space: nowrap; }
 .sidebar .wordmark { font: 600 17px var(--ui); letter-spacing: -.02em; color: var(--heading); text-decoration: none; }
 .side-btn { display: grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px;
   background: none; color: var(--pencil); cursor: pointer; text-decoration: none; }
@@ -66,11 +66,19 @@ body.reading { --rx: calc(var(--side-w) + 8px); --ry: 8px; }
 body.reading .reader-bar { left: var(--rx); right: var(--ry); top: var(--ry); border-radius: 12px 12px 0 0; }
 body.reading .reader-scroll { left: var(--rx); right: var(--ry); top: calc(var(--reader-top, 96px) + var(--ry)); }
 body.reading .notes { top: var(--ry); right: var(--ry); border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }
-/* Open beside the paper: one sheet, the panel joined to the paper by a single line */
+/* Panes side by side, like Anara: the paper, the notes page and the panel, each its own rounded sheet with the grey
+   showing between them. --notes-w is the notes page's width when it's open (0 when it isn't). */
+body.reading { --notes-w: 0px; --pane-gap: 8px; }
+body.reading.notesdoc-open { --notes-w: var(--notes-page-w, 400px); }
+body.reading .reader-bar, body.reading .reader-scroll { border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.reading .reader-bar { border-top: 1px solid var(--line); }
 @media (min-width: 1100px) {
-  body.reading.notes-open .reader-scroll, body.reading.notes-open .reader-bar { right: calc(var(--panel-w, 420px) + var(--ry)); }
-  body.reading.notes-open .reader-bar { border-top-right-radius: 0; }
-  body.reading.notes-open .notes { border-left-color: var(--line-soft); border-radius: 0 12px 0 0; box-shadow: none; }
+  body.reading.notesdoc-open .reader-scroll, body.reading.notesdoc-open .reader-bar { right: calc(var(--ry) + var(--notes-w) + var(--pane-gap)); }
+  body.reading.notes-open .reader-scroll, body.reading.notes-open .reader-bar { right: calc(var(--panel-w, 420px) + var(--ry) + var(--pane-gap)); }
+  body.reading.notes-open.notesdoc-open .reader-scroll, body.reading.notes-open.notesdoc-open .reader-bar {
+    right: calc(var(--panel-w, 420px) + var(--ry) + var(--pane-gap) * 2 + var(--notes-w)); }
+  body.reading.notes-open .notes { box-shadow: none; }
+  body.reading.notes-open .notes-page { right: calc(var(--panel-w, 420px) + var(--ry) + var(--pane-gap)); }
 }
 /* The panel has its own close button: the one in the tabs row only opens it */
 body.notes-open #toggle-notes { display: none; }
@@ -105,20 +113,18 @@ body.lib-ask-docked .shell-main { margin-right: calc(var(--lib-ask-w) + 16px); t
 @media (max-width: 899px) { .shell-main { margin: 0; border-radius: 0; border: 0; } }
 /* No path on this page (and the sidebar is showing): no empty bar above the page */
 body:not(.side-hidden) .topbar:has(> .bar-start:empty) { height: 10px; }
-/* Icons only: a slim rail. Pointing at it opens it wide over the page (the page doesn't move); its icon keeps it open. */
+/* Icons only: a slim rail. Nothing moves: the sidebar just gets narrower and cuts its words off (they fade), so every
+   icon stays where it was. Pointing at it opens it wide over the page (the page doesn't move); its icon keeps it open. */
 body.side-rail { --side-w: 56px; }
+.sidebar :is(.wordmark, .side-nav span, .side-goals span, .side-bottom > a span, .side-label, .side-none, .theme-switch) { transition: opacity .15s; }
 @media (min-width: 900px) {
-  body.side-rail .sidebar { position: fixed; left: 0; top: 0; bottom: 0; height: auto; width: 56px; z-index: 45;
-    transition: width .18s ease .12s, box-shadow .18s ease .12s; }
+  body.side-rail .sidebar { position: fixed; left: 0; top: 0; bottom: 0; height: auto; width: 56px; z-index: 45; overflow: hidden;
+    transition: width .18s ease, box-shadow .18s ease; }
   body.side-rail .shell-main { margin-left: 64px; }
-  body.side-rail.side-peek .sidebar { width: 236px; box-shadow: 8px 0 30px -12px rgb(0 0 0 / .25); border-right: 1px solid var(--line); }
-  body.side-rail:not(.side-peek) .sidebar .wordmark, body.side-rail:not(.side-peek) .sidebar .side-nav span,
-  body.side-rail:not(.side-peek) .sidebar .side-goals span, body.side-rail:not(.side-peek) .sidebar .side-bottom > a span,
-  body.side-rail:not(.side-peek) .sidebar .side-label, body.side-rail:not(.side-peek) .sidebar .side-none,
-  body.side-rail:not(.side-peek) .sidebar .theme-switch { display: none; }
-  body.side-rail:not(.side-peek) .sidebar .side-top { justify-content: center; padding: 2px 0 6px; }
-  body.side-rail:not(.side-peek) .sidebar :is(.side-nav a, .side-goals a, .side-bottom > a) { justify-content: center; padding: 8px 0; }
-  body.side-rail:not(.side-peek) .sidebar .side-group { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+  body.side-rail.side-peek .sidebar { width: 236px; box-shadow: 8px 0 30px -12px rgb(0 0 0 / .25); }
+  body.side-rail:not(.side-peek) .sidebar :is(.wordmark, .side-nav span, .side-goals span, .side-bottom > a span, .side-label, .side-none, .theme-switch) {
+    opacity: 0; pointer-events: none; }
+  body.side-rail .sidebar :is(.side-nav a, .side-goals a, .side-bottom > a) { width: 220px; }
   body.side-rail .side-toggle { color: var(--ink); }
 }
 .side-chats { margin-top: 18px; }

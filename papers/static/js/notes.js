@@ -66,7 +66,7 @@ export function bindNotesList(root, store, { here = () => ({ position: 0 }), jum
     list.innerHTML = (undo ? `<div class="note-undo">Deleted. <button type="button" class="link" data-act="undo">Undo</button></div>` : "")
       + (shown.length ? shown.slice(0, limit).map(item).join("") + moreButton(shown.length - limit) : `<p class="hint note-empty">${items.length
         ? "Nothing here with this filter."
-        : "Select text in the paper and pick a colour to highlight it, or write a note above."}</p>`);
+        : "Select text in the paper and pick a colour to highlight it. Your own notes go on the notes page."}</p>`);
     if (editing) list.querySelector(`[data-id="${editing}"] textarea`)?.focus();
   };
 

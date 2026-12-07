@@ -43,7 +43,8 @@ const TOOLS = [
   ["quote", "Quote", () => document.execCommand("formatBlock", false, "BLOCKQUOTE")],
 ];
 
-export function notesDoc(box, paperId) {
+// docked: the bar stays at the bottom of the notes (their own pane, like Anara's); otherwise it floats over a selection.
+export function notesDoc(box, paperId, { docked = false } = {}) {
   box.innerHTML = `<div class="nd">
     <div class="nd-page guide-doc" contenteditable="true" spellcheck="true" aria-label="Your notes on this paper"
       data-placeholder="Write your notes… Select text to format it."></div>
@@ -55,13 +56,17 @@ export function notesDoc(box, paperId) {
   bar.className = "nd-bar";
   bar.setAttribute("role", "toolbar");
   bar.setAttribute("aria-label", "Formatting");
-  bar.hidden = true;
+  bar.hidden = !docked;
+  if (docked) bar.classList.add("is-docked");
   bar.innerHTML = `<select class="nd-style" aria-label="Text style" title="Text style">
       <option value="P">Text</option><option value="H2">Heading</option><option value="H3">Subheading</option></select>
     <span class="nd-sep" aria-hidden="true"></span>
+    ${docked ? `<button type="button" class="nd-tool" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${icon("undo", 15)}</button>
+      <button type="button" class="nd-tool" data-cmd="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${icon("redo", 15)}</button>
+      <span class="nd-sep" aria-hidden="true"></span>` : ""}
     ${TOOLS.map((t, i) => (t ? `<button type="button" class="nd-tool" data-tool="${i}" title="${esc(t[1])}" aria-label="${esc(t[1])}">${icon(t[0], 15)}</button>`
       : `<span class="nd-sep" aria-hidden="true"></span>`)).join("")}`;
-  document.body.append(bar);
+  (docked ? box.querySelector(".nd") : document.body).append(bar);
   const style = bar.querySelector(".nd-style");
   document.execCommand("defaultParagraphSeparator", false, "p");
   let timer = 0, last = "";
@@ -77,8 +82,11 @@ export function notesDoc(box, paperId) {
   page.addEventListener("blur", save);
   bar.addEventListener("mousedown", (e) => { if (!e.target.closest("select")) e.preventDefault(); }); // keep the selection
   bar.addEventListener("click", (e) => {
+    const cmd = e.target.closest("[data-cmd]");
+    if (cmd) { page.focus(); document.execCommand(cmd.dataset.cmd); page.dispatchEvent(new Event("input")); return; }
     const b = e.target.closest("[data-tool]");
     if (!b) return;
+    if (docked) page.focus();
     TOOLS[b.dataset.tool][2]();
     page.dispatchEvent(new Event("input"));
     place();
@@ -96,6 +104,13 @@ export function notesDoc(box, paperId) {
     if (!page.isConnected) return api_.destroy(); // the page went away (another tab, another page): tidy up
     const sel = document.getSelection();
     if (document.activeElement === style) return;
+    if (docked) { // it stays put: only the style box follows where you are
+      if (sel.rangeCount && page.contains(sel.anchorNode)) {
+        const v = (document.queryCommandValue("formatBlock") || "p").toUpperCase();
+        style.value = ["H2", "H3"].includes(v) ? v : "P";
+      }
+      return;
+    }
     if (!sel.rangeCount || sel.isCollapsed || !page.contains(sel.anchorNode)) { bar.hidden = true; return; }
     const r = sel.getRangeAt(0).getBoundingClientRect();
     if (!r.width && !r.height) { bar.hidden = true; return; }
@@ -107,7 +122,7 @@ export function notesDoc(box, paperId) {
     style.value = ["H2", "H3"].includes(v) ? v : "P";
   };
   document.addEventListener("selectionchange", place);
-  const hide = () => { bar.hidden = true; };
+  const hide = () => { if (!docked) bar.hidden = true; };
   addEventListener("scroll", hide, true);
   const api_ = {
     destroy() {
