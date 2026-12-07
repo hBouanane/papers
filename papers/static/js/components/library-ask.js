@@ -45,6 +45,9 @@ const ago = (ms) => {
 let bar = null;
 
 export function askContext(ctx) { bar?.setContext(ctx); }
+// For the sidebar: your library conversations (newest first), and opening one in the panel.
+export function libraryChats() { return bar?.list() || []; }
+export function openLibraryChat(id) { bar?.openChat(id); }
 export function askBarFor(path) { bar?.show(!/^\/papers\/\d+\/(read|guide)/.test(path)); }
 
 export function initAskBar() {
@@ -237,6 +240,7 @@ export function initAskBar() {
     save();
     drawTurn(i);
     drawPill();
+    dispatchEvent(new Event("chats-changed")); // the sidebar lists it
   };
 
   pill.addEventListener("submit", (e) => {
@@ -320,6 +324,8 @@ export function initAskBar() {
   });
 
   bar = {
+    list: () => chats.list.filter((c) => c.turns.length).map((c) => ({ id: c.id, title: titleOf(c), sub: ago(c.at), on: c === chat && !view.hidden })),
+    openChat(id) { const c = chats.list.find((x) => x.id === id); if (c) { switchTo(c); if (view.hidden) open(); } },
     setContext(ctx) { context = ctx || null; useContext = true; drawPill(); },
     // Hidden where the reader has its own Ask; open again when you come back, if it was open when you left.
     show(on) {

@@ -53,10 +53,21 @@ export function notesDoc(box, paperId) {
       ${TOOLS.map((t, i) => (t ? `<button type="button" class="nd-tool" data-tool="${i}" title="${esc(t[1])}" aria-label="${esc(t[1])}">${icon(t[0], 16)}</button>`
         : `<span class="nd-sep" aria-hidden="true"></span>`)).join("")}
       <span class="nd-saved faint" role="status"></span>
+      <button type="button" class="nd-tool nd-pin" aria-pressed="false" title="Keep this bar shown" aria-label="Keep this bar shown">${icon("panel", 15)}</button>
     </div>
     <div class="nd-page guide-doc" contenteditable="true" spellcheck="true" aria-label="Your notes on this paper"
       data-placeholder="Your notes on this paper: what it says, what you think, what to check…"></div>
   </div>`;
+  // The bar shows when you point at the notes (or type in them); pinned, it stays.
+  const nd = box.querySelector(".nd"), pin = box.querySelector(".nd-pin");
+  const setPinned = (on) => { nd.classList.toggle("is-pinned", on); pin.setAttribute("aria-pressed", String(on)); pin.title = on ? "Hide this bar until you point at the notes" : "Keep this bar shown"; };
+  try { setPinned(localStorage.getItem("papers.notesBar") === "pinned"); } catch { setPinned(false); }
+  pin.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const on = !nd.classList.contains("is-pinned");
+    setPinned(on);
+    try { localStorage.setItem("papers.notesBar", on ? "pinned" : ""); } catch { /* this visit */ }
+  });
   const page = box.querySelector(".nd-page"), saved = box.querySelector(".nd-saved"), style = box.querySelector(".nd-style");
   document.execCommand("defaultParagraphSeparator", false, "p");
   let timer = 0, last = "";

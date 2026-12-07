@@ -9,8 +9,12 @@ const named = (c) => c[0].toUpperCase() + c.slice(1);
 
 export const readerHtml = (p, id, language) => `
     <div class="reader-bar" id="bar">
-      <div class="reader-tabs"><nav class="open-tabs" data-open-tabs aria-label="Open papers"></nav>
-        <a href="/" class="reader-tab-add" title="Open another paper" aria-label="Open another paper">${icon("plus", 16)}</a></div>
+      <div class="reader-tabs">
+        <button type="button" class="tool-btn side-show" data-side-show title="Show the sidebar" aria-label="Show the sidebar">${icon("panel-left", 18)}</button>
+        <a href="/" class="tool-btn reader-back" id="reader-back" title="Back" aria-label="Back">${icon("back", 17)}</a>
+        <nav class="open-tabs" data-open-tabs aria-label="Open papers"></nav>
+        <a href="/" class="reader-tab-add" title="Open another paper" aria-label="Open another paper">${icon("plus", 16)}</a>
+        <button class="tool-btn reader-panel-btn" id="toggle-notes" title="Ask, words and notes (n)" aria-label="Ask, words and notes">${icon("panel", 18)}</button></div>
       <div class="reader-bar-inner">
         <div class="segmented small" role="group" aria-label="View" id="views">
           ${p.has_pdf ? `<button data-view="pdf">Original</button>` : ""}${p.text ? `<button data-view="text">Text</button>` : ""}<button data-view="guide" title="The in-depth guide: the whole paper explained">Guide</button></div>
@@ -38,7 +42,6 @@ export const readerHtml = (p, id, language) => `
             ${pageToneControl()}
             ${readingPrefsMenu()}
           </div></details>
-        <button class="tool-btn" id="toggle-notes" title="Ask, words and notes (n)" aria-label="Ask, words and notes">${icon("panel", 18)}</button>
       </div>
       <div class="strip" id="strip" title="Parts you've read. Click to jump."><span class="strip-view" id="strip-view"></span></div>
     </div>
@@ -46,7 +49,6 @@ export const readerHtml = (p, id, language) => `
     <div class="reader-scroll guide-scroll" id="guide-scroll" hidden>
       <div class="guide-wrap"><header class="guide-head" id="guide-head"></header><article class="guide-doc answer answer-body" id="guide-doc"></article></div></div>
     <nav class="guide-rail" id="guide-rail" aria-label="The guide's sections" hidden></nav>
-    <nav class="reader-route" id="route" aria-label="Where you are"></nav>
     <form class="guide-ask" id="guide-ask" autocomplete="off">
       <button type="button" class="guide-ask-new" id="guide-ask-new" title="A new conversation" aria-label="A new conversation">${icon("compose", 17)}</button>
       <input id="guide-ask-text" type="text" placeholder="Ask about this paper…" aria-label="Ask about this paper">

@@ -1,7 +1,7 @@
 // The reader: the PDF (or the paper's text), with selection tools (explain, translate, highlight, note),
 // reading progress, read-aloud and the bar on top. Each part lives in ./reader/; this file opens the paper
 // and wires the parts together. They share `r` (reader/state.js): the paper, the page's elements, the view.
-import { drawTabs, openTab } from "../shell.js";
+import { drawTabs, openTab, sideChats } from "../shell.js";
 import { api, app, go, loading, toast } from "../core.js";
 import { askLine } from "../components/ask-line.js";
 import { bindNotesList, noteStore } from "../notes.js";
@@ -74,6 +74,15 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   const cite = citeHandler(r, views);
   let guide = null;
   const panel = setupPanel(r, { notes, cite, allowPages, onLibraryChanged: (kind) => libraryChanged(kind), onScreen: () => guide?.shown() });
+  // This paper's conversations, in the sidebar: one click opens it in the panel (kept fresh while you read).
+  const chatsInSidebar = async () => {
+    const list = await api(`/papers/${id}/conversations?limit=12`).catch(() => []);
+    if (!stale()) sideChats("Conversations on this paper", list.map((c) => ({ id: c.id, title: c.title || c.preview || "New conversation" })),
+      (cid) => panel.openConversation(cid));
+  };
+  chatsInSidebar();
+  const chatsTimer = setInterval(chatsInSidebar, 15000);
+  addEventListener("route", function stopChats() { clearInterval(chatsTimer); removeEventListener("route", stopChats); });
   // Asked about a part of a live figure: that part comes with the next question, in the Ask panel.
   try {
     const asked = JSON.parse(sessionStorage.getItem(`papers.ask.${id}`) || "null");

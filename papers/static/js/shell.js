@@ -9,6 +9,7 @@
 //   openTab(id, title)     a paper page says it's open (paper/overview.js, paper/reader.js)
 import { api, esc, go } from "./core.js";
 import { icon } from "./icons.js";
+import { libraryChats, openLibraryChat } from "./components/library-ask.js";
 
 const TABS = "papers.tabs", HIDDEN = "papers.sidebar";
 const SECTIONS = [["library", "/", "library", "Library"], ["goals", "/goals", "goal", "Goals"], ["recall", "/recall", "recall", "Recall"],
@@ -22,24 +23,29 @@ export function initShell() {
   tabs = load();
   const side = document.getElementById("sidebar");
   side.innerHTML = `<div class="side-top"><a href="/" class="wordmark">Papers</a>
-      <button type="button" class="side-btn" data-side-hide title="Hide the sidebar" aria-label="Hide the sidebar">${icon("panel-left", 18)}</button></div>
+      <span class="side-top-tools"><button type="button" class="side-btn" data-side-rail title="Icons only" aria-label="Shrink the sidebar to icons">${icon("left", 17)}</button>
+      <button type="button" class="side-btn" data-side-hide title="Hide the sidebar" aria-label="Hide the sidebar">${icon("panel-left", 18)}</button></span></div>
+    <button type="button" class="side-btn side-expand" data-side-full title="Show the whole sidebar" aria-label="Show the whole sidebar">${icon("right", 17)}</button>
     <nav class="side-nav" aria-label="Sections">${SECTIONS.map(([key, href, ico, label]) =>
-      `<a href="${href}" data-nav="${key}">${icon(ico, 18)}<span>${label}</span></a>`).join("")}</nav>
+      `<a href="${href}" data-nav="${key}" title="${label}">${icon(ico, 18)}<span>${label}</span></a>`).join("")}</nav>
     <div class="side-group"><div class="side-label"><span>Your goals</span>
       <a href="/goals" class="side-btn small" title="New goal" aria-label="New goal">${icon("plus", 15)}</a></div>
       <div class="side-goals" id="side-goals"></div></div>
-    <div class="side-bottom"><a href="/settings" data-nav="settings">${icon("settings", 18)}<span>Settings</span></a></div>`;
+    <div class="side-group side-chats"><div class="side-label"><span id="side-chats-label">Conversations</span></div><div class="side-goals" id="side-chats"></div></div>
+    <div class="side-bottom"><a href="/settings" data-nav="settings" title="Settings">${icon("settings", 18)}<span>Settings</span></a></div>`;
   const theme = document.querySelector(".theme-switch");
   if (theme) side.querySelector(".side-bottom").append(theme);
   const top = document.getElementById("topbar");
   top.insertAdjacentHTML("afterbegin", `<button type="button" class="side-btn side-show" data-side-show title="Show the sidebar"
     aria-label="Show the sidebar">${icon("panel-left", 18)}</button>`);
-  let hidden = false;
-  try { hidden = localStorage.getItem(HIDDEN) === "hidden"; } catch { /* shown */ }
-  document.body.classList.toggle("side-hidden", hidden);
+  let mode = "full";
+  try { mode = localStorage.getItem(HIDDEN) || "full"; } catch { /* the whole sidebar */ }
+  setMode(mode === "shown" ? "full" : mode, false);
   document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-side-hide]")) setHidden(true);
-    else if (e.target.closest("[data-side-show]")) setHidden(false);
+    if (e.target.closest("[data-side-hide]")) setMode("hidden");
+    else if (e.target.closest("[data-side-rail]")) setMode("rail");
+    else if (e.target.closest("[data-side-full]")) setMode("full");
+    else if (e.target.closest("[data-side-show]")) setMode(innerWidth < 900 ? "full" : last === "hidden" ? "full" : last);
     else if (innerWidth < 900 && e.target.closest(".sidebar a")) document.body.classList.add("side-hidden"); // narrow: close after a pick
     const x = e.target.closest("[data-tab-close]");
     if (x) { e.preventDefault(); closeTab(Number(x.dataset.tabClose)); }
@@ -48,9 +54,13 @@ export function initShell() {
   drawTabs();
 }
 
-function setHidden(on) {
-  document.body.classList.toggle("side-hidden", on);
-  if (innerWidth >= 900) try { localStorage.setItem(HIDDEN, on ? "hidden" : "shown"); } catch { /* this visit */ }
+// The sidebar's three sizes: "full", "rail" (icons only) or "hidden" (a button in the top bar brings it back).
+let last = "full";
+function setMode(mode, remember = true) {
+  if (mode !== "hidden") last = mode;
+  document.body.classList.toggle("side-hidden", mode === "hidden");
+  document.body.classList.toggle("side-rail", mode === "rail");
+  if (remember && innerWidth >= 900) try { localStorage.setItem(HIDDEN, mode); } catch { /* this visit */ }
 }
 
 // Your goals, under the sections; the one you're in is marked.
@@ -90,4 +100,25 @@ export function shellFor(path) {
   here = path;
   drawTabs();
   drawGoals();
+  if (!/^\/papers\/\d+\/(read|guide)/.test(path)) libraryChatsInSidebar();
 }
+
+// Conversations, under your goals: the paper's while you read it (paper/reader.js gives them), your library's elsewhere.
+let pickChat = null;
+export function sideChats(label, items, onPick) {
+  pickChat = onPick;
+  const box = document.getElementById("side-chats");
+  if (!box) return;
+  document.getElementById("side-chats-label").textContent = label;
+  box.closest(".side-chats").hidden = !items.length;
+  box.innerHTML = items.slice(0, 12).map((c) => `<a href="#" class="side-chat${c.on ? " active" : ""}" data-chat="${esc(String(c.id))}" title="${esc(c.title)}">
+    ${icon("history", 15)}<span>${esc(c.title)}</span></a>`).join("");
+}
+function libraryChatsInSidebar() { sideChats("Conversations", libraryChats(), (id) => openLibraryChat(id)); }
+addEventListener("chats-changed", () => { if (!/^\/papers\/\d+\/(read|guide)/.test(here)) libraryChatsInSidebar(); });
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.(".side-chat");
+  if (!a) return;
+  e.preventDefault();
+  pickChat?.(/^\d+$/.test(a.dataset.chat) ? Number(a.dataset.chat) : a.dataset.chat);
+});

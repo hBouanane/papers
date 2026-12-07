@@ -66,9 +66,9 @@ body.reading .topbar { display: none; }
 body.reading { --rx: calc(var(--side-w) + 8px); --ry: 8px; }
 body.reading .reader-bar { left: var(--rx); right: var(--ry); top: var(--ry); border-radius: 12px 12px 0 0; }
 body.reading .reader-scroll { left: var(--rx); right: var(--ry); top: calc(var(--reader-top, 96px) + var(--ry)); }
-body.reading .notes { top: var(--ry); right: var(--ry); border-radius: 0 12px 0 0; }
+body.reading .notes { top: var(--ry); right: var(--ry); border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }
 @media (min-width: 1100px) {
-  body.reading.notes-open .reader-scroll, body.reading.notes-open .reader-bar { right: calc(var(--panel-w, 420px) + var(--ry)); }
+  body.reading.notes-open .reader-scroll, body.reading.notes-open .reader-bar { right: calc(var(--panel-w, 420px) + var(--ry) * 2); }
 }
 body.reading .reader-route { left: calc(var(--rx) + 16px); top: calc(var(--reader-top, 96px) + var(--ry) + 14px); }
 body.reading .guide-ask, body.reading .finish-card { margin-left: calc(var(--side-w) / 2); }
@@ -76,7 +76,11 @@ body.reading .guide-ask, body.reading .finish-card { margin-left: calc(var(--sid
 
 /* The ask bar centres on the page, not the window */
 .lib-ask:not(.is-over) { left: calc(50% + var(--side-w) / 2); }
-body.lib-ask-docked .shell-main { margin-right: var(--lib-ask-w); transition: margin-right .25s ease; }
+body.lib-ask-docked .shell-main { margin-right: calc(var(--lib-ask-w) + 16px); transition: margin-right .25s ease; }
+/* The ask panel: its own white sheet beside the page, rounded the same way */
+.lib-ask-view:not(.is-wide) { top: 8px; right: 8px; bottom: 0; border: 1px solid var(--line) !important; border-bottom: 0 !important;
+  border-radius: 12px 12px 0 0; overflow: hidden; }
+.lib-ask.is-over:not(.is-wide-bar) { right: 20px !important; }
 
 /* Narrow: the sidebar slides over the page */
 @media (max-width: 899px) {
@@ -96,3 +100,20 @@ body.lib-ask-docked .shell-main { margin-right: var(--lib-ask-w); transition: ma
 @media (max-width: 899px) { .shell-main { margin: 0; border-radius: 0; border: 0; } }
 /* No path on this page (and the sidebar is showing): no empty bar above the page */
 body:not(.side-hidden) .topbar:has(> .bar-start:empty) { height: 10px; }
+/* Icons only: a slim rail; names show as tooltips */
+body.side-rail { --side-w: 56px; }
+body.side-rail .sidebar .wordmark, body.side-rail .side-nav span, body.side-rail .side-goals span, body.side-rail .side-bottom > a span,
+body.side-rail .side-label, body.side-rail [data-side-rail], body.side-rail .side-none, body.side-rail .theme-switch { display: none; }
+body.side-rail .side-top { justify-content: center; padding: 2px 0 6px; }
+body.side-rail .side-nav a, body.side-rail .side-goals a, body.side-rail .side-bottom > a { justify-content: center; padding: 8px 0; }
+body.side-rail .side-group { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.side-expand { display: none; margin: 0 auto 6px; }
+body.side-rail .side-expand { display: grid; }
+.side-top-tools { display: inline-flex; gap: 2px; }
+.side-chats { margin-top: 18px; }
+.side-chat { font-size: 13.5px !important; }
+/* The reader's tabs row: show-sidebar, back, the open papers, +, and the panel button at the right */
+.reader-tabs .reader-panel-btn { margin-left: auto; }
+.reader-tabs .reader-back { flex: none; color: var(--pencil); }
+.reader-tabs .side-show { display: none; }
+body.side-hidden .reader-tabs .side-show { display: inline-grid; }

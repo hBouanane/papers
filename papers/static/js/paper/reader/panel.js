@@ -78,6 +78,8 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   return {
     setOpen,
     toggle,
+    // A conversation picked in the sidebar: open it in the Ask panel.
+    async openConversation(cid) { setOpen(true, "ask"); await chat.open(cid); },
     // Explain, Simplify or Translate a selected passage: a new conversation (label: where it's from).
     explain(passage, _question = "", mode = "explain", label = "") {
       setOpen(true, "ask");
