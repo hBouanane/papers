@@ -68,6 +68,8 @@ export function createViews(r, { notes, vocab, fitBar }) {
     }
     if (!r.guideOn) fillJump(targets);
     $("#zoom").hidden = !r.pdf;
+    $("#page-nav").hidden = !r.pdf;
+    if (r.pdf) { $("#page-of").textContent = `of ${r.pdf.pageCount}`; showPageAt(); }
     $("#page-tone").hidden = r.view !== "pdf";
     $(".prefs-menu").hidden = r.view !== "text"; // text size, spacing and font only apply to the Text view
     if (r.pdf) $("#zoom .zoom-value").textContent = pct(r.pdf.zoom);
@@ -121,6 +123,7 @@ export function createViews(r, { notes, vocab, fitBar }) {
     if (toPage && r.pdf) { r.pdf.goToPage(toPage); jumpTo = jumpTo || -1; }
     const cited = takePassage(id);
     if (cited) { showCited(cited); jumpTo = jumpTo || -1; }
+    setTimeout(showPageAt, 1000); // the page number, once the viewer knows where it landed
     if (r.saved > 0.01 && r.saved < 0.99 && !jumpTo) {
       r.scrollToPosition(r.saved);
       if (!quiet) toast(`Back where you stopped, ${pct(r.saved)} in`);
@@ -142,8 +145,30 @@ export function createViews(r, { notes, vocab, fitBar }) {
     setTimeout(flash, 120);
   };
 
+  // The page you're on, in the bar (PDF only): it follows the scrolling, and typing a page goes there.
+  let pageFrame = 0;
+  const showPageAt = () => {
+    const at = $("#page-at");
+    if (!r.pdf || document.activeElement === at) return;
+    const mid = scroller.getBoundingClientRect().top + scroller.clientHeight * 0.4; // the page across 40% down the screen
+    const page = [...scroller.querySelectorAll(".page[data-page-number]")].find((el) => el.getBoundingClientRect().bottom > mid);
+    at.value = page ? page.dataset.pageNumber : r.pdf.page;
+  };
+  scroller.addEventListener("scroll", () => { clearTimeout(pageFrame); pageFrame = setTimeout(showPageAt, 120); }, { passive: true });
+
   // The view switch, "Go to…", and dark pages (which reopen the PDF where you are).
   const bind = () => {
+    $("#page-nav").addEventListener("click", (e) => {
+      const step = Number(e.target.closest("[data-page-step]")?.dataset.pageStep);
+      if (step && r.pdf) { r.pdf.goToPage(Math.min(r.pdf.pageCount, Math.max(1, (Number($("#page-at").value) || r.pdf.page) + step))); setTimeout(showPageAt, 200); }
+    });
+    $("#page-at").addEventListener("change", (e) => {
+      const n = Math.round(Number(e.target.value));
+      if (r.pdf && n >= 1 && n <= r.pdf.pageCount) r.pdf.goToPage(n);
+      e.target.blur();
+      showPageAt();
+    });
+    $("#page-at").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.dispatchEvent(new Event("change")); });
     $("#jump").onchange = (e) => {
       jumpList()[e.target.value]?.go();
       e.target.value = "";
@@ -165,6 +190,7 @@ export function createViews(r, { notes, vocab, fitBar }) {
     const opening = guide.open(mid, how); // it says it's on at once; loading the guide comes after
     markActive();
     $("#zoom").hidden = true;
+    $("#page-nav").hidden = true;
     await opening;
     markActive();
     fillJump(guide.sections());
@@ -179,6 +205,7 @@ export function createViews(r, { notes, vocab, fitBar }) {
     markActive();
     fillJump(targets);
     $("#zoom").hidden = !r.pdf;
+    $("#page-nav").hidden = !r.pdf;
     fitBar();
   };
   const useGuide = (g) => { guide = g; };

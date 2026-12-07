@@ -1,9 +1,10 @@
 // The app's frame, around every page but the reader: a sidebar on the left (the sections, your goals, Settings and
-// the theme at the bottom), and a top bar over the page with where you are (core.js setBar) and a tab for each paper
-// you have open. The ask panel docks on the right (components/library-ask.js). The sidebar can be hidden; on a narrow
+// the theme at the bottom), and a top bar over the page with where you are (core.js setBar); in the reader, a tab for each
+// paper you have open. The ask panel docks on the right (components/library-ask.js). The sidebar can be hidden; on a narrow
 // screen it slides over the page.
 //
 //   initShell()            once, when the app starts
+//   drawTabs()             the reader, once its bar is drawn
 //   shellFor(path)         on each page: the current section, goal and tab
 //   openTab(id, title)     a paper page says it's open (paper/overview.js, paper/reader.js)
 import { api, esc, go } from "./core.js";
@@ -33,7 +34,6 @@ export function initShell() {
   const top = document.getElementById("topbar");
   top.insertAdjacentHTML("afterbegin", `<button type="button" class="side-btn side-show" data-side-show title="Show the sidebar"
     aria-label="Show the sidebar">${icon("panel-left", 18)}</button>`);
-  top.insertAdjacentHTML("beforeend", `<nav class="open-tabs" id="tabs" aria-label="Open papers"></nav>`);
   let hidden = false;
   try { hidden = localStorage.getItem(HIDDEN) === "hidden"; } catch { /* shown */ }
   document.body.classList.toggle("side-hidden", hidden);
@@ -63,13 +63,12 @@ async function drawGoals() {
     : `<p class="side-none">Say what you want to understand, and Papers finds the papers.</p>`;
 }
 
-function drawTabs() {
-  const box = document.getElementById("tabs");
-  if (!box) return;
+// The open papers, as tabs in the reader's top row ([data-open-tabs]); a page with the reader calls this after drawing.
+export function drawTabs() {
   const on = (here.match(/^\/papers\/(\d+)/) || [])[1];
-  box.innerHTML = tabs.map((t) => `<a class="tab${String(t.id) === on ? " active" : ""}" href="/papers/${t.id}/read" title="${esc(t.title)}">
+  document.querySelectorAll("[data-open-tabs]").forEach((box) => { box.innerHTML = tabs.map((t) => `<a class="tab${String(t.id) === on ? " active" : ""}" href="/papers/${t.id}/read" title="${esc(t.title)}">
       ${icon("document", 14)}<span>${esc(t.title)}</span>
-      <button type="button" class="tab-x" data-tab-close="${t.id}" title="Close" aria-label="Close ${esc(t.title)}">${icon("close", 13)}</button></a>`).join("");
+      <button type="button" class="tab-x" data-tab-close="${t.id}" title="Close" aria-label="Close ${esc(t.title)}">${icon("close", 13)}</button></a>`).join(""); });
 }
 
 export function openTab(id, title) {

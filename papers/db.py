@@ -116,7 +116,7 @@ def pdf_path(paper_id: int) -> Path:
 NEW_COLUMNS = {"refs": "text", "read_slices": "text", "mirror_path": "text", "archived": "integer default 0",
                "review_step": "integer default 0", "review_due": "text",
                "notes": "text default ''", "notes_mirror": "text", "glossary": "text",
-               "made_by": "text"}  # made_by: which model wrote the key points, words and questions ({skim: {model, provider}, ...})
+               "made_by": "text", "notes_doc": "text default ''"}  # made_by: which model wrote the key points, words and questions ({skim: {model, provider}, ...})
 JSON_FIELDS = ("skim", "quiz", "refs", "glossary", "made_by")
 
 

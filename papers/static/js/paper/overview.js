@@ -109,7 +109,8 @@ export async function paperPage(id, stale, tab = "overview") {
       else if (!p.glossary && p.prepare_errors?.glossary) box.innerHTML = prepareError(p, "glossary", "the hard words");
       else renderVocab(box, p);
     } else if (key === "notes") {
-      box.innerHTML = `<h2>Notes and highlights</h2><div id="overview-notes"></div>`;
+      box.innerHTML = `<div id="overview-doc"></div><h2 class="notes-list-head">Highlights and notes on the page</h2><div id="overview-notes"></div>`;
+      import("../components/notes-doc.js").then(({ notesDoc }) => notesDoc(box.querySelector("#overview-doc"), id));
       const store = noteStore(id);
       bindNotesList(box.querySelector("#overview-notes"), store, {
         here: () => ({ position: p.position || 0 }),

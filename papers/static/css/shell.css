@@ -1,11 +1,11 @@
 /* The app's frame (js/shell.js): a sidebar on the left, a top bar with where you are and the open papers as tabs,
    the page below it. Light: hairlines instead of boxes, a faint grey sidebar, nothing heavier than a 1px line. */
 :root { --side-w: 236px; }
-body { display: flex; min-height: 100vh; }
+body { display: flex; min-height: 100vh; background: var(--header); }
 body.side-hidden { --side-w: 0px; }
 
 .sidebar { position: sticky; top: 0; flex: none; width: var(--side-w); height: 100vh; overflow: hidden auto; z-index: 25;
-  display: flex; flex-direction: column; gap: 2px; padding: 10px 8px 12px; background: var(--header); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 8px 12px; background: var(--header);
   transition: width .2s ease, padding .2s ease; scrollbar-width: thin; }
 body.side-hidden .sidebar { padding-inline: 0; border-right: 0; }
 .side-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 4px 10px 8px; }
@@ -30,10 +30,13 @@ body.side-hidden .sidebar { padding-inline: 0; border-right: 0; }
 /* The theme switch sits at the sidebar's foot, small and still */
 .sidebar .theme-switch { position: static; box-shadow: none; background: transparent; border: 0; }
 
-.shell-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px;
-  background: color-mix(in srgb, var(--desk) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line-soft); }
+/* The page: a white sheet with rounded corners, set into the grey shell */
+.shell-main { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: 8px 8px 0 0; min-height: calc(100vh - 8px);
+  background: var(--desk); border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; position: relative; }
+body.side-hidden .shell-main { margin-left: 8px; }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px;
+  background: color-mix(in srgb, var(--desk) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-radius: 12px 12px 0 0; }
 .side-show { display: none; }
 body.side-hidden .side-show { display: grid; }
 .topbar .bar-start { flex: 0 1 auto; min-width: 0; display: flex; }
@@ -44,7 +47,7 @@ body.side-hidden .side-show { display: grid; }
 /* The open papers, as tabs */
 .open-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-left: 6px; }
 .open-tabs::-webkit-scrollbar { display: none; }
-.tab { position: relative; display: inline-flex; align-items: center; gap: 7px; flex: 0 1 200px; min-width: 96px; max-width: 220px; height: 32px;
+.open-tabs .tab { position: relative; display: inline-flex; align-items: center; gap: 7px; flex: 0 1 200px; min-width: 96px; max-width: 220px; height: 32px;
   padding: 0 6px 0 10px; border-radius: 8px; color: var(--pencil); font: 500 13px var(--ui); text-decoration: none; }
 .tab span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab svg { flex: none; }
@@ -58,9 +61,18 @@ body.side-hidden .side-show { display: grid; }
 /* The page fills what the sidebar and the ask panel leave */
 .shell-main .container { max-width: 1080px; }
 
-/* Reading: the paper gets the whole window (the reader has its own bar) */
-body.reading { display: block; }
-body.reading .sidebar, body.reading .topbar { display: none; }
+/* Reading: the sidebar stays; the reader (fixed to the window) fills the white sheet, with its own two-row bar */
+body.reading .topbar { display: none; }
+body.reading { --rx: calc(var(--side-w) + 8px); --ry: 8px; }
+body.reading .reader-bar { left: var(--rx); right: var(--ry); top: var(--ry); border-radius: 12px 12px 0 0; }
+body.reading .reader-scroll { left: var(--rx); right: var(--ry); top: calc(var(--reader-top, 96px) + var(--ry)); }
+body.reading .notes { top: var(--ry); right: var(--ry); border-radius: 0 12px 0 0; }
+@media (min-width: 1100px) {
+  body.reading.notes-open .reader-scroll, body.reading.notes-open .reader-bar { right: calc(var(--panel-w, 420px) + var(--ry)); }
+}
+body.reading .reader-route { left: calc(var(--rx) + 16px); top: calc(var(--reader-top, 96px) + var(--ry) + 14px); }
+body.reading .guide-ask, body.reading .finish-card { margin-left: calc(var(--side-w) / 2); }
+@media (max-width: 899px) { body.reading { --rx: 0px; --ry: 0px; } }
 
 /* The ask bar centres on the page, not the window */
 .lib-ask:not(.is-over) { left: calc(50% + var(--side-w) / 2); }
@@ -76,3 +88,11 @@ body.lib-ask-docked .shell-main { margin-right: var(--lib-ask-w); transition: ma
   :root { --side-w: 0px; }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar, .tab { transition: none; } }
+
+/* The pictures behind Goals, Recall and the Map: faint, so the text in front stays clear */
+.recall-backdrop, .road-backdrop { opacity: .38; }
+.map-backdrop { opacity: .35 !important; }
+.recall-backdrop { inset: 56px 8px 0 calc(var(--side-w) + 8px); }
+@media (max-width: 899px) { .shell-main { margin: 0; border-radius: 0; border: 0; } }
+/* No path on this page (and the sidebar is showing): no empty bar above the page */
+body:not(.side-hidden) .topbar:has(> .bar-start:empty) { height: 10px; }

@@ -9,28 +9,36 @@ const named = (c) => c[0].toUpperCase() + c.slice(1);
 
 export const readerHtml = (p, id, language) => `
     <div class="reader-bar" id="bar">
+      <div class="reader-tabs"><nav class="open-tabs" data-open-tabs aria-label="Open papers"></nav>
+        <a href="/" class="reader-tab-add" title="Open another paper" aria-label="Open another paper">${icon("plus", 16)}</a></div>
       <div class="reader-bar-inner">
-        <a href="/papers/${id}" class="reader-back" title="Back to the paper's page" aria-label="Back to the paper's page"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="segmented small" role="group" aria-label="View" id="views">
           ${p.has_pdf ? `<button data-view="pdf">Original</button>` : ""}${p.text ? `<button data-view="text">Text</button>` : ""}<button data-view="guide" title="The in-depth guide: the whole paper explained">Guide</button></div>
-        <select id="jump" class="jump" aria-label="Go to a section or page"><option value="">Go to…</option></select>
-        <div class="zoom" id="zoom" role="group" aria-label="Zoom" hidden>
-          <button class="button quiet small" data-zoom="out" title="Zoom out (−)">−</button>
-          <button class="button quiet small zoom-value num" data-zoom="fit" title="Fit to width">100%</button>
-          <button class="button quiet small" data-zoom="in" title="Zoom in (+)">+</button></div>
+        <label class="jump-wrap" title="Go to a section or page">${icon("list", 16)}<select id="jump" class="jump" aria-label="Go to a section or page"><option value="">Go to…</option></select></label>
         <div class="hl-tool" id="hl-tool" role="group" aria-label="Highlighter">
-          <button class="hl-tool-btn" id="hl-toggle" aria-pressed="false" title="Highlighter: select text to highlight it at once (h, Esc to stop)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="hl-dot" id="hl-tool-dot"></span></button>
+          <button class="hl-tool-btn" id="hl-toggle" aria-pressed="false" title="Highlighter: select text to highlight it at once (h, Esc to stop)">${icon("highlighter", 17)}<span class="hl-dot" id="hl-tool-dot"></span></button>
           <span class="hl-tool-colors">${COLORS.map((c) => `<button class="hl-dot hl-${c}" data-tool-color="${c}" aria-label="${c}" title="${named(c)}"></button>`).join("")}</span>
         </div>
-        ${readingPrefsMenu()}
-        <button class="switch" id="skim" role="switch" aria-checked="false" title="Skim freely: nothing you do counts as reading (s)"><span class="switch-track" aria-hidden="true"></span><span class="switch-label">Skimming</span></button>
-        <button class="switch" id="vocab-toggle" role="switch" aria-checked="true" title="Mark the paper's hard words; click one to see what it means (w)"><span class="switch-track" aria-hidden="true"></span><span class="switch-label">Words</span></button>
-        ${pageToneControl()}
-        <details class="menu bar-more" id="bar-more" hidden><summary class="button secondary small" title="More tools" aria-label="More tools">⋯</summary>
-          <div class="menu-list sheet bar-more-list" id="bar-more-list"></div></details>
+        <div class="zoom" id="zoom" role="group" aria-label="Zoom" hidden>
+          <button class="tool-btn" data-zoom="out" title="Zoom out (−)" aria-label="Zoom out">${icon("zoomout", 16)}</button>
+          <button class="tool-btn zoom-value num" data-zoom="fit" title="Fit to width">100%</button>
+          <button class="tool-btn" data-zoom="in" title="Zoom in (+)" aria-label="Zoom in">${icon("zoomin", 16)}</button></div>
+        <div class="page-nav" id="page-nav" hidden>
+          <button class="tool-btn" data-page-step="-1" title="Previous page" aria-label="Previous page">${icon("left", 16)}</button>
+          <input id="page-at" class="page-at num" inputmode="numeric" aria-label="Page"><span class="page-of num" id="page-of"></span>
+          <button class="tool-btn" data-page-step="1" title="Next page" aria-label="Next page">${icon("right", 16)}</button></div>
+        <span class="bar-gap"></span>
         <span id="today-ring"></span>
         <span class="reader-pct num" id="pct" title="How much you've actually read. Fast scrolling and jumps don't count."></span>
-        <button class="button secondary small" id="toggle-notes" title="Ask the AI, words, your notes (n)">Ask &amp; notes</button>
+        <details class="menu bar-more" id="bar-more"><summary class="tool-btn" title="More tools" aria-label="More tools">${icon("more", 17)}</summary>
+          <div class="menu-list sheet bar-more-list" id="bar-more-list">
+            <a class="bar-more-link" href="/papers/${id}">${icon("info", 15)} The paper's page</a>
+            <button class="switch" id="skim" role="switch" aria-checked="false" title="Skim freely: nothing you do counts as reading (s)"><span class="switch-track" aria-hidden="true"></span><span class="switch-label">Skimming</span></button>
+            <button class="switch" id="vocab-toggle" role="switch" aria-checked="true" title="Mark the paper's hard words; click one to see what it means (w)"><span class="switch-track" aria-hidden="true"></span><span class="switch-label">Words</span></button>
+            ${pageToneControl()}
+            ${readingPrefsMenu()}
+          </div></details>
+        <button class="tool-btn" id="toggle-notes" title="Ask, words and notes (n)" aria-label="Ask, words and notes">${icon("panel", 18)}</button>
       </div>
       <div class="strip" id="strip" title="Parts you've read. Click to jump."><span class="strip-view" id="strip-view"></span></div>
     </div>
@@ -51,12 +59,12 @@ export const readerHtml = (p, id, language) => `
           <button role="tab" data-pane="words" aria-selected="false">Words</button>
           <button role="tab" data-pane="notes" aria-selected="false">Notes</button>
         </div>
-        <span class="panel-head-tools">${iconButton("wider", "Make the panel wider", { attrs: 'id="panel-wider"' })}
-          ${iconButton("close", "Close (n)", { attrs: 'id="close-notes"' })}</span>
+        <span class="panel-head-tools">${iconButton("panel", "Close the panel (n)", { attrs: 'id="close-notes"' })}</span>
       </div>
       <div class="pane pane-ask" data-pane="ask" id="chat"></div>
       <div class="pane" data-pane="words" hidden><div id="reader-vocab" class="reader-vocab"></div></div>
-      <div class="pane" data-pane="notes" hidden><div id="notes-list"></div></div>
+      <div class="pane pane-notes" data-pane="notes" hidden><div id="notes-doc"></div>
+        <h3 class="notes-list-head">Highlights and notes on the page</h3><div id="notes-list"></div></div>
     </aside>
     <div class="finish-card sheet" id="finish-card" role="dialog" aria-live="polite" hidden></div>
     <div class="word-card sheet" id="word-card" role="dialog" aria-label="What this word means" hidden></div>

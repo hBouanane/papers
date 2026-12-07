@@ -5,7 +5,7 @@
 //
 // Asking opens the conversation in a panel docked at the right, beside the page, which stays usable (you can go on
 // browsing, and the bar's context follows the page). Its top bar: the conversation's title, which lists your other
-// conversations; a new one; the wide view (reading like the guide, over the page); and folding the panel away. In
+// conversations; a new one; and closing it. Drag its left edge to make it wider. In
 // the panel each answer starts with how much your papers cover it, then the answer with numbered citations; the
 // search that found its passages is one folded line ("Searched your papers · 10 passages"). A citation shows its
 // passage; the passage's title opens the paper with that passage marked (passage.js).
@@ -23,7 +23,7 @@ import { createRail } from "../rail.js";
 import { askLine } from "./ask-line.js";
 import { openAtPassage } from "../passage.js";
 
-const KEY = "papers.libraryChats", WIDE = "papers.libraryAskWide", MAX = 30;
+const KEY = "papers.libraryChats", WIDE = "papers.libraryAskWidth", MAX = 30;
 const newChat = () => ({ id: Date.now().toString(36), at: Date.now(), turns: [] });
 const loadChats = () => {
   try {
@@ -53,8 +53,8 @@ export function initAskBar() {
   let chat = chats.list.find((c) => c.id === chats.current) || chats.list[0];
   let turns = chat.turns; // [{ q, about, text, sources, note, coverage, error }]
   let running = null, rail = null, context = null, useContext = true, reopen = false;
-  let wide = false;
-  try { wide = localStorage.getItem(WIDE) === "1"; } catch { /* docked */ }
+  const wide = false; // the panel is always beside the page; its width is yours to drag
+  try { const w = Number(localStorage.getItem(WIDE)); if (w > 300) document.documentElement.style.setProperty("--lib-ask-w", `${w}px`); } catch { /* the usual width */ }
 
   const save = () => {
     chat.turns = turns.slice(-20);
@@ -71,15 +71,14 @@ export function initAskBar() {
   view.className = "lib-ask-view";
   view.hidden = true;
   view.setAttribute("aria-label", "Asking your papers");
-  view.innerHTML = `<header class="lib-ask-bar">
+  view.innerHTML = `<div class="lib-ask-resize" title="Drag to resize" aria-hidden="true"></div><header class="lib-ask-bar">
       <div class="lib-ask-title-wrap">
         <button type="button" class="lib-ask-title" data-list aria-haspopup="true" aria-expanded="false">
           <span class="lib-ask-title-text"></span>${icon("down", 16)}</button>
         <div class="lib-ask-chats" role="menu" hidden></div>
       </div>
       <button type="button" class="lib-ask-tool" data-new title="New conversation" aria-label="New conversation">${icon("compose", 17)}</button>
-      <button type="button" class="lib-ask-tool" data-wide aria-label="Wider"></button>
-      <button type="button" class="lib-ask-tool" data-close title="Close (Esc)" aria-label="Close">${icon("fold", 17)}</button>
+      <button type="button" class="lib-ask-tool" data-close title="Close the panel (Esc)" aria-label="Close the panel">${icon("panel", 17)}</button>
     </header>
     <div class="lib-ask-scroll"><div class="lib-ask-wrap"><div class="lib-ask-thread"></div></div></div>
     <nav class="lib-ask-rail" aria-label="Your questions"></nav>`;
@@ -115,9 +114,6 @@ export function initAskBar() {
   };
   const drawBar = () => {
     view.querySelector(".lib-ask-title-text").textContent = titleOf(chat);
-    const w = view.querySelector("[data-wide]");
-    w.innerHTML = icon(wide ? "narrower" : "expand", 17);
-    w.title = wide ? "Beside the page" : "Wider, over the page";
     view.classList.toggle("is-wide", wide);
     document.body.classList.toggle("lib-ask-docked", !view.hidden && !wide);
     document.body.classList.toggle("lib-ask-open", !view.hidden && wide);
@@ -266,12 +262,7 @@ export function initAskBar() {
     if (e.target.closest("[data-close]")) return close();
     if (e.target.closest("[data-list]")) return toggleMenu();
     if (e.target.closest("[data-new]")) return switchTo(chat.turns.length ? (chats.list.unshift(newChat()), chats.list[0]) : chat);
-    if (e.target.closest("[data-wide]")) {
-      wide = !wide;
-      try { localStorage.setItem(WIDE, wide ? "1" : "0"); } catch { /* this visit */ }
-      drawBar();
-      return drawThread();
-    }
+
     const pick = e.target.closest("[data-chat]");
     if (pick) return switchTo(chats.list.find((c) => c.id === pick.dataset.chat) || chat);
     const forget = e.target.closest("[data-forget]");
@@ -297,6 +288,24 @@ export function initAskBar() {
     box.innerHTML = `<p class="lib-src-quote">“${esc(s.text)}”</p>
       <button type="button" class="link-button" data-go="${s.paper_id}" data-page="${s.page || ""}">Open ${esc(s.title)}${s.page ? `, page ${s.page}` : ""}, with this marked →</button>`;
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  // Drag the panel's left edge to make it wider or narrower (remembered).
+  const grip = view.querySelector(".lib-ask-resize");
+  grip.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    document.body.classList.add("lib-ask-resizing");
+    const move = (m) => {
+      const w = Math.min(Math.max(320, innerWidth - m.clientX), Math.round(innerWidth * 0.7));
+      document.documentElement.style.setProperty("--lib-ask-w", `${w}px`);
+    };
+    const up = () => {
+      grip.removeEventListener("pointermove", move);
+      document.body.classList.remove("lib-ask-resizing");
+      try { localStorage.setItem(WIDE, String(view.offsetWidth)); } catch { /* this visit */ }
+    };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", up, { once: true });
   });
   view.addEventListener("toggle", (e) => { // remember an opened search line across redraws while streaming
     const d = e.target.closest?.(".lib-step");

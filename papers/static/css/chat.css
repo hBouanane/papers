@@ -453,3 +453,8 @@ body.lib-ask-open .lib-ask.is-over { left: 50%; right: auto; transform: translat
 .lib-ask-view:not(.is-wide) .lib-a table { display: block; max-width: 100%; overflow-x: auto; font: 13px/1.45 var(--ui); }
 .lib-ask-view:not(.is-wide) .lib-a th, .lib-ask-view:not(.is-wide) .lib-a td { min-width: 4.5em; padding: 6px 8px; word-break: normal; overflow-wrap: normal; }
 .lib-ask-view:not(.is-wide) .lib-a th { white-space: nowrap; }
+/* Drag the panel's left edge to resize it */
+.lib-ask-resize { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 3; }
+.lib-ask-resize:hover, body.lib-ask-resizing .lib-ask-resize { background: linear-gradient(90deg, transparent 3px, var(--ink) 3px, var(--ink) 5px, transparent 5px); }
+body.lib-ask-resizing, body.lib-ask-resizing * { user-select: none; cursor: col-resize !important; }
+body.lib-ask-resizing .shell-main, body.lib-ask-resizing .lib-ask { transition: none !important; }

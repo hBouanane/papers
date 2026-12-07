@@ -1,7 +1,7 @@
 // The reader: the PDF (or the paper's text), with selection tools (explain, translate, highlight, note),
 // reading progress, read-aloud and the bar on top. Each part lives in ./reader/; this file opens the paper
 // and wires the parts together. They share `r` (reader/state.js): the paper, the page's elements, the view.
-import { openTab } from "../shell.js";
+import { drawTabs, openTab } from "../shell.js";
 import { api, app, go, loading, toast } from "../core.js";
 import { askLine } from "../components/ask-line.js";
 import { bindNotesList, noteStore } from "../notes.js";
@@ -44,6 +44,7 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   if (stale()) return;
   document.body.classList.add("reading");
   app.innerHTML = readerHtml(p, id, language);
+  drawTabs();
   if (parts?.find((x) => x.id === "guide")?.mode === "hidden") app.querySelector('[data-view="guide"]')?.remove(); // Settings: no guide
 
   // The original PDF is the default; small screens get the reflowed text when there is some.
