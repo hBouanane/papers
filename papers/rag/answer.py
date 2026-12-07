@@ -48,12 +48,14 @@ def _more_words(question: str) -> str:
         return ""
 
 
-def ask(question: str, paper_ids: list[int] | None = None):
+def ask(question: str, paper_ids: list[int] | None = None, history: list[dict] | None = None):
     question = question.strip()
+    history = history or []
     try:
-        query = question
+        # A follow-up ("and in BERT?") is searched with the question before it, so it finds the same subject.
+        query = f"{question} {history[-1]['q']}" if history else question
         if not embed.mode() and ai.configured():
-            query = f"{question} {_more_words(question)}".strip()
+            query = f"{query} {_more_words(query)}".strip()
         found = search.search(query, limit=10, paper_ids=paper_ids)
         sources = [{"n": i, "paper_id": p["paper_id"], "title": p["title"], "year": p["year"], "page": p["page"],
                     "text": p["text"], "how": p["how"]} for i, p in enumerate(found["passages"], 1)]
@@ -73,7 +75,12 @@ def ask(question: str, paper_ids: list[int] | None = None):
             return f"[{s['n']}] {s['title']} ({s['year'] or 'n.d.'}){page}"
         listing = "\n\n".join(f"{head(s)}:\n{s['text']}" for s in sources)
         system = [{"type": "text", "text": ANSWER}]
-        content = f"<passages>\n{listing}\n</passages>\n\n<question>{question}</question>"
+        earlier = "".join(f"<earlier_question>{h['q']}</earlier_question>\n<earlier_answer>{h['a']}</earlier_answer>\n"
+                          for h in history)
+        content = (f"<passages>\n{listing}\n</passages>\n\n"
+                   + (f"<conversation_so_far>\n{earlier}</conversation_so_far>\n(Answer the new question in its light; cite "
+                      "only the passages above, numbered as they are now.)\n\n" if earlier else "")
+                   + f"<question>{question}</question>")
         for piece in ai.stream(system, content):
             if isinstance(piece, Thinking) or not piece:
                 continue

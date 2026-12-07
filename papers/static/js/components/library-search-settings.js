@@ -1,54 +1,72 @@
-// Settings, "Ask your library": how the library is searched (papers/rag/). Keywords always, with nothing to set up;
-// search by meaning optionally: on this computer (one extra install), or with a provider's embeddings (a key you
-// already saved, or Ollama / LM Studio running here). Shows how far the index is while it works.
+// Settings, "Search by meaning": set up like the AI model above it, the same way (a provider, its key if it needs
+// one, a model), because it's the same idea: which model does this job. Off, the library is searched by keywords,
+// with nothing to set up (papers/rag/).
 import { api, esc, toast } from "../core.js";
-import { icon } from "../icons.js";
 
-export async function drawLibrarySearch(box) {
+const GROUPS = [["On this computer (free, private)", ["local", "ollama", "lmstudio"]],
+  ["Pay per use with an API key", ["openai", "gemini", "mistral"]], ["Other", ["custom"]]];
+const ABOUT = {
+  "": "Your library is searched by keywords. Turn this on to also find passages that say it in other words.",
+  local: "A small model on this computer (about 70 MB, once). Private and offline.",
+  ollama: "Ollama on this computer: run <code>ollama pull nomic-embed-text</code> once.",
+  lmstudio: "LM Studio on this computer: load an embedding model in it.",
+  custom: "Any server with an OpenAI-compatible /embeddings.",
+};
+
+export async function drawLibrarySearch(box, onSaved = () => {}) {
   let s;
   try { s = await api("/library/index"); } catch (e) { box.innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
-  const option = (id, title, note, ready = true, extra = "") => `<label class="ls-option${ready ? "" : " is-off"}">
-      <input type="radio" name="ls-meaning" value="${id}" ${s.meaning === id ? "checked" : ""} ${ready || s.meaning === id ? "" : "disabled"}>
-      <span class="ls-text"><strong>${title}</strong><span>${note}</span>${extra}</span></label>`;
-  const local = s.choices.find((c) => c.id === "local");
-  const providers = s.choices.filter((c) => c.id !== "local");
-  const pct = s.papers ? Math.round((s.indexed / s.papers) * 100) : 100;
+  const byId = Object.fromEntries(s.choices.map((c) => [c.id, c]));
+  const chosen = byId[s.meaning];
+  const local = byId.local;
+  const needsKey = chosen?.needs_key && !chosen.ready;
+  const progress = s.papers ? `${s.indexed} of ${s.papers} papers, ${s.passages.toLocaleString()} passages${s.meaning ? `, ${s.vectors.toLocaleString()} by meaning` : ""}${s.working ? ", working…" : ""}` : "No papers yet";
+  const state = !s.meaning ? `<strong>Keywords only.</strong> ${progress}.`
+    : s.meaning === "local" && !local.ready ? `<strong>Not ready:</strong> needs one install (below).`
+      : needsKey ? `<strong>Not ready:</strong> paste an API key.`
+        : `<strong>Set up:</strong> ${esc(s.model.split(":").slice(1).join(":"))} through ${esc(chosen.name)}. ${progress}.`;
   box.innerHTML = `
-    <div class="ls-status">
-      <span class="ls-meter"><span style="width:${pct}%"></span></span>
-      <span class="hint">${s.indexed} of ${s.papers} papers read into ${s.passages.toLocaleString()} passages${s.meaning ? `, ${s.vectors.toLocaleString()} with meaning` : ""}${s.working ? " · working…" : ""}</span>
-    </div>
-    ${s.error ? `<p class="ls-error">${icon("alert", 14)} ${esc(s.error)}</p>` : ""}
-    <div class="ls-options" role="radiogroup" aria-label="How to search">
-      ${option("", "Keywords only", "Nothing to set up, works offline. Finds passages that use the words you ask with.")}
-      ${option("local", "By meaning, on this computer", `Private and offline: a small model (about 70 MB, once). Finds passages that say it in other words.`,
-        local.ready, local.ready ? "" : `<span class="ls-install">Needs one install, then restart Papers:
-          <code>${esc(local.install)}</code> <button type="button" class="link-button" data-copy="${esc(local.install)}">Copy</button></span>`)}
-      <details class="ls-more" ${providers.some((p) => p.id === s.meaning) ? "open" : ""}><summary>By meaning, with a provider</summary>
-        <p class="hint">Your passages are sent once to make their vectors, and each question when you ask. Uses the key saved for it in AI model above.</p>
-        ${providers.map((p) => option(p.id, esc(p.name), p.ready ? `Model: ${esc(p.model || "set one below")}` : "Save a key for it in AI model first", p.ready)).join("")}
-      </details>
-    </div>
-    <details class="advanced"><summary>More options</summary>
-      <label for="ls-model">Embedding model <span class="faint">(empty: the usual one)</span></label>
-      <input id="ls-model" value="${esc(s.chosen_model)}" placeholder="${esc((s.choices.find((c) => c.id === s.meaning) || {}).model || "")}">
-      <button type="button" class="button secondary small" id="ls-rebuild">Read every paper again</button>
-    </details>`;
+    <div class="ai-state ${!s.meaning || (chosen?.ready && (s.meaning !== "local" || local.ready)) ? "ready" : "todo"}">${state}</div>
+    ${s.error ? `<p class="error">${esc(s.error)}</p>` : ""}
+    <label for="ls-provider">Provider</label>
+    <select id="ls-provider"><option value="" ${!s.meaning ? "selected" : ""}>Off: keywords only</option>
+      ${GROUPS.map(([label, ids]) => `<optgroup label="${label}">${ids.filter((id) => byId[id]).map((id) => `<option value="${id}" ${s.meaning === id ? "selected" : ""}>${esc(byId[id].name)}${byId[id].needs_key && byId[id].ready ? " · key saved" : ""}</option>`).join("")}</optgroup>`).join("")}</select>
+    <p class="hint">${ABOUT[s.meaning] || `Uses ${esc(chosen?.name || "")}'s embeddings; your passages are sent to it once, and each question.`}
+      ${s.meaning === "local" && !local.ready ? `<br>Install it, then start Papers again: <code>${esc(local.install)}</code>
+        <button type="button" class="link-button" data-copy="${esc(local.install)}">Copy</button>` : ""}</p>
+    ${needsKey ? `<div class="ai-field"><label for="ls-key">API key</label>
+      <input id="ls-key" class="secret" type="text" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore placeholder="Paste your key">
+      <p class="hint">The same key ${esc(chosen.name.split(" (")[0])} uses for answers, if you choose it there too.</p></div>` : ""}
+    ${s.meaning ? `<label for="ls-model">Model</label>
+      <div class="model-row"><input id="ls-model" list="ls-models" value="${esc(s.chosen_model)}" placeholder="${esc(chosen?.model || "")}">
+        ${s.meaning !== "local" ? `<button type="button" class="button secondary small" id="ls-list">List models</button>` : ""}</div>
+      <datalist id="ls-models"></datalist>
+      <button type="button" class="link-button ls-rebuild" id="ls-rebuild">Read every paper again</button>` : ""}`;
 
-  const save = async () => {
-    const meaning = box.querySelector("input[name=ls-meaning]:checked")?.value || "";
+  const put = async (json, note) => {
     try {
-      await api("/library/index", { method: "PUT", json: { meaning, model: box.querySelector("#ls-model").value } });
-      toast(meaning ? "Search by meaning is on. Your papers are being read in the background." : "Searching by keywords only.");
-      drawLibrarySearch(box);
+      await api("/library/index", { method: "PUT", json: { meaning: s.meaning, model: s.chosen_model, ...json } });
+      onSaved(note);
+      drawLibrarySearch(box, onSaved);
     } catch (e) { toast(e.message); }
   };
-  box.querySelectorAll("input[name=ls-meaning]").forEach((r) => (r.onchange = save));
-  box.querySelector("#ls-model").onchange = save;
-  box.querySelector("#ls-rebuild").onclick = async () => { await api("/library/index/rebuild", { method: "POST" }); drawLibrarySearch(box); };
+  box.querySelector("#ls-provider").onchange = (e) => put({ meaning: e.target.value, model: "" }, e.target.value ? "Switched" : "Keywords only");
+  box.querySelector("#ls-key")?.addEventListener("change", (e) => e.target.value.trim() && put({ key: e.target.value.trim() }, "Key saved"));
+  box.querySelector("#ls-model")?.addEventListener("change", (e) => put({ model: e.target.value }, "Saved"));
+  box.querySelector("#ls-list")?.addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    try {
+      const { models } = await api("/library/index/models");
+      box.querySelector("#ls-models").innerHTML = models.map((m) => `<option value="${esc(m)}">`).join("");
+      toast(models.length ? `${models.length} models: click the Model box to pick one.` : "It listed no models.");
+      box.querySelector("#ls-model").focus();
+    } catch (err) { toast(err.message); }
+    e.target.disabled = false;
+  });
+  box.querySelector("#ls-rebuild")?.addEventListener("click", async () => { await api("/library/index/rebuild", { method: "POST" }); drawLibrarySearch(box, onSaved); });
   box.querySelector("[data-copy]")?.addEventListener("click", (e) => {
     navigator.clipboard?.writeText(e.target.dataset.copy).catch(() => {});
     toast("Copied. Run it in a terminal, then start Papers again.");
   });
-  if (s.working && box.isConnected) setTimeout(() => box.isConnected && drawLibrarySearch(box), 3000);
+  if (s.working && box.isConnected) setTimeout(() => box.isConnected && drawLibrarySearch(box, onSaved), 3000);
 }

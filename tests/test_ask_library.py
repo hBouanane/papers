@@ -135,3 +135,19 @@ def test_references_and_number_soup_are_left_out():
     assert not passages.noise(RESNET[:600])
     pages = [(1, "Intro text about the method."), (2, "More method.\nReferences\n[1] A. B. A paper, 2019."), (3, "[2] C. D., 2020.")]
     assert passages._main_text(pages) == [(1, "Intro text about the method."), (2, "More method.\n")]
+
+
+def test_a_follow_up_is_searched_and_answered_in_the_light_of_the_conversation(client, monkeypatch):
+    add(client, "Deep Residual Learning", RESNET, year=2016)
+    monkeypatch.setattr(ai, "configured", lambda: True)
+    monkeypatch.setattr(ai, "parse", lambda *a, **k: type("T", (), {"terms": []})())
+    seen = {}
+
+    def stream(system, content):
+        seen["content"] = content
+        yield "Yes [1]."
+    monkeypatch.setattr(ai, "stream", stream)
+    history = [{"q": "Why do shortcut connections help?", "a": "They let each block learn a residual [1]."}]
+    lines = [json.loads(x) for x in client.post("/api/library/ask", json={"question": "and deeper ones?", "history": history}).text.splitlines()]
+    assert lines[0]["sources"]  # "and deeper ones?" alone finds nothing; with the question before it, it does
+    assert "<earlier_question>Why do shortcut connections help?</earlier_question>" in seen["content"]

@@ -4,13 +4,17 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
-- **Ask your whole library**: the new *Ask* page answers a question from all your papers at once, citing each part
-  (click a number to see its passage; click a passage to open the paper at that page). Papers cuts each paper into
-  passages with their pages (leaving out the references) and finds the right ones by keywords, with nothing to set
-  up. Optionally it also searches by meaning, to find passages that say the same thing in other words: on this
-  computer (`uv tool install "papers-app[local-search]"`, private and offline), or with your provider's embeddings
-  (OpenAI, Gemini, Mistral, Ollama, LM Studio). Choose in Settings, *Ask your library*. Deep mode's library search
-  uses the same passages.
+- **Ask your whole library**: a box floats at the bottom of your Library and of Recall. Ask, and the answer opens over
+  the page reading like the guide: your question as a title, the answer in the guide's type with a number after each
+  part (click it to see the passage), the passages as small chips (one opens the paper at that page), a rail of your
+  questions, and follow-up questions that keep the conversation. Papers cuts each paper into passages with their pages
+  (leaving out the references) and finds the right ones by keywords, with nothing to set up. Optionally it also
+  searches by meaning, set up like the AI model (a provider, its key, a model): on this computer
+  (`uv tool install "papers-app[local-search]"`), Ollama, LM Studio, OpenAI, Gemini or Mistral. Deep mode's library
+  search uses the same passages.
+- **Recall shows where**: each paper it finds comes with the passage that says it, and its page; click to open there.
+- **Settings, shorter and in one shape**: you (name, language) in one place; the AI's two jobs (writing answers,
+  finding passages by meaning) set up the same way; one-line hints.
 
 ## 0.6.1
 

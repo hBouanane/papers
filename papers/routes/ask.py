@@ -13,11 +13,13 @@ router = APIRouter(prefix="/api/library", tags=["ask"])
 class AskIn(BaseModel):
     question: str
     paper_ids: list[int] | None = None  # only these papers (a goal's, say); all when left out
+    history: list[dict] = []  # the conversation so far, [{q, a}], the last few: a follow-up reads in its light
 
 
 class SearchSetup(BaseModel):
     meaning: str = ""  # "" (keywords only), "local", or a provider id that has embeddings
     model: str = ""  # the embedding model; empty: the usual one for that choice
+    key: str | None = None  # an API key for that provider (the same one its chat uses: one key per provider)
 
 
 @router.get("/search")
@@ -29,7 +31,8 @@ def search_passages(q: str, limit: int = 10):
 @router.post("/ask")
 def ask(body: AskIn):
     """An answer from your papers, citing the passages it uses (NDJSON, as it's written)."""
-    return StreamingResponse(answer.ask(body.question, body.paper_ids), media_type="application/x-ndjson")
+    history = [{"q": str(h.get("q", ""))[:500], "a": str(h.get("a", ""))[:1500]} for h in body.history[-3:] if isinstance(h, dict)]
+    return StreamingResponse(answer.ask(body.question, body.paper_ids, history), media_type="application/x-ndjson")
 
 
 @router.get("/index")
@@ -52,12 +55,37 @@ def set_search(body: SearchSetup):
     if body.meaning and body.meaning != "local" and body.meaning not in embed.CAN_EMBED:
         from fastapi import HTTPException
         raise HTTPException(400, "That provider can't search by meaning.")
+    if body.key is not None and body.meaning and body.meaning != "local":
+        from papers import keys
+        keys.put(f"ai_key:{body.meaning}", body.key.strip())
     before = embed.model_name()
     db.set_setting("rag_embed", body.meaning)
     db.set_setting("rag_embed_model", body.model.strip())
     if embed.model_name() and embed.model_name() != before:
         passages.index_all()
     return index_status()
+
+
+@router.get("/index/models")
+def embedding_models():
+    """The models the chosen search provider offers (those that look like embedding models first)."""
+    import httpx
+
+    from papers.ai.errors import AIError
+    pid = embed.mode()
+    preset = providers.BY_ID.get(pid)
+    if not preset:
+        return {"models": [embed.DEFAULT_MODEL["local"], "BAAI/bge-base-en-v1.5", "sentence-transformers/all-MiniLM-L6-v2"] if pid == "local" else []}
+    base = (providers.provider_setting("ai_base_url", pid) or preset["base_url"]).rstrip("/")
+    key = providers.provider_setting("ai_key", pid)
+    try:
+        r = httpx.get(f"{base}/models", headers={"Authorization": f"Bearer {key}"} if key else {}, timeout=20)
+        r.raise_for_status()
+        names = [m.get("id") or m.get("name") for m in r.json().get("data", r.json().get("models", []))]
+    except Exception as e:  # noqa: BLE001
+        raise AIError(f"Couldn't list {preset['name']}'s models: {e}") from e
+    names = [n.removeprefix("models/") for n in names if n]
+    return {"models": sorted(names, key=lambda n: ("embed" not in n.lower(), n))}
 
 
 @router.post("/index/rebuild")

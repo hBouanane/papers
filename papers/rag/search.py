@@ -13,11 +13,22 @@ from papers.rag import embed
 K = 60  # reciprocal rank fusion's usual constant
 
 
+# The words a question is made of rather than about ("how do my papers explain...")
+QUESTION_WORDS = STOPWORDS | set("""how what why when which who whom whose does did can could would should will may might
+about into onto over under than then them they their there these those this that have has had been being make makes made
+help helps helped use uses used using work works way ways paper papers my our your mine its it's very much many more most
+some any each other also just only like say says said tell explain explains described describe""".split())
+
+
 def _keywords(question: str, limit: int, paper_ids: list[int] | None) -> list[int]:
-    words = [w for w in re.findall(r"\w+", question.lower()) if len(w) > 2 and w not in STOPWORDS]
+    tokens = [w for w in re.findall(r"\w+", question.lower()) if len(w) > 2]
+    words = [w for w in tokens if w not in QUESTION_WORDS]
     if not words:
         return []
-    query = " OR ".join(f'"{w}"' for w in dict.fromkeys(words))
+    # Each word, and each pair of words that stand together in the question ("residual connections"): a passage with
+    # the pair counts it twice, so it beats one that merely has both words somewhere, or only the common one.
+    pairs = [f'"{a} {b}"' for a, b in zip(tokens, tokens[1:]) if a not in QUESTION_WORDS and b not in QUESTION_WORDS]
+    query = " OR ".join([*(f'"{w}"' for w in dict.fromkeys(words)), *dict.fromkeys(pairs)])
     where, args = "passages_fts match ?", [query]
     if paper_ids:
         where += f" and p.paper_id in ({','.join('?' * len(paper_ids))})"

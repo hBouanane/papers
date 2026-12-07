@@ -1,5 +1,4 @@
 import { addFromLink, app, currentGoal, esc, go, looksLikePaperLink, noteVisit, setBar, showShortcuts, toast, uploadPdfs } from "./core.js";
-import { askPage } from "./pages/ask.js";
 import { goalPage, goalsPage } from "./pages/goals.js";
 import { libraryPage } from "./pages/library.js";
 import { mapPage } from "./pages/map.js";
@@ -20,7 +19,6 @@ const routes = [
   [/^\/papers\/(\d+)\/guide\/(\d+|new)$/, guidePage, "library"],
   [/^\/papers\/(\d+)\/guide$/, latestGuidePage, "library"],
   [/^\/recall$/, recallPage, "recall"],
-  [/^\/ask$/, askPage, "ask"],
   [/^\/map$/, mapPage, "map"],
   [/^\/settings$/, settingsPage, "settings"],
 ];

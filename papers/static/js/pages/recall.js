@@ -1,9 +1,10 @@
 // Recall: "which paper had this idea?", searched across everything you've read.
-import { api, app, busy, cite, empty, esc, loading } from "../core.js";
+import { api, app, busy, cite, empty, esc, go, loading } from "../core.js";
 import { cover, drawCovers } from "../covers.js";
 import { coverFan, paperCard, shorten } from "./shared.js";
 import { firstPaper, sampleBackdrop } from "./welcome.js";
 import { figureQuiz } from "../figureplay.js";
+import { mountLibraryAsk } from "../components/library-ask.js";
 
 // ---------- Recall ----------
 // Your papers, big, behind Recall (since that's what it searches): three first pages fanned out like the
@@ -36,6 +37,7 @@ export async function recallPage() {
       return;
     }
     app.insertAdjacentHTML("afterbegin", recallBackdrop(papers));
+    mountLibraryAsk(app, { placeholder: "Ask what your papers say about it…" });
     drawCovers(app.querySelector("#backdrop"));
     // Ideas from your own papers to try, and the papers searched first (the ones you finished).
     const ideas = papers.filter((p) => p.key_idea && p.status !== "new").slice(0, 5).map((p) => shorten(p.key_idea, 90));
@@ -65,15 +67,30 @@ export async function recallPage() {
       box.innerHTML = loading("Looking through your papers");
       app.querySelector("#backdrop")?.classList.add("searching");
       try {
-        const found = await api("/recall", { method: "POST", json: { idea: input.value.trim() } });
-        box.innerHTML = found.length ? `<div class="recall-results">${found.map((m) => `
-          <a class="match match-card sheet" href="/papers/${m.paper.id}">
-            <span class="match-cover" aria-hidden="true">${cover(m.paper, "small")}</span>
-            <span class="match-text"><span class="paper-name">${esc(m.paper.title)}</span>
+        const idea = input.value.trim();
+        // The papers (why each), and in each the passage that says it, with its page (Ask your library's passages).
+        const [found, passages] = await Promise.all([api("/recall", { method: "POST", json: { idea } }),
+          api(`/library/search?q=${encodeURIComponent(idea)}&limit=20`).then((r) => r.passages).catch(() => [])]);
+        const where = (id) => passages.find((x) => x.paper_id === id);
+        box.innerHTML = found.length ? `<div class="recall-results">${found.map((m) => {
+          const at = where(m.paper.id);
+          return `<div class="match match-card sheet">
+            <a class="match-cover" href="/papers/${m.paper.id}" aria-hidden="true" tabindex="-1">${cover(m.paper, "small")}</a>
+            <span class="match-text"><a class="paper-name" href="/papers/${m.paper.id}">${esc(m.paper.title)}</a>
             <span class="result-cite">${cite(m.paper)}</span>
-            <span class="match-reason">${esc(m.reason)}</span></span></a>`).join("")}</div>`
+            <span class="match-reason">${esc(m.reason)}</span>
+            ${at ? `<button type="button" class="match-where" data-paper="${m.paper.id}" data-page="${at.page || ""}">
+              <span class="match-page">${at.page ? `Page ${at.page}` : "In the text"}</span>
+              <span class="match-quote">“${esc(at.text.length > 220 ? at.text.slice(0, 220) + "…" : at.text)}”</span></button>` : ""}</span></div>`;
+        }).join("")}</div>`
           : empty("Nothing in your library matches that. Try other words for the same idea.");
         drawCovers(box);
+        box.onclick = (ev) => { // the passage opens the paper at its page
+          const w = ev.target.closest(".match-where");
+          if (!w) return;
+          try { if (w.dataset.page) sessionStorage.setItem(`papers.page.${w.dataset.paper}`, w.dataset.page); } catch { /* fine */ }
+          go(`/papers/${w.dataset.paper}/read`);
+        };
       } catch (err) { box.innerHTML = `<p class="error">${esc(err.message)}</p>`; }
       finally { app.querySelector("#backdrop")?.classList.remove("searching"); }
     });

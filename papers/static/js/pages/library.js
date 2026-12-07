@@ -3,6 +3,7 @@ import { addPaperControl, api, app, bindAddPaper, bindRows, cite, esc, loading, 
 import { cover, drawCovers } from "../covers.js";
 import { coverFan, goalNames, greeting, paperCard, plural, shorten } from "./shared.js";
 import { bindWelcome, welcome } from "./welcome.js";
+import { mountLibraryAsk } from "../components/library-ask.js";
 
 // ---------- Library ----------
 export async function libraryPage(stale) {
@@ -166,4 +167,5 @@ export async function libraryPage(stale) {
       if (e.target.value.trim() === q) show();
     }, 200);
   };
+  if (papers.length) mountLibraryAsk(app); // Ask your whole library: a box floating at the bottom
 }
