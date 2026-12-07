@@ -151,3 +151,64 @@ def test_a_follow_up_is_searched_and_answered_in_the_light_of_the_conversation(c
     lines = [json.loads(x) for x in client.post("/api/library/ask", json={"question": "and deeper ones?", "history": history}).text.splitlines()]
     assert lines[0]["sources"]  # "and deeper ones?" alone finds nothing; with the question before it, it does
     assert "<earlier_question>Why do shortcut connections help?</earlier_question>" in seen["content"]
+
+
+def test_vectors_are_kept_per_model_so_coming_back_costs_nothing(client, monkeypatch):
+    made = []
+
+    def counting(texts):
+        made.extend(texts)
+        return fake_vectors(texts)
+    monkeypatch.setattr(embed, "vectors", counting)
+    r = add(client, "Deep Residual Learning", RESNET)
+    client.put("/api/library/index", json={"meaning": "openai"})
+    embed.embed_paper(r["id"])
+    first = len(made)
+    client.put("/api/library/index", json={"meaning": "openai", "model": "text-embedding-3-large"})
+    embed.embed_paper(r["id"])
+    assert len(made) == 2 * first  # another model: made again
+    client.put("/api/library/index", json={"meaning": "openai", "model": ""})  # back to the first one
+    assert embed.embed_paper(r["id"]) == 0 and len(made) == 2 * first  # nothing made twice
+    client.put("/api/library/index", json={"meaning": ""})  # off, then on again
+    client.put("/api/library/index", json={"meaning": "openai"})
+    assert embed.embed_paper(r["id"]) == 0
+    kept = {m["model"]: m["passages"] for m in client.get("/api/library/index").json()["stored"]}
+    assert kept == {"openai:text-embedding-3-small": first, "openai:text-embedding-3-large": first}
+    assert client.delete("/api/library/index/models/openai:text-embedding-3-large").json()["forgotten"] == first
+
+
+def test_papers_own_model_is_the_default_when_installed_and_keywords_when_chosen(client, monkeypatch):
+    monkeypatch.setattr(embed, "local_available", lambda: True)
+    assert embed.mode() == "local"  # nothing chosen yet: Papers' own model, never a provider
+    client.put("/api/library/index", json={"meaning": ""})
+    assert embed.mode() == ""  # keywords only, chosen: it stays so
+    monkeypatch.setattr(embed, "local_available", lambda: False)
+    from papers import db
+    db.set_setting("rag_embed", "")
+    assert embed.mode() == ""  # not installed: keywords
+
+
+def test_each_paper_says_where_it_is_in_the_index(client, monkeypatch):
+    monkeypatch.setattr(embed, "vectors", fake_vectors)
+    r = add(client, "Deep Residual Learning", RESNET)
+    assert client.get(f"/api/papers/{r['id']}").json()["search_state"] == "done"
+    client.put("/api/library/index", json={"meaning": "openai"})
+    assert client.get(f"/api/papers/{r['id']}").json()["search_state"] == "waiting"  # its vectors still to make
+    embed.embed_paper(r["id"])
+    assert client.get(f"/api/papers/{r['id']}").json()["search_state"] == "done"
+    empty = client.post("/api/papers", json={"title": "No text yet"}).json()
+    assert empty["search_state"] == "none"
+
+
+def test_an_older_library_keeps_its_vectors(client):
+    from papers import db
+    t = add(client, "Deep Residual Learning", RESNET)
+    with db.connect() as conn:
+        pid = conn.execute("select id from passages where paper_id = ?", (t["id"],)).fetchone()["id"]
+        conn.execute("drop table passage_vectors")
+        conn.execute("create table passage_vectors (passage_id integer primary key, model text not null, vec blob not null)")
+        conn.execute("insert into passage_vectors values (?, 'openai:x', x'00000000')", (pid,))
+    db.init()
+    with db.connect() as conn:
+        assert conn.execute("select count(*) from passage_vectors where model = 'openai:x'").fetchone()[0] == 1
+        assert "primary key (passage_id, model)" in conn.execute("select sql from sqlite_master where name = 'passage_vectors'").fetchone()["sql"]
