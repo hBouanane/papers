@@ -10,7 +10,7 @@ const named = (c) => c[0].toUpperCase() + c.slice(1);
 export const readerHtml = (p, id, language) => `
     <div class="reader-bar" id="bar">
       <div class="reader-bar-inner">
-        <nav class="reader-route in-bar" id="route" aria-label="Where you are"></nav>
+        <a href="/papers/${id}" class="reader-back" title="Back to the paper's page" aria-label="Back to the paper's page"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="segmented small" role="group" aria-label="View" id="views">
           ${p.has_pdf ? `<button data-view="pdf">Original</button>` : ""}${p.text ? `<button data-view="text">Text</button>` : ""}<button data-view="guide" title="The in-depth guide: the whole paper explained">Guide</button></div>
         <select id="jump" class="jump" aria-label="Go to a section or page"><option value="">Go to…</option></select>
@@ -37,6 +37,7 @@ export const readerHtml = (p, id, language) => `
     <div class="reader-scroll guide-scroll" id="guide-scroll" hidden>
       <div class="guide-wrap"><header class="guide-head" id="guide-head"></header><article class="guide-doc answer answer-body" id="guide-doc"></article></div></div>
     <nav class="guide-rail" id="guide-rail" aria-label="The guide's sections" hidden></nav>
+    <nav class="reader-route" id="route" aria-label="Where you are"></nav>
     <form class="guide-ask" id="guide-ask" autocomplete="off">
       <button type="button" class="guide-ask-new" id="guide-ask-new" title="A new conversation" aria-label="A new conversation">${icon("compose", 17)}</button>
       <input id="guide-ask-text" type="text" placeholder="Ask about this paper…" aria-label="Ask about this paper">

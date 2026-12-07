@@ -256,12 +256,15 @@ body.panel-resizing .notes, body.panel-resizing .reader-scroll, body.panel-resiz
 @media (prefers-reduced-motion: reduce) { .caret { animation: none; opacity: .6; } }
 
 
-/* Where you are, at the start of the bar (route.js): the bottom of the page is the ask box's */
-.reader-route.in-bar { position: static; transform: none; z-index: auto; flex: 0 1 300px; min-width: 150px; max-width: none; display: flex;
-  flex-wrap: nowrap; align-items: center; gap: 6px; padding: 0 6px; border: 0; background: none; box-shadow: none; font-size: 13.5px;
-  white-space: nowrap; overflow: hidden; }
-.reader-route.in-bar > * { flex-shrink: 0; }
-.reader-route.in-bar .route-back { color: var(--pencil); }
-.reader-route.in-bar a { color: var(--pencil); }
-.reader-route.in-bar a.route-paper { flex: 1 1 auto; min-width: 0; color: var(--heading); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 760px) { .reader-route.in-bar { max-width: 46vw; } .reader-route.in-bar [data-origin], .reader-route.in-bar [data-origin] + span { display: none; } }
+/* Where you are (route.js): floating at the top left, under the bar, in the margin beside the page; the bottom of
+   the page is the ask box's. It steps back when you read on and comes back when you point at it. */
+.reader-route { top: 80px; bottom: auto; left: 18px; transform: none; width: 180px; max-width: 180px; min-width: 0; display: grid; gap: 2px;
+  padding: 10px 12px; border-radius: 12px; white-space: normal; opacity: .8; transition: opacity .25s; }
+.reader-route:hover { opacity: 1; }
+.reader-route > span[aria-hidden] { display: none; }
+.reader-route a[data-origin] { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pencil); }
+.reader-route a[data-origin]::after { content: " ›"; }
+.reader-route a.route-paper { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal;
+  font-size: 13px; line-height: 1.35; }
+@media (max-width: 1240px) { .reader-route { display: none; } } /* no margin to float in: the back arrow in the bar is there */
+body.notes-open .reader-route { display: none; }

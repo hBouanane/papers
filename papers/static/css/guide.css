@@ -135,7 +135,7 @@
   align-items: center; gap: 6px; padding: 6px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line); box-shadow: 0 10px 30px rgb(0 0 0 / .16);
   animation: rise-in .35s cubic-bezier(.2, .8, .2, 1) both; }
 body.reading:not(.notes-open) .guide-ask { display: flex; } /* in every view: the paper, its text, the guide */
-body.guide-view .reader-route { display: none; }
+
 .guide-ask input { flex: 1; min-width: 0; border: 0; background: none; padding: 8px 6px; font: 15px var(--ui); color: var(--heading); outline: none; }
 .guide-ask-new, .guide-ask-send { flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer; font: 600 20px/1 var(--ui); }
 .guide-ask-new { background: var(--sheet); color: var(--graphite); }

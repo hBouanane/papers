@@ -160,36 +160,48 @@
 @media (max-width: 640px) { .review-ways { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .review-way { transition: none; } }
 
-/* Getting a paper ready (paper/ready.js): each part with its icon, its name (a link once ready) and how it's
-   coming along on the right: a check, a turning ring, a clock, or an alert with the reason and Try again. */
-.ready { padding: 16px 18px; display: grid; gap: 10px; }
+/* Getting a paper ready (paper/ready.js): a column of bubbles, one per part, joined by a line that fills as they're
+   done. Done: filled, with a tick (and opens with a click). Being done: a turning ring. Next: a dashed ring. Failed: red. */
+.ready { padding: 4px 4px 8px; display: grid; gap: 10px; animation: pane-in .3s ease-out; } /* floats in the side column: no card */
 .ready-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.ready h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--pencil); }
-.ready-count { font-size: 13px; color: var(--pencil); }
-.ready-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
-.ready-bar span { display: block; height: 100%; border-radius: 4px; background: var(--ink); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
-.ready-lede { margin: 0; font-size: 14px; color: var(--graphite); line-height: 1.5; }
-.ready-list { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; }
-.ready-list li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 4px 10px; padding: 5px 6px; border-radius: 9px;
-  font-size: 14px; color: var(--graphite); transition: background .15s; }
-.ready-list li:has(a, .link-button):hover { background: var(--raised); }
-.ready-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--raised); color: var(--pencil); }
-.is-done .ready-icon { background: var(--ink-tint); color: var(--ink); }
-.is-failed .ready-icon { background: color-mix(in srgb, #c0504d 12%, transparent); color: #c0504d; }
-.ready-name { justify-self: start; min-width: 0; }
-.ready-list a.ready-name, .ready-list .link-button.ready-name { padding: 0; font: inherit; font-weight: 600; color: var(--heading); text-align: left; text-decoration: none; }
-.ready-list li:hover a.ready-name, .ready-list li:hover .link-button.ready-name { color: var(--ink); }
-.ready-mark { display: grid; place-items: center; }
-.is-done .ready-mark { color: var(--ink); }
-.is-working .ready-mark { color: var(--ink); }
-.is-working .ready-mark svg { animation: ready-turn 0.9s linear infinite; }
-.is-waiting { color: var(--pencil); }
-.is-waiting .ready-mark { color: var(--pencil); opacity: .7; }
-.is-failed .ready-mark { color: #c0504d; }
+.ready-title { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pencil); }
+.ready-count { font-size: 13px; font-weight: 700; color: var(--ink); }
+.bubbles { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+/* the line runs down through the bubbles' middles, from the first to the last; the filled part covers what's done */
+.bubbles::before, .bubbles::after { content: ""; position: absolute; left: 17px; top: 17px; bottom: 17px; width: 1.5px; border-radius: 2px;
+  background: linear-gradient(var(--line), color-mix(in srgb, var(--line) 40%, transparent)); }
+.bubbles::after { bottom: auto; height: calc((100% - 34px) * var(--done, 0)); background: linear-gradient(var(--ink), color-mix(in srgb, var(--ink) 60%, transparent));
+  transition: height .6s cubic-bezier(.2, .8, .2, 1); }
+.bubble { position: relative; z-index: 1; }
+.bubble-hit { display: flex; align-items: center; gap: 12px; width: 100%; padding: 3px 8px 3px 4px; border: 0; border-radius: 999px; background: none;
+  font: inherit; color: inherit; text-align: left; text-decoration: none; cursor: default; transition: background .15s; }
+a.bubble-hit, button.bubble-hit { cursor: pointer; }
+a.bubble-hit:hover, button.bubble-hit:hover { background: var(--raised); }
+.bubble-dot { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--desk);
+  color: var(--pencil); border: 1px solid var(--line); box-shadow: 0 0 0 4px var(--desk); transition: transform .2s, background .3s, border-color .3s, color .3s; }
+.bubble-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--pencil); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bubble-state { font-size: 11.5px; font-weight: 600; color: var(--pencil); opacity: .75; }
+.is-done .bubble-dot { background: var(--ink-tint); border-color: color-mix(in srgb, var(--ink) 55%, transparent); color: var(--ink); }
+.is-done .bubble-name { color: var(--heading); }
+.is-done .bubble-state { color: var(--ink); opacity: 1; }
+a.bubble-hit:hover .bubble-dot, button.bubble-hit:hover .bubble-dot { transform: scale(1.08); }
+a.bubble-hit:hover .bubble-name, button.bubble-hit:hover .bubble-name { color: var(--ink); }
+.is-working .bubble-dot { border-color: transparent; color: var(--ink); }
+.is-working .bubble-dot::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1.5px solid var(--ink-tint);
+  border-top-color: var(--ink); animation: ready-turn .9s linear infinite; }
+.is-working .bubble-name { color: var(--heading); }
+.is-working .bubble-state { color: var(--ink); opacity: 1; }
+.is-waiting .bubble-dot { border-style: dashed; opacity: .75; }
+.is-failed .bubble-dot { border-color: color-mix(in srgb, var(--miss) 60%, transparent); color: var(--miss); background: color-mix(in srgb, var(--miss) 10%, var(--desk)); }
+.is-failed .bubble-name, .is-failed .bubble-state { color: var(--miss); opacity: 1; }
+.bubble-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%;
+  background: var(--ink-fill); color: #fff; border: 1.5px solid var(--desk); animation: badge-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+.is-failed .bubble-badge { background: var(--miss); }
+.ready-fail { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 0 44px; font-size: 12.5px; line-height: 1.4; color: var(--pencil); }
+.ready-fail .link-button { margin-left: auto; flex-shrink: 0; font-size: 12.5px; }
 @keyframes ready-turn { to { transform: rotate(360deg); } }
-.ready-why { grid-column: 2 / -1; display: grid; gap: 6px; justify-items: start; font-size: 13px; color: var(--pencil); line-height: 1.45; }
-.ready-why .button { display: inline-flex; align-items: center; gap: 6px; }
-@media (prefers-reduced-motion: reduce) { .is-working .ready-mark svg { animation: none; } }
+@keyframes badge-pop { from { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .is-working .bubble-dot::before, .bubble-badge { animation: none; } }
 
 /* A figure brought to life (paper/figures.js, papers/live_figures.py): Picture / Live, and how it's going. */
 .live-bar { display: flex; align-items: center; gap: 14px; padding-right: 40px; }
@@ -264,3 +276,26 @@
 .add-goal-menu summary { display: inline-flex; align-items: center; gap: 5px; }
 .new-goal-inline { display: flex; gap: 6px; padding: 8px; }
 .new-goal-inline input { flex: 1; min-width: 0; padding: 6px 10px; font-size: 14px; }
+
+/* A paper's goals, in Edit details: it can be in several */
+.goal-checks { margin: 14px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.goal-checks legend { margin-bottom: 8px; font-weight: 700; font-size: 14px; }
+.goal-checks legend .hint { font-weight: 400; margin-left: 6px; }
+.goal-check { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+  cursor: pointer; font-size: 14px; transition: border-color .15s, background .15s; }
+.goal-check:hover { border-color: var(--pencil); }
+.goal-check:has(input:checked) { border-color: var(--ink); background: var(--ink-tint); color: var(--heading); }
+.goal-check input { width: auto; margin: 0; accent-color: var(--ink); }
+
+/* A paper's goals, under its title (paper/overview.js) */
+.paper-goals { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 14px; }
+.paper-goals-label { font-size: 13px; color: var(--pencil); margin-right: 2px; }
+.goal-chip { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--sheet); overflow: hidden; }
+.goal-chip a { padding: 3px 4px 3px 12px; font-size: 13px; font-weight: 700; color: var(--heading); text-decoration: none; }
+.goal-chip a:hover { color: var(--ink); }
+.goal-chip button { border: 0; background: none; color: var(--pencil); font-size: 15px; line-height: 1; padding: 3px 10px 3px 6px; cursor: pointer; }
+.goal-chip button:hover { color: var(--miss); }
+.add-goal-menu { position: relative; }
+.add-goal-menu summary { list-style: none; font-size: 13px; }
+.add-goal-menu summary::-webkit-details-marker { display: none; }
+.add-goal-menu .menu-list { min-width: 240px; }

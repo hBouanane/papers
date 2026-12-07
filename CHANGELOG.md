@@ -21,6 +21,10 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 - **Recall shows where**: each paper it finds comes with the passage that says it, and its page; click to open there.
 - **Settings, shorter and in one shape**: you (name, language) in one place; the AI's two jobs (writing answers,
   finding passages by meaning) set up the same way; one-line hints.
+- **Getting a paper ready, at a glance**: the list of parts is now a column of bubbles with icons (PDF, details,
+  figures, overview, words, quiz, references), joined by a line that fills as they're done, each with one word for
+  where it is. Ready ones have a tick and open with a click, the one being done turns, the next ones are dashed, and
+  one that failed is red, with a one-line reason and Try again.
 
 ## 0.6.1
 
