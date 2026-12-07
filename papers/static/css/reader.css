@@ -80,7 +80,7 @@ body.skimming .strip { opacity: .35; }
 @media (prefers-reduced-motion: reduce) { .tone-thumb, .tone-pill button { transition: none; } }
 
 /* The highlighter tool. Its colours open as a small panel under it, so the bar never changes width. */
-.hl-tool { position: relative; display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.hl-tool { position: relative; display: inline-flex; align-items: center; gap: 2px; border-radius: var(--r-pill); }
 .hl-tool-btn { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 8px 0 7px; border: 0; border-radius: 999px;
   background: transparent; color: var(--pencil); cursor: pointer; }
 .hl-tool-btn:hover { color: var(--graphite); }
@@ -345,3 +345,9 @@ body.reading .notes-page-head { cursor: default; }
 .nd-bar .nd-tool { border: 0; }
 .nd-bar .nd-style { width: auto; max-width: 110px; }
 @media (max-width: 1099px) { .notes-page { left: auto; width: min(420px, calc(100% - 16px)); z-index: 41; box-shadow: var(--shadow-pop); } }
+/* A narrow paper pane (the notes page and the panel open beside it): the bar measures itself and drops what it can
+   spare, the reading figure first, then the goal ring (bar.js moves the zoom and "Go to…" into the ⋯ menu). */
+.reader-bar-inner { container-type: inline-size; }
+@container (max-width: 520px) { #pct { display: none; } }
+@container (max-width: 480px) { .page-of { display: none; } .reader-bar-inner > #views { margin-right: 0; } }
+@container (max-width: 440px) { #today-ring, #tools-hide { display: none; } }

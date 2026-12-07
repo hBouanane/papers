@@ -86,12 +86,11 @@
 
 /* The box to write in: attached passages as chips above it, Send (Stop while answering) below */
 .composer { padding: 8px 12px 12px; background: transparent; }
-.composer-box { display: flex; gap: 8px; padding: 12px 10px 8px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--desk); transition: border-color .15s, box-shadow .15s; flex-direction: column; box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
-.composer-box:focus-within { border-color: color-mix(in srgb, var(--ink) 45%, var(--line)); box-shadow: 0 0 0 3px var(--ink-tint); }
+.composer-box { display: flex; gap: 8px; padding: 12px 10px 8px 14px; flex-direction: column; }
 .composer textarea { resize: none; font: 400 var(--t-md)/1.5 var(--ui); min-height: 44px; max-height: 200px; padding: 4px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; }
 .composer textarea:focus, .composer textarea:focus-visible { border: 0; box-shadow: none; outline: none; }
 .composer-send { display: inline-grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--on-selected, #fff); cursor: pointer; transition: transform .15s, background .15s; }
-.composer-send:hover { transform: scale(1.06); }
+.composer-send:hover { background: var(--ink-fill-hover); }
 .composer-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .composer-chips[hidden] { display: none; }
 .chip-attachment { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 6px 4px 10px; border-radius: 8px;
@@ -305,8 +304,7 @@ body:not(.notes-open) .chat-canvas { right: 16px; }
 
 /* ---------- Ask your library (components/library-ask.js) ---------- */
 /* The box, floating at the bottom of the Library and Recall; over the answers when they're open. */
-.lib-ask { position: fixed; z-index: 41; bottom: 20px; left: 50%; transform: translateX(-50%); width: min(600px, calc(100% - 32px)); display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; background: var(--desk); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -8px rgb(0 0 0 / .14); animation: rise-in .4s cubic-bezier(.2, .8, .2, 1) both; transition: border-color .2s, box-shadow .2s; border-color: var(--line); }
-.lib-ask:focus-within { border-color: color-mix(in srgb, var(--ink) 50%, var(--line)); box-shadow: 0 0 0 3px var(--ink-tint); }
+.lib-ask { position: fixed; z-index: 41; bottom: 20px; left: 50%; transform: translateX(-50%); width: min(600px, calc(100% - 32px)); display: flex; align-items: center; gap: 6px; padding: 6px; animation: rise-in .4s cubic-bezier(.2, .8, .2, 1) both; }
 .lib-ask input { flex: 1; min-width: 0; border: 0; background: none; box-shadow: none; padding: 9px 4px; font: 14.5px var(--ui); color: var(--heading); outline: none; }
 .lib-ask-icon { display: grid; place-items: center; width: 34px; color: var(--pencil); }
 .lib-ask-new, .lib-ask-send { flex-shrink: 0; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer; }
@@ -449,7 +447,8 @@ body.lib-ask-resizing, body.lib-ask-resizing * { user-select: none; cursor: col-
 body.lib-ask-resizing .shell-main, body.lib-ask-resizing .lib-ask { transition: none !important; }
 .src-cite:hover, .src-cite.is-on { background: var(--ink-tint); color: var(--ink); }
 .composer-box:has(textarea:placeholder-shown) { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 6px 6px 6px 14px; }
-.composer-box:has(textarea:placeholder-shown) textarea { flex: 1; min-width: 0; min-height: 30px; height: 30px !important; padding: 4px 0; }
+.composer-box:has(textarea:placeholder-shown) textarea { flex: 1; min-width: 0; min-height: 30px; height: 30px !important; padding: 4px 0;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* empty: the hint on one line, never a scrollbar */
 .composer-box:has(textarea:placeholder-shown) .composer-chips:not([hidden]) { flex-basis: 100%; }
 .composer-box:has(textarea:placeholder-shown) .composer-foot { flex: none; gap: 6px; }
 .lib-ask input, .lib-ask input:focus, .lib-ask input:focus-visible { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none; }

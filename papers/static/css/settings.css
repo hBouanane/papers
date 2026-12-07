@@ -11,12 +11,12 @@
 .choice > span { display: grid; gap: 4px; }
 .choice .hint { font-size: 14px; }
 .other-model { display: grid; gap: 8px; padding: 4px 0 0 30px; }
-.other-model select { width: 100%; font: 16px var(--ui); color: var(--graphite); background: var(--field); border: 1px solid var(--line);
-  border-radius: var(--r-control); padding: 9px 10px; }
+.other-model select { width: 100%; font: var(--t-md) var(--ui); color: var(--graphite); background: var(--field); border: 1px solid var(--line);
+  border-radius: var(--r-control); padding: 7px 10px; }
 .other-model .advanced { margin-top: 4px; display: grid; gap: 8px; }
 .other-model .advanced[open] { padding-bottom: 4px; }
 @media (max-width: 560px) { .other-model { padding-left: 0; } }
-#ai-form select { width: 100%; font: 16px var(--ui); color: var(--graphite); background: var(--field); border: 1px solid var(--line);
+#ai-form select { width: 100%; font: var(--t-md) var(--ui); color: var(--graphite); background: var(--field); border: 1px solid var(--line);
   border-radius: var(--r-control); padding: 9px 10px; }
 #ai-form .advanced { display: grid; gap: 8px; margin-top: 4px; }
 .ai-field { display: grid; gap: 8px; }

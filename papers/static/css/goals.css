@@ -41,7 +41,7 @@
 .goal-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 20px; margin-bottom: 28px; }
 .goal-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; align-items: center; padding: 22px 24px;
   text-decoration: none; color: inherit; border-radius: 14px; transition: transform .35s cubic-bezier(.3, .8, .25, 1); }
-.goal-card:hover { transform: translateY(-2px); }
+.goal-card:hover { background: var(--raised); }
 .cover-fan { position: relative; display: block; height: 150px; }
 .cover-fan .cover-wrap { position: absolute; left: 50%; bottom: 0; width: 82px; transform-origin: 50% 100%;
   transition: transform .5s cubic-bezier(.3, .8, .25, 1); }

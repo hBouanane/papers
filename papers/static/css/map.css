@@ -140,7 +140,7 @@
 .chain-paper { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; width: 290px; flex-shrink: 0;
   padding: 10px 14px 10px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); text-decoration: none; color: inherit;
   transition: transform .3s cubic-bezier(.3, .8, .25, 1), border-color .2s, box-shadow .3s; }
-.chain-paper:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--ink) 50%, var(--line)); box-shadow: var(--shadow-soft); }
+.chain-paper:hover { border-color: color-mix(in srgb, var(--ink) 50%, var(--line)); }
 .chain-paper:hover .chain-title { color: var(--ink); }
 .chain-text { display: grid; gap: 4px; justify-items: start; min-width: 0; }
 .chain-title { font-size: 15px; line-height: 1.3; color: var(--heading); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;

@@ -27,14 +27,14 @@
 .ov-arrow { color: var(--ink); font-size: 20px; font-weight: 600; }
 .ov-ideas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
 .ov-ideas li { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 14px 16px; border-radius: 12px;
-  border: 1px solid var(--line); background: var(--sheet); animation: rise-in .5s cubic-bezier(.2, .8, .2, 1) both;
+  background: var(--well); animation: rise-in .5s cubic-bezier(.2, .8, .2, 1) both;
   animation-delay: calc(var(--i) * .06s); }
 .ov-ideas strong { color: var(--heading); }
 .ov-ideas p { margin: 4px 0 0; color: var(--graphite); line-height: 1.6; }
 .ov-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ink-fill); color: var(--on-ink);
   font-weight: 600; font-size: 14px; }
 .ov-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-.ov-number { display: grid; gap: 4px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--sheet); }
+.ov-number { display: grid; gap: 4px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--well); }
 .ov-value { font-size: 21px; font-weight: 600; letter-spacing: -.015em; color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
 .ov-number span:last-child { color: var(--graphite); font-size: 15px; line-height: 1.5; }
 .ov-figure-body { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 16px; align-items: center; }
@@ -58,7 +58,7 @@
   transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease, border-color .2s ease; }
 .ov-ideas li:hover, .ov-number:hover, .ov-figure-open:hover, .ov-step:hover {
   transform: translateY(-3px); box-shadow: 0 10px 24px -8px rgb(0 0 0 / .18); border-color: color-mix(in srgb, var(--ink) 45%, var(--line)); }
-.ov-idea:hover, .ov-guide:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -10px rgb(0 0 0 / .2); }
+.ov-idea:hover, .ov-guide:hover { background: var(--raised); }
 .ov-ideas li:hover .ov-n { transform: scale(1.12); }
 .ov-n { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .ov-ideas li, .ov-number, .ov-idea, .ov-figure-open, .ov-guide, .ov-step, .ov-n { transition: none; transform: none !important; } }
@@ -81,7 +81,7 @@
 .guide-doc .visual-open { display: none; }
 .guide-end { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); font-family: var(--ui); }
 .guide-end p { margin: 0 auto 0 0; color: var(--pencil); }
-.guide-empty, .guide-writing { display: grid; gap: 12px; justify-items: start; padding: 24px; border-radius: 14px; background: var(--sheet); border: 1px solid var(--line); font-family: var(--ui); font-size: 16px; line-height: 1.6; }
+.guide-empty, .guide-writing { display: grid; gap: 12px; justify-items: start; padding: 24px; border-radius: var(--r-lg); background: var(--well); font-family: var(--ui); font-size: var(--t-lg); line-height: 1.6; }
 .guide-empty p, .guide-writing p { margin: 0; }
 
 /* The rail (rail.js), beside the guide and beside a conversation: marks for the parts, the part on screen, the
@@ -131,7 +131,7 @@
 .rail-tag.is-question.is-here { color: var(--ink); }
 
 /* Over the guide: a box to ask about it (the answer opens beside the guide). */
-.guide-ask { display: none; position: fixed; z-index: 12; bottom: 18px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 96px)); align-items: center; gap: 6px; padding: 6px; border-radius: 16px; background: var(--desk); border: 1px solid var(--line); box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 10px 28px -12px rgb(0 0 0 / .25); animation: rise-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+.guide-ask { display: none; position: fixed; z-index: 12; bottom: 18px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 96px)); align-items: center; gap: 6px; padding: 6px; animation: rise-in .35s cubic-bezier(.2, .8, .2, 1) both; }
 body.reading:not(.notes-open) .guide-ask { display: flex; } /* in every view: the paper, its text, the guide */
 
 .guide-ask input { flex: 1; min-width: 0; border: 0; background: none; padding: 8px 6px; font: 15px var(--ui); color: var(--heading); outline: none; }
@@ -139,7 +139,6 @@ body.reading:not(.notes-open) .guide-ask { display: flex; } /* in every view: th
 .guide-ask-new { background: var(--sheet); color: var(--graphite); }
 .guide-ask-new:hover { color: var(--ink); }
 .guide-ask-send { background: var(--ink-fill); color: var(--on-ink); }
-.guide-ask:focus-within { border-color: color-mix(in srgb, var(--ink) 45%, var(--line)); box-shadow: 0 0 0 3px var(--ink-tint), 0 10px 28px -12px rgb(0 0 0 / .25); }
 
 /* The conversation, beside the guide, reads like a second guide: no bubbles; each question is a numbered heading and
    its answer the text under it, in the guide's type; a floating box to ask; a rail of questions and sections. */
@@ -178,7 +177,6 @@ body.reading:not(.notes-open) .guide-ask { display: flex; } /* in every view: th
 .chat .thread-empty { max-width: 760px; margin: 0 auto; }
 /* The box to ask floats at the bottom, like the one over the guide. */
 .pane-ask .composer { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(640px, calc(100% - 56px)); padding: 0; background: none; z-index: 3; }
-.pane-ask .composer-box { border-radius: 20px; background: var(--raised); box-shadow: 0 10px 30px rgb(0 0 0 / .16); }
 .pane-ask .composer::before { content: ""; position: absolute; inset: -40px -40px -14px; background: linear-gradient(transparent, var(--sheet) 60%); z-index: -1; pointer-events: none; }
 
 /* Over the guide, the paper's own tools step aside. */
@@ -204,7 +202,7 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: -18px 0 40px -
 .panel-resize::after { opacity: .6; width: 4px; left: 2px; height: 44px; margin-top: -22px; background: var(--line); }
 .panel-head { position: relative; flex: 0 0 auto; height: 56px; padding: 0 12px; gap: 6px; justify-content: flex-end; border-bottom: 1px solid var(--line); background: var(--header); }
 .panel-tabs { padding: 3px; border-radius: 999px; background: var(--raised); }
-.panel-tabs [role=tab] { padding: 6px 12px; margin: 0; border: 0; border-radius: 999px; font-size: 14px; transition: background .15s, color .15s; }
+.panel-tabs [role=tab] { padding: 5px 10px; margin: 0; border: 0; border-radius: 999px; font-size: 14px; transition: background .15s, color .15s; }
 .panel-tabs [role=tab][aria-selected=true] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
 .panel-head-tools { padding: 0; }
 .pane { padding-top: 18px; }
@@ -215,7 +213,7 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: -18px 0 40px -
 .thread-wrap .thread { padding-top: 30px; }
 .chat-rail { top: 24px; }
 /* in the bar, on the left: the conversation's name (click: all conversations) and + for a new one */
-.pane-ask .chat-head { position: absolute; z-index: 5; top: 9px; left: 12px; max-width: calc(100% - 300px); min-width: 110px; padding: 2px 2px 2px 4px; gap: 0;
+.pane-ask .chat-head { position: absolute; z-index: 5; top: 9px; left: 12px; max-width: calc(100% - 290px); min-width: 0; padding: 2px 2px 2px 4px; gap: 0;
   border: 0; border-radius: 999px; background: none; }
 .pane-ask .chat-title-btn { padding: 7px 10px; border-radius: 999px; font-size: 14px; }
 .pane-ask .chat-history { position: absolute; z-index: 7; top: 60px; left: 12px; width: min(380px, calc(100% - 24px)); max-height: 60%; border: 1px solid var(--line);
@@ -224,9 +222,7 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: -18px 0 40px -
    the way it answers as one chip (Quick or Deep: click to switch), and send. */
 .pane-ask .composer { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(640px, calc(100% - 48px)); padding: 0; background: none; z-index: 3; }
 .pane-ask .composer::before { content: ""; position: absolute; inset: -36px -40px -16px; background: linear-gradient(transparent, var(--sheet) 55%); z-index: -1; pointer-events: none; }
-.pane-ask .composer-box { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 18px; border-radius: 24px; background: var(--raised);
-  box-shadow: 0 10px 30px rgb(0 0 0 / .14); transition: border-color .15s; }
-.pane-ask .composer-box:focus-within { border-color: var(--ink); }
+.pane-ask .composer-box { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 18px; }
 .pane-ask .composer-chips { flex: 0 0 100%; }
 .pane-ask .composer-chips[hidden] { display: none; }
 .pane-ask .composer textarea { flex: 1; min-width: 0; min-height: 22px; max-height: 180px; padding: 8px 0; font-size: 15px; line-height: 1.45; background: none; }
