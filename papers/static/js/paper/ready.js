@@ -30,26 +30,38 @@ function parts(p, settings) {
 // Still something to wait for (the page keeps watching while this is true).
 export const stillComing = (p, settings) => parts(p, settings).some((x) => x.state === "working" || x.state === "waiting");
 
-const MARK = { done: "check", working: "spinner", waiting: "clock", failed: "alert" };
-const SAY = { done: "Ready", working: "Working on it", waiting: "Next", failed: "Couldn't be done", off: "Not available" };
+const SAY = { done: "ready", working: "being done now", waiting: "next", failed: "couldn't be done", off: "not available" };
+const SHORT = { "The PDF": "PDF", "The text": "Text", "Title and authors": "Details", "Figures and tables": "Figures",
+  Overview: "Overview", Words: "Words", "Review questions": "Quiz", References: "Refs" };
+// Small marks on a bubble's corner: a plain tick, an exclamation mark (the icon set's are circled: a blob this small)
+const BADGE = { done: '<path d="M6 12.5l4 4 8-9"/>', failed: '<path d="M12 6v7M12 17.5v.5"/>' };
+const mark = (state) => `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BADGE[state]}</svg>`;
 
+const STATE = { done: "Ready", working: "Now", waiting: "Next", failed: "Failed" };
+
+// The parts as a column of bubbles, joined by a line that fills as they're done, each with its name and one word
+// for where it is. A ready part opens with a click; one being done turns; one that failed says why, with Try again.
 export function drawReadiness(box, p, settings) {
   const list = parts(p, settings);
   const failed = list.filter((x) => x.state === "failed");
   if (!stillComing(p, settings) && !failed.length) { box.hidden = true; return; }
   box.hidden = false;
-  const done = list.filter((x) => x.state === "done").length, shown = list.filter((x) => x.state !== "off");
-  box.innerHTML = `<div class="ready-head"><h3>Getting it ready</h3><span class="ready-count num">${done} of ${shown.length}</span></div>
-    <div class="ready-bar" aria-hidden="true"><span style="width:${Math.round((done / Math.max(1, shown.length)) * 100)}%"></span></div>
-    <p class="ready-lede">${p.has_pdf || p.text ? "You can already read it. The rest arrives as it's done." : "Upload the PDF to read it."}</p>
-    <ul class="ready-list">${shown.map((x) => {
-      const open = x.state === "done" && (x.href || x.tab);
-      const name = open
-        ? (x.href ? `<a class="ready-name" href="${x.href}">${esc(x.label)}</a>` : `<button type="button" class="ready-name link-button" data-ready-tab="${x.tab}">${esc(x.label)}</button>`)
-        : `<span class="ready-name">${esc(x.label)}</span>`;
-      return `<li class="is-${x.state}"><span class="ready-icon">${icon(x.icon, 15)}</span>${name}
-        <span class="ready-mark" title="${SAY[x.state]}" aria-label="${SAY[x.state]}">${icon(MARK[x.state], 17)}</span>
-        ${x.state === "failed" ? `<span class="ready-why">${esc(p.prepare_errors[x.field])}
-          <button type="button" class="button secondary small" data-retry-prepare="${x.field}">${icon("retry", 14)} Try again</button></span>` : ""}</li>`;
-    }).join("")}</ul>`;
+  const shown = list.filter((x) => x.state !== "off");
+  const done = shown.filter((x) => x.state === "done").length;
+  const firstNotDone = shown.findIndex((x) => x.state !== "done");
+  const filled = shown.length < 2 ? 1 : firstNotDone === -1 ? 1 : Math.max(0, firstNotDone - 1) / (shown.length - 1);
+  const bubble = (x) => {
+    const tip = `${x.label}: ${SAY[x.state]}`;
+    const open = x.state === "done" && (x.href || x.tab);
+    const inner = `<span class="bubble-dot">${icon(x.icon, 14)}${BADGE[x.state] ? `<span class="bubble-badge">${mark(x.state)}</span>` : ""}</span>
+      <span class="bubble-name">${esc(SHORT[x.label] || x.label)}</span><span class="bubble-state">${STATE[x.state]}</span>`;
+    const tag = open ? (x.href ? `a href="${x.href}"` : `button type="button" data-ready-tab="${x.tab}"`) : "span";
+    const why = x.state === "failed" ? `<p class="ready-fail"><span>${esc(p.prepare_errors[x.field])}</span>
+      <button type="button" class="link-button" data-retry-prepare="${x.field}">Try again</button></p>` : "";
+    return `<li class="bubble is-${x.state}"><${tag} class="bubble-hit" title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</${tag.split(" ")[0]}>${why}</li>`;
+  };
+  box.innerHTML = `<div class="ready-head"><span class="ready-title">${failed.length && !stillComing(p, settings) ? "Almost ready" : "Getting it ready"}</span>
+      <span class="ready-count num">${done}/${shown.length}</span></div>
+    <ol class="bubbles" style="--done:${filled}">${shown.map(bubble).join("")}</ol>`;
 }

@@ -67,7 +67,7 @@ export async function paperPage(id, stale, tab = "overview") {
         <section class="sheet pad-lg tab-panel" id="panel" role="tabpanel"></section>
       </div>
       <aside class="paper-side">
-        <div class="sheet ready" id="ready" hidden></div>
+        <div class="ready" id="ready" hidden></div>
         <div class="sheet facts">
           <div><span>Status</span>${statusTag(p)}</div>
           <div><span>Read</span><span class="fact-bar">${progressBar(p)}<span class="num">${pct(p.progress)}</span></span></div>
