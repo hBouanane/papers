@@ -12,6 +12,7 @@ const PATHS = {
   library: `<path d="M5 4h3v16H5zM10 4h3v16h-3z"/><path d="M15.5 5.2l2.9-.8 3.6 14.6-2.9.8z"/>`,
   search: `<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>`,
   plus: `<path d="M12 5v14M5 12h14"/>`,
+  fold: `<path d="M6 17l5-5-5-5M13 17l5-5-5-5"/>`,
   expand: `<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>`,
   wider: `<path d="M9 6 3 12l6 6M3 12h18"/><path d="M21 5v14"/>`,
   narrower: `<path d="M13 6l6 6-6 6M3 12h16"/><path d="M21 5v14"/>`,

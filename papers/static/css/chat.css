@@ -324,20 +324,76 @@ body:not(.notes-open) .chat-canvas { right: 16px; }
 .lib-ask-resume { flex-shrink: 0; padding: 6px 12px; border: 0; border-radius: 999px; background: var(--ink-tint); color: var(--ink);
   font: 700 12.5px var(--ui); cursor: pointer; white-space: nowrap; }
 .lib-ask-resume:hover { background: var(--ink-fill); color: var(--on-ink); }
+/* The conversation: a panel docked at the right, beside the page (which makes room for it on wide screens);
+   or, made wider, over the page and reading like the guide. */
+:root { --lib-ask-w: clamp(380px, 32vw, 480px); }
 body.lib-ask-open { overflow: hidden; }
-
-/* The answers: over the page, reading like the guide (its column, its type, questions as titles on the right). */
-.lib-ask-view { position: fixed; inset: 0; z-index: 40; background: color-mix(in srgb, var(--desk) 96%, transparent);
+@media (min-width: 1100px) {
+  body.lib-ask-docked #app, body.lib-ask-docked .site-header { margin-right: var(--lib-ask-w); transition: margin-right .25s ease; }
+}
+.lib-ask-view { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; width: var(--lib-ask-w); display: flex; flex-direction: column;
+  background: var(--raised); border-left: 1px solid var(--line); box-shadow: -18px 0 40px -28px rgb(0 0 0 / .35); animation: dock-in .25s ease-out; }
+@keyframes dock-in { from { transform: translateX(24px); opacity: 0; } }
+.lib-ask-view.is-wide { left: 0; width: auto; border-left: 0; box-shadow: none; background: color-mix(in srgb, var(--desk) 96%, transparent);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: pane-in .25s ease-out; }
-.lib-ask-scroll { position: absolute; inset: 0; overflow-y: auto; padding: 28px 56px 160px; scrollbar-width: none; }
-.lib-ask-scroll::-webkit-scrollbar { display: none; }
+
+/* Its top bar: the conversation's title (it lists the others), new, wider, fold away */
+.lib-ask-bar { display: flex; align-items: center; gap: 2px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--line-soft, var(--line)); }
+.lib-ask-view.is-wide .lib-ask-bar { width: min(760px, calc(100% - 112px)); margin: 8px auto 0; padding-inline: 0; border-bottom: 0; }
+.lib-ask-title-wrap { position: relative; flex: 1; min-width: 0; }
+.lib-ask-title { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none;
+  color: var(--heading); font: 650 15px var(--ui); cursor: pointer; }
+.lib-ask-title:hover, .lib-ask-title[aria-expanded="true"] { background: var(--sheet); }
+.lib-ask-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-ask-title svg { flex: none; color: var(--pencil); }
+.lib-ask-tool { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none;
+  color: var(--graphite); cursor: pointer; }
+.lib-ask-tool:hover { background: var(--sheet); color: var(--heading); }
+.lib-ask-chats { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: min(360px, calc(var(--lib-ask-w) - 28px)); max-height: 60vh; overflow-y: auto;
+  padding: 6px; border-radius: var(--r-panel); background: var(--raised); border: 1px solid var(--line); box-shadow: var(--shadow-pop); animation: pane-in .15s ease-out; }
+.lib-ask-chats-head { margin: 4px 8px 6px; font: 700 11.5px var(--ui); letter-spacing: .05em; text-transform: uppercase; color: var(--pencil); }
+.lib-ask-chats-none { margin: 6px 8px 8px; font-size: 14px; }
+.lib-ask-chat { display: flex; align-items: center; border-radius: 8px; }
+.lib-ask-chat:hover, .lib-ask-chat.is-on { background: var(--sheet); }
+.lib-ask-chat > button:first-child { flex: 1; min-width: 0; display: grid; gap: 1px; padding: 7px 8px; border: 0; background: none; text-align: left; cursor: pointer; }
+.lib-ask-chat span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px var(--ui); color: var(--heading); }
+.lib-ask-chat small { font: 12px var(--ui); color: var(--pencil); }
+.lib-ask-chat-x { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: 4px; border: 0; border-radius: 6px; background: none;
+  color: var(--pencil); cursor: pointer; opacity: 0; }
+.lib-ask-chat:hover .lib-ask-chat-x { opacity: 1; }
+.lib-ask-chat-x:hover { color: var(--miss); background: var(--raised); }
+
+.lib-ask-scroll { flex: 1; overflow-y: auto; padding: 18px 20px 120px; scrollbar-width: thin; }
+.lib-ask-view.is-wide .lib-ask-scroll { padding: 16px 56px 160px; scrollbar-width: none; }
+.lib-ask-view.is-wide .lib-ask-scroll::-webkit-scrollbar { display: none; }
 .lib-ask-wrap { max-width: 760px; margin: 0 auto; }
-.lib-ask-head { position: sticky; top: -28px; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 14px 0;
-  margin-bottom: 12px; background: linear-gradient(var(--desk) 70%, transparent); }
-.lib-ask-kicker { display: inline-flex; align-items: center; gap: 8px; font: 700 12.5px var(--ui); letter-spacing: .05em; text-transform: uppercase; color: var(--ink); }
-.lib-ask-close { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--raised); color: var(--graphite); cursor: pointer; }
-.lib-ask-close:hover { color: var(--heading); background: var(--sheet); }
 .lib-ask-rail { position: absolute; top: 80px; bottom: 120px; right: 10px; }
+.lib-ask-view:not(.is-wide) .lib-ask-rail { display: none; }
+.lib-ask-empty { margin-top: 30vh; text-align: center; font: 600 16px/1.5 var(--ui); color: var(--heading); }
+.lib-ask-empty p { margin: 0 0 6px; }
+.lib-ask-empty .faint { font-weight: 400; font-size: 14px; }
+
+/* In the panel: your question as a bubble on the right, the answer in a smaller guide type */
+.lib-ask-view:not(.is-wide) .lib-turn { padding-top: 22px; margin-top: 22px; }
+.lib-ask-view:not(.is-wide) .lib-q { width: fit-content; max-width: 88%; margin: 0 0 12px auto; padding: 10px 14px; border-radius: 16px 16px 4px 16px;
+  background: var(--sheet); font: 500 15px/1.45 var(--ui); letter-spacing: 0; }
+.lib-ask-view:not(.is-wide) .lib-q-about { font-size: 11px; margin-top: 4px; }
+.lib-ask-view:not(.is-wide) .lib-a { font-size: 15.5px; line-height: 1.65; }
+
+/* The bar, docked under the panel's conversation */
+.lib-ask.is-over:not(.is-wide-bar) { left: auto; right: 16px; transform: none; width: calc(var(--lib-ask-w) - 32px); }
+body.lib-ask-open .lib-ask.is-over { left: 50%; right: auto; transform: translateX(-50%); width: min(600px, calc(100% - 32px)); }
+
+/* The search behind an answer, folded to one line */
+.lib-step { margin: 0 0 12px; }
+.lib-step > summary { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; white-space: nowrap; list-style: none; padding: 3px 0; font: 500 13.5px var(--ui); color: var(--graphite); cursor: pointer; }
+.lib-step > summary::-webkit-details-marker { display: none; }
+.lib-step > summary:hover { color: var(--heading); }
+.lib-step > summary svg:last-child { transition: transform .15s; color: var(--pencil); }
+.lib-step[open] > summary svg:last-child { transform: rotate(180deg); }
+.lib-step .lib-srcs { margin: 8px 0 4px; }
+.src-cite.is-on { background: var(--ink-fill); color: var(--on-ink); }
+@media (max-width: 700px) { .lib-ask-view { width: 100%; } .lib-ask.is-over:not(.is-wide-bar) { width: calc(100% - 32px); } }
 .lib-turn { padding-top: 34px; margin-top: 34px; border-top: 1px solid var(--line); animation: pane-in .3s ease-out; scroll-margin-top: 60px; }
 .lib-turn:first-child { margin-top: 0; padding-top: 6px; border-top: 0; }
 .lib-q { display: block; max-width: 85%; margin: 0 0 18px auto; font: 650 26px/1.3 var(--ui); letter-spacing: -.01em; color: var(--heading); overflow-wrap: anywhere; }
@@ -348,7 +404,7 @@ body.lib-ask-open { overflow: hidden; }
 .src-cite { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin: 0 1px; padding: 0 5px; border: 0; border-radius: 999px;
   background: var(--ink-tint); color: var(--ink); font: 700 11.5px var(--ui); vertical-align: 3px; cursor: pointer; transition: background .15s, color .15s; }
 .src-cite:hover { background: var(--ink-fill); color: var(--on-ink); }
-.lib-srcs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 22px; }
+.lib-srcs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .lib-srcs-label { font: 700 11.5px var(--ui); letter-spacing: .05em; text-transform: uppercase; color: var(--pencil); margin-right: 4px; }
 .lib-src { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px 3px 3px; border: 1px solid var(--line); border-radius: 999px;
   background: var(--sheet); color: var(--graphite); font: 600 12.5px var(--ui); cursor: pointer; transition: border-color .15s, background .15s; }
@@ -359,7 +415,7 @@ body.lib-ask-open { overflow: hidden; }
 .src-n { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; background: var(--ink-tint); color: var(--ink); font-weight: 700; font-size: 12.5px; }
 .lib-src-open { margin-top: 10px; padding: 12px 16px; border-left: 3px solid var(--ink); border-radius: 0 12px 12px 0; background: var(--sheet); animation: pane-in .2s ease-out; }
 .lib-src-quote { margin: 0 0 8px; font: italic 15.5px/1.6 var(--paper); color: var(--graphite); }
-@media (max-width: 700px) { .lib-ask-scroll { padding: 18px 18px 150px; } .lib-q { font-size: 21px; max-width: 100%; } .lib-a { font-size: 16.5px; } .lib-ask-rail { display: none; } }
+@media (max-width: 700px) { .lib-ask-view.is-wide .lib-ask-scroll { padding: 18px 18px 150px; } .lib-q { font-size: 21px; max-width: 100%; } .lib-a { font-size: 16.5px; } .lib-ask-rail { display: none; } }
 
 /* Recall: in each paper, the passage that says it, with its page */
 .match-where { display: grid; gap: 2px; margin-top: 8px; padding: 8px 12px; border: 0; border-left: 3px solid var(--ink-tint); border-radius: 0 10px 10px 0;

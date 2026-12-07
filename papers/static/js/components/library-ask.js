@@ -1,10 +1,16 @@
 // Ask, from anywhere in the app: one bar floating at the bottom of every page (the reader has its own), resting as a
 // short line until you come near it (components/ask-line.js). It knows where you are: on a paper it asks about that
 // paper, on a goal about that goal's papers, elsewhere about your whole library; the context shows as a chip in the
-// bar, and taking it off asks the whole library. Asking opens a view over the page that reads like the guide: each
-// question a title on the right (with what it was about), its answer in the guide's type with numbered citations, the
-// passages as chips (one opens the paper at that page), a rail of questions, and the bar for a follow-up. Closing keeps
-// the conversation for this visit; the new-conversation button starts again.
+// bar, and taking it off asks the whole library.
+//
+// Asking opens the conversation in a panel docked at the right, beside the page, which stays usable (you can go on
+// browsing, and the bar's context follows the page). Its top bar: the conversation's title, which lists your other
+// conversations; a new one; the wide view (reading like the guide, over the page); and folding the panel away. In
+// the panel each answer starts with how much your papers cover it, then the answer with numbered citations; the
+// search that found its passages is one folded line ("Searched your papers · 10 passages"). A citation shows its
+// passage; the passage's title opens the paper with that passage marked (passage.js).
+//
+// Conversations are kept in this browser (the last 30).
 //
 //   initAskBar()                                      once, when the app starts
 //   askContext({ label, paper_ids, kind })            a page says what it's about (main.js clears it on each page)
@@ -17,9 +23,25 @@ import { createRail } from "../rail.js";
 import { askLine } from "./ask-line.js";
 import { openAtPassage } from "../passage.js";
 
-const KEY = "papers.libraryAsk";
-const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; } };
-const store = (turns) => { try { sessionStorage.setItem(KEY, JSON.stringify(turns.slice(-20))); } catch { /* fine */ } };
+const KEY = "papers.libraryChats", WIDE = "papers.libraryAskWide", MAX = 30;
+const newChat = () => ({ id: Date.now().toString(36), at: Date.now(), turns: [] });
+const loadChats = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved?.list?.length) return saved;
+    const older = JSON.parse(sessionStorage.getItem("papers.libraryAsk") || "[]"); // before conversations were kept
+    const first = { ...newChat(), turns: older };
+    return { current: first.id, list: [first] };
+  } catch { const c = newChat(); return { current: c.id, list: [c] }; }
+};
+const titleOf = (chat) => chat.turns[0]?.q || "New conversation";
+const ago = (ms) => {
+  const m = Math.round((Date.now() - ms) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  if (m < 60 * 24) return `${Math.round(m / 60)} h ago`;
+  return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+};
 let bar = null;
 
 export function askContext(ctx) { bar?.setContext(ctx); }
@@ -27,22 +49,44 @@ export function askBarFor(path) { bar?.show(!/^\/papers\/\d+\/(read|guide)/.test
 
 export function initAskBar() {
   if (bar) return bar;
-  let turns = load(); // [{ q, about, text, sources, note, error }]
-  let running = null, rail = null, context = null, useContext = true;
+  const chats = loadChats();
+  let chat = chats.list.find((c) => c.id === chats.current) || chats.list[0];
+  let turns = chat.turns; // [{ q, about, text, sources, note, coverage, error }]
+  let running = null, rail = null, context = null, useContext = true, reopen = false;
+  let wide = false;
+  try { wide = localStorage.getItem(WIDE) === "1"; } catch { /* docked */ }
+
+  const save = () => {
+    chat.turns = turns.slice(-20);
+    chat.at = Date.now();
+    chats.current = chat.id;
+    chats.list = chats.list.filter((c) => c.turns.length || c === chat).slice(0, MAX);
+    try { localStorage.setItem(KEY, JSON.stringify(chats)); } catch { /* kept for this visit */ }
+  };
 
   const pill = document.createElement("form");
   pill.className = "lib-ask";
   pill.setAttribute("role", "search");
-  const view = document.createElement("div");
+  const view = document.createElement("aside");
   view.className = "lib-ask-view";
   view.hidden = true;
-  view.innerHTML = `<div class="lib-ask-scroll"><div class="lib-ask-wrap">
-      <div class="lib-ask-head"><span class="lib-ask-kicker">${icon("library", 15)} Asking your papers</span>
-        <button type="button" class="lib-ask-close" data-close title="Close (Esc)" aria-label="Close">${icon("close", 18)}</button></div>
-      <div class="lib-ask-thread"></div></div></div><nav class="lib-ask-rail" aria-label="Your questions"></nav>`;
+  view.setAttribute("aria-label", "Asking your papers");
+  view.innerHTML = `<header class="lib-ask-bar">
+      <div class="lib-ask-title-wrap">
+        <button type="button" class="lib-ask-title" data-list aria-haspopup="true" aria-expanded="false">
+          <span class="lib-ask-title-text"></span>${icon("down", 16)}</button>
+        <div class="lib-ask-chats" role="menu" hidden></div>
+      </div>
+      <button type="button" class="lib-ask-tool" data-new title="New conversation" aria-label="New conversation">${icon("compose", 17)}</button>
+      <button type="button" class="lib-ask-tool" data-wide aria-label="Wider"></button>
+      <button type="button" class="lib-ask-tool" data-close title="Close (Esc)" aria-label="Close">${icon("fold", 17)}</button>
+    </header>
+    <div class="lib-ask-scroll"><div class="lib-ask-wrap"><div class="lib-ask-thread"></div></div></div>
+    <nav class="lib-ask-rail" aria-label="Your questions"></nav>`;
   document.body.append(view, pill);
   const scroller = view.querySelector(".lib-ask-scroll"), thread = view.querySelector(".lib-ask-thread");
-  pill.innerHTML = `<span class="lib-ask-lead"></span><span class="lib-ask-ctx"></span>
+  const menu = view.querySelector(".lib-ask-chats");
+  pill.innerHTML = `<span class="lib-ask-lead"><span class="lib-ask-icon">${icon("search", 17)}</span></span><span class="lib-ask-ctx"></span>
     <input name="q" autocomplete="off" aria-label="Ask">
     <span class="lib-ask-extra"></span>
     <button class="lib-ask-send" title="Ask (Enter)" aria-label="Ask">${icon("send", 17)}</button>`;
@@ -53,9 +97,6 @@ export function initAskBar() {
   const drawPill = () => {
     const open = !view.hidden, ctx = scoped();
     pill.classList.toggle("is-over", open);
-    pill.querySelector(".lib-ask-lead").innerHTML = open && turns.length
-      ? `<button type="button" class="lib-ask-new" data-new title="New conversation" aria-label="New conversation">${icon("compose", 17)}</button>`
-      : `<span class="lib-ask-icon">${icon("search", 17)}</span>`;
     pill.querySelector(".lib-ask-ctx").innerHTML = ctx
       ? `<span class="ask-ctx" title="Asking about ${esc(ctx.label)}">${esc(ctx.label.length > 28 ? ctx.label.slice(0, 26) + "…" : ctx.label)}
           <button type="button" data-ctx-off title="Ask the whole library instead" aria-label="Ask the whole library instead">${icon("close", 12)}</button></span>`
@@ -66,6 +107,27 @@ export function initAskBar() {
     pill.querySelector(".lib-ask-extra").innerHTML = !open && turns.length
       ? `<button type="button" class="lib-ask-resume" data-open>${turns.length} question${turns.length === 1 ? "" : "s"}</button>` : "";
   };
+  const drawBar = () => {
+    view.querySelector(".lib-ask-title-text").textContent = titleOf(chat);
+    const w = view.querySelector("[data-wide]");
+    w.innerHTML = icon(wide ? "narrower" : "expand", 17);
+    w.title = wide ? "Beside the page" : "Wider, over the page";
+    view.classList.toggle("is-wide", wide);
+    document.body.classList.toggle("lib-ask-docked", !view.hidden && !wide);
+    document.body.classList.toggle("lib-ask-open", !view.hidden && wide);
+  };
+  const drawMenu = () => {
+    menu.innerHTML = `<p class="lib-ask-chats-head">Your conversations</p>${chats.list.filter((c) => c.turns.length).map((c) => `
+      <div class="lib-ask-chat${c === chat ? " is-on" : ""}" role="menuitem">
+        <button type="button" data-chat="${c.id}"><span>${esc(titleOf(c))}</span><small>${c.turns.length} question${c.turns.length === 1 ? "" : "s"} · ${ago(c.at)}</small></button>
+        <button type="button" class="lib-ask-chat-x" data-forget="${c.id}" title="Delete this conversation" aria-label="Delete this conversation">${icon("trash", 14)}</button>
+      </div>`).join("") || `<p class="faint lib-ask-chats-none">Nothing asked yet.</p>`}`;
+  };
+  const toggleMenu = (on = menu.hidden) => {
+    if (on) drawMenu();
+    menu.hidden = !on;
+    view.querySelector("[data-list]").setAttribute("aria-expanded", String(on));
+  };
 
   // How much of the question the passages answer (the model says so first): said before the answer, not buried in it.
   const COVERAGE = {
@@ -74,23 +136,31 @@ export function initAskBar() {
   };
   const cite = (t) => (all, n) => t.sources?.[n - 1]
     ? `<button type="button" class="src-cite" data-n="${n}" title="${esc(t.sources[n - 1].title)}${t.sources[n - 1].page ? `, page ${t.sources[n - 1].page}` : ""}">${n}</button>` : all;
-  const sourceChips = (t) => t.sources?.length ? `<div class="lib-srcs"><span class="lib-srcs-label">From your papers</span>
-      ${t.sources.map((s) => `<button type="button" class="lib-src" data-n="${s.n}" title="${esc(s.text.slice(0, 300))}">
+  // The search, as one folded line; open, its passages as chips.
+  const searched = (t) => {
+    if (!t.sources?.length) return "";
+    const papers = new Set(t.sources.map((s) => s.paper_id)).size;
+    return `<details class="lib-step"${t.showSteps ? " open" : ""}>
+      <summary>${icon("search", 14)} Searched your papers <span class="faint">· ${t.sources.length} passage${t.sources.length === 1 ? "" : "s"} from ${papers} paper${papers === 1 ? "" : "s"}</span>${icon("down", 14)}</summary>
+      <div class="lib-srcs">${t.sources.map((s) => `<button type="button" class="lib-src" data-n="${s.n}" title="${esc(s.text.slice(0, 300))}">
         <span class="src-n">${s.n}</span><span class="lib-src-title">${esc(s.title.length > 38 ? s.title.slice(0, 36) + "…" : s.title)}</span>${s.page ? `<span class="lib-src-page">p. ${s.page}</span>` : ""}</button>`).join("")}</div>
-      <div class="lib-src-open" hidden></div>` : "";
+    </details>`;
+  };
   const turnHtml = (t, i) => `<section class="lib-turn" data-i="${i}">
       <h2 class="lib-q${t.q.length > 140 ? " is-wordy" : ""}">${esc(t.q)}${t.about ? `<span class="lib-q-about">${esc(t.about)}</span>` : ""}</h2>
+      ${searched(t)}
       ${COVERAGE[t.coverage] && !t.error ? `<p class="lib-coverage is-${t.coverage}">${COVERAGE[t.coverage]}</p>` : ""}
       <div class="lib-a guide-doc answer answer-body">${t.error ? `<p class="error">${esc(t.error)}</p>`
         : t.text ? renderAnswer(t.text, { streaming: t.streaming }).replace(/\[(\d{1,2})\]/g, cite(t))
-        : `<p class="faint lib-wait">${t.sources ? `Writing the answer from ${t.sources.length} passage${t.sources.length === 1 ? "" : "s"}…` : "Finding the passages…"}</p>`}</div>
-      ${t.note ? `<p class="hint">${esc(t.note)}</p>` : ""}${sourceChips(t)}</section>`;
+        : `<p class="faint lib-wait">${t.sources ? `Writing the answer from ${t.sources.length} passage${t.sources.length === 1 ? "" : "s"}…` : "Searching your papers…"}</p>`}</div>
+      ${t.note ? `<p class="hint">${esc(t.note)}</p>` : ""}<div class="lib-src-open" hidden></div></section>`;
 
   const drawThread = () => {
-    thread.innerHTML = turns.map(turnHtml).join("");
+    thread.innerHTML = turns.length ? turns.map(turnHtml).join("")
+      : `<div class="lib-ask-empty"><p>Ask anything about your papers.</p><p class="faint">Every answer cites the passages it comes from; one click opens the paper with the passage marked.</p></div>`;
     const items = [...thread.querySelectorAll(".lib-q")].map((el) => ({ el, label: el.firstChild.textContent, kind: "question" }));
     rail?.destroy?.();
-    rail = items.length > 1 ? createRail(view.querySelector(".lib-ask-rail"), scroller, { items }) : null;
+    rail = wide && items.length > 1 ? createRail(view.querySelector(".lib-ask-rail"), scroller, { items }) : null;
   };
   const drawTurn = (i) => {
     const el = thread.querySelector(`.lib-turn[data-i="${i}"]`);
@@ -99,7 +169,7 @@ export function initAskBar() {
 
   const open = () => {
     view.hidden = false;
-    document.body.classList.add("lib-ask-open");
+    drawBar();
     drawThread();
     drawPill();
     requestAnimationFrame(() => thread.lastElementChild?.scrollIntoView({ block: "start" }));
@@ -108,10 +178,22 @@ export function initAskBar() {
   };
   const close = () => {
     running?.abort();
+    toggleMenu(false);
     view.hidden = true;
-    document.body.classList.remove("lib-ask-open");
+    drawBar();
     line.pin(false);
     drawPill();
+  };
+  const switchTo = (next) => {
+    running?.abort();
+    chat = next;
+    turns = chat.turns;
+    save();
+    toggleMenu(false);
+    drawBar();
+    drawThread();
+    drawPill();
+    input.focus();
   };
 
   const ask = async (q) => {
@@ -122,7 +204,7 @@ export function initAskBar() {
     const t = { q, about: ctx ? ctx.label : "", text: "", sources: null, streaming: true };
     turns.push(t);
     const i = turns.length - 1;
-    if (view.hidden) open(); else { thread.insertAdjacentHTML("beforeend", turnHtml(t, i)); drawThread(); }
+    if (view.hidden) open(); else { drawThread(); drawBar(); }
     thread.querySelector(`.lib-turn[data-i="${i}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
     let frame = 0;
     try {
@@ -140,7 +222,7 @@ export function initAskBar() {
       t.error = err.message;
     }
     t.streaming = false;
-    store(turns);
+    save();
     drawTurn(i);
     drawPill();
   };
@@ -156,36 +238,68 @@ export function initAskBar() {
     if (e.target.closest("[data-open]")) open();
     if (e.target.closest("[data-ctx-off]")) { useContext = false; drawPill(); input.focus(); }
     if (e.target.closest("[data-ctx-on]")) { useContext = true; drawPill(); input.focus(); }
-    if (e.target.closest("[data-new]")) { running?.abort(); turns = []; store(turns); drawThread(); drawPill(); input.focus(); }
   });
   view.addEventListener("click", (e) => {
+    if (!e.target.closest(".lib-ask-title-wrap")) toggleMenu(false);
     if (e.target.closest("[data-close]")) return close();
+    if (e.target.closest("[data-list]")) return toggleMenu();
+    if (e.target.closest("[data-new]")) return switchTo(chat.turns.length ? (chats.list.unshift(newChat()), chats.list[0]) : chat);
+    if (e.target.closest("[data-wide]")) {
+      wide = !wide;
+      try { localStorage.setItem(WIDE, wide ? "1" : "0"); } catch { /* this visit */ }
+      drawBar();
+      return drawThread();
+    }
+    const pick = e.target.closest("[data-chat]");
+    if (pick) return switchTo(chats.list.find((c) => c.id === pick.dataset.chat) || chat);
+    const forget = e.target.closest("[data-forget]");
+    if (forget) {
+      chats.list = chats.list.filter((c) => c.id !== forget.dataset.forget);
+      if (chat.id === forget.dataset.forget) { chat = chats.list[0] || newChat(); if (!chats.list.length) chats.list.push(chat); turns = chat.turns; drawThread(); drawPill(); }
+      save();
+      drawBar();
+      return toggleMenu(true);
+    }
     const goTo = e.target.closest("[data-go]");
     if (goTo) {
       const turn = goTo.closest(".lib-turn"), src = turn && turns[turn.dataset.i]?.sources?.[goTo.closest(".lib-src-open")?.dataset.n - 1];
-      close();
       return openAtPassage(go, goTo.dataset.go, goTo.dataset.page, src?.text);
     }
     const n = e.target.closest(".src-cite, .lib-src")?.dataset.n;
     if (!n) return;
     const turn = e.target.closest(".lib-turn"), t = turns[turn.dataset.i], s = t.sources[n - 1];
     const box = turn.querySelector(".lib-src-open");
-    // A citation or a chip shows its passage under the answer; the passage's title opens the paper at that page.
-    if (box.dataset.n === n && !box.hidden && e.target.closest(".lib-src")) { box.hidden = true; return; }
-    turn.querySelectorAll(".lib-src").forEach((c) => c.classList.toggle("is-on", c.dataset.n === n));
+    // A citation or a chip shows its passage under the answer; the passage's title opens the paper with it marked.
+    if (box.dataset.n === n && !box.hidden) {
+      box.hidden = true;
+      turn.querySelectorAll(".lib-src, .src-cite").forEach((c) => c.classList.remove("is-on"));
+      return;
+    }
+    turn.querySelectorAll(".lib-src, .src-cite").forEach((c) => c.classList.toggle("is-on", c.dataset.n === n));
     box.dataset.n = n;
     box.hidden = false;
     box.innerHTML = `<p class="lib-src-quote">“${esc(s.text)}”</p>
-      <button type="button" class="link-button" data-go="${s.paper_id}" data-page="${s.page || ""}">${esc(s.title)}${s.page ? `, page ${s.page}` : ""} →</button>`;
+      <button type="button" class="link-button" data-go="${s.paper_id}" data-page="${s.page || ""}">Open ${esc(s.title)}${s.page ? `, page ${s.page}` : ""}, with this marked →</button>`;
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !view.hidden) close(); });
+  view.addEventListener("toggle", (e) => { // remember an opened search line across redraws while streaming
+    const d = e.target.closest?.(".lib-step");
+    const turn = d?.closest(".lib-turn");
+    if (turn) turns[turn.dataset.i].showSteps = d.open;
+  }, true);
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || view.hidden) return;
+    if (!menu.hidden) return toggleMenu(false);
+    close();
+  });
 
   bar = {
     setContext(ctx) { context = ctx || null; useContext = true; drawPill(); },
+    // Hidden where the reader has its own Ask; open again when you come back, if it was open when you left.
     show(on) {
       pill.hidden = !on;
-      if (!on && !view.hidden) close();
+      if (!on && !view.hidden) { reopen = true; close(); }
+      else if (on && reopen) { reopen = false; open(); }
     },
   };
   drawPill();

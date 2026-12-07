@@ -37,8 +37,10 @@ plain words, short sentences, a technical term explained the first time.
 - Start with the direct answer in one or two sentences, then the details.
 - After every claim, cite the passages it comes from, like [2] or [1][4]. Never cite a passage that doesn't say it.
 - When papers agree, say so; when they differ, show how (each with its citation).
-- If the passages don't answer the question, or only part of it, say so plainly and say what's missing (the reader
-  may not have that paper yet). Never fill the gap from memory as if it came from their papers.
+- If the passages answer only part of the question, say so plainly and say what's missing (the reader may not have
+  that paper yet). Never fill the gap from memory as if it came from their papers.
+- If they don't answer it at all (COVERAGE: none): say so in one or two sentences, name what's missing, and stop. Don't
+  tour the passages that are unrelated, and cite nothing.
 - Markdown: short paragraphs, a list or a small table when it helps. No headings for a short answer."""
 
 
