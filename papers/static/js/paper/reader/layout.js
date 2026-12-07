@@ -14,6 +14,7 @@ export const readerHtml = (p, id, language) => `
         <a href="/" class="tool-btn reader-back" id="reader-back" title="Back" aria-label="Back">${icon("back", 17)}</a>
         <nav class="open-tabs" data-open-tabs aria-label="Open papers"></nav>
         <a href="/" class="reader-tab-add" title="Open another paper" aria-label="Open another paper">${icon("plus", 16)}</a>
+        <button class="tool-btn reader-pin" id="tools-pin" aria-pressed="true" title="Tools: shown only when you point here" aria-label="Show the tools only when pointing at them">${icon("pin", 16)}</button>
         <button class="tool-btn reader-panel-btn" id="toggle-notes" title="Ask, words and notes (n)" aria-label="Ask, words and notes">${icon("panel", 18)}</button></div>
       <div class="reader-bar-inner">
         <div class="segmented small" role="group" aria-label="View" id="views">

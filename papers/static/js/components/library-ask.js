@@ -176,7 +176,18 @@ export function initAskBar() {
     if (el) el.outerHTML = turnHtml(turns[i], i);
   };
 
-  const open = () => {
+  // The box glides between the bottom of the page and the panel's foot (it's moved by CSS; this animates the move).
+  const glide = (change) => {
+    const from = pill.getBoundingClientRect();
+    change();
+    if (pill.hidden || !from.width || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = pill.getBoundingClientRect(), base = getComputedStyle(pill).transform;
+    const end = base === "none" ? "" : base;
+    pill.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) ${end}` }, { transform: end || "none" }],
+      { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  };
+  const open = () => glide(openNow);
+  const openNow = () => {
     view.hidden = false;
     drawBar();
     drawThread();
@@ -185,7 +196,8 @@ export function initAskBar() {
     line.pin(true);
     input.focus();
   };
-  const close = () => {
+  const close = () => glide(closeNow);
+  const closeNow = () => {
     running?.abort();
     toggleMenu(false);
     view.hidden = true;

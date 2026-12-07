@@ -1,4 +1,5 @@
 // The reader bar: the paper starts just below it, and it keeps to one row.
+import { icon } from "../../icons.js";
 import { setPageTone } from "../../readprefs.js";
 
 // Skimming, Words, the page tone and reading preferences live in the ⋯ menu. When the bar still doesn't fit, the
@@ -33,6 +34,23 @@ export function setupBar(r) {
   };
   const fitObserver = new ResizeObserver(() => fit());
   fitObserver.observe(inner);
+
+  // The tools row: pinned (always shown), or shown when you point at the top of the reader (remembered).
+  const pin = $("#tools-pin");
+  const setPinned = (on) => {
+    bar.classList.toggle("is-auto", !on);
+    pin.setAttribute("aria-pressed", String(on));
+    pin.title = on ? "Tools: shown only when you point here" : "Tools: keep them shown";
+    pin.setAttribute("aria-label", pin.title);
+    pin.innerHTML = icon(on ? "pin" : "pinoff", 16);
+    placeScroller();
+  };
+  try { setPinned(localStorage.getItem("papers.readerTools") !== "auto"); } catch { setPinned(true); }
+  pin.onclick = () => {
+    const on = bar.classList.contains("is-auto");
+    setPinned(on);
+    try { localStorage.setItem("papers.readerTools", on ? "pinned" : "auto"); } catch { /* this visit */ }
+  };
 
   $("#page-tone").onclick = (e) => { const b = e.target.closest("[data-pages]"); if (b) setPageTone(b.dataset.pages); };
 

@@ -61,12 +61,12 @@ export function notesDoc(box, paperId) {
   // The bar shows when you point at the notes (or type in them); pinned, it stays.
   const nd = box.querySelector(".nd"), pin = box.querySelector(".nd-pin");
   const setPinned = (on) => { nd.classList.toggle("is-pinned", on); pin.setAttribute("aria-pressed", String(on)); pin.title = on ? "Hide this bar until you point at the notes" : "Keep this bar shown"; };
-  try { setPinned(localStorage.getItem("papers.notesBar") === "pinned"); } catch { setPinned(false); }
+  try { setPinned(localStorage.getItem("papers.notesBar") !== "auto"); } catch { setPinned(true); }
   pin.addEventListener("click", (e) => {
     e.stopPropagation();
     const on = !nd.classList.contains("is-pinned");
     setPinned(on);
-    try { localStorage.setItem("papers.notesBar", on ? "pinned" : ""); } catch { /* this visit */ }
+    try { localStorage.setItem("papers.notesBar", on ? "pinned" : "auto"); } catch { /* this visit */ }
   });
   const page = box.querySelector(".nd-page"), saved = box.querySelector(".nd-saved"), style = box.querySelector(".nd-style");
   document.execCommand("defaultParagraphSeparator", false, "p");

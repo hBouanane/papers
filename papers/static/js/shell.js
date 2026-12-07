@@ -23,9 +23,7 @@ export function initShell() {
   tabs = load();
   const side = document.getElementById("sidebar");
   side.innerHTML = `<div class="side-top"><a href="/" class="wordmark">Papers</a>
-      <span class="side-top-tools"><button type="button" class="side-btn" data-side-rail title="Icons only" aria-label="Shrink the sidebar to icons">${icon("left", 17)}</button>
-      <button type="button" class="side-btn" data-side-hide title="Hide the sidebar" aria-label="Hide the sidebar">${icon("panel-left", 18)}</button></span></div>
-    <button type="button" class="side-btn side-expand" data-side-full title="Show the whole sidebar" aria-label="Show the whole sidebar">${icon("right", 17)}</button>
+      <button type="button" class="side-btn side-toggle" data-side-toggle aria-label="Shrink the sidebar to icons">${icon("panel-left", 18)}</button></div>
     <nav class="side-nav" aria-label="Sections">${SECTIONS.map(([key, href, ico, label]) =>
       `<a href="${href}" data-nav="${key}" title="${label}">${icon(ico, 18)}<span>${label}</span></a>`).join("")}</nav>
     <div class="side-group"><div class="side-label"><span>Your goals</span>
@@ -39,13 +37,13 @@ export function initShell() {
   top.insertAdjacentHTML("afterbegin", `<button type="button" class="side-btn side-show" data-side-show title="Show the sidebar"
     aria-label="Show the sidebar">${icon("panel-left", 18)}</button>`);
   let mode = "full";
-  try { mode = localStorage.getItem(HIDDEN) || "full"; } catch { /* the whole sidebar */ }
-  setMode(mode === "shown" ? "full" : mode, false);
+  try { mode = localStorage.getItem(HIDDEN) === "full" || !localStorage.getItem(HIDDEN) ? "full" : "rail"; } catch { /* the whole sidebar */ }
+  setMode(mode, false);
   document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-side-hide]")) setMode("hidden");
-    else if (e.target.closest("[data-side-rail]")) setMode("rail");
-    else if (e.target.closest("[data-side-full]")) setMode("full");
-    else if (e.target.closest("[data-side-show]")) setMode(innerWidth < 900 ? "full" : last === "hidden" ? "full" : last);
+    if (e.target.closest("[data-side-toggle]")) {
+      if (innerWidth < 900) document.body.classList.add("side-hidden");
+      else setMode(document.body.classList.contains("side-rail") ? "full" : "rail");
+    } else if (e.target.closest("[data-side-show]")) document.body.classList.remove("side-hidden"); // narrow screens
     else if (innerWidth < 900 && e.target.closest(".sidebar a")) document.body.classList.add("side-hidden"); // narrow: close after a pick
     const x = e.target.closest("[data-tab-close]");
     if (x) { e.preventDefault(); closeTab(Number(x.dataset.tabClose)); }
@@ -54,12 +52,12 @@ export function initShell() {
   drawTabs();
 }
 
-// The sidebar's three sizes: "full", "rail" (icons only) or "hidden" (a button in the top bar brings it back).
-let last = "full";
+// The sidebar: "full", or "rail" (icons only; pointing at it opens it wide over the page for a moment). Its icon
+// switches between them. On a narrow screen it slides over the page instead, and closes after a pick.
 function setMode(mode, remember = true) {
-  if (mode !== "hidden") last = mode;
-  document.body.classList.toggle("side-hidden", mode === "hidden");
   document.body.classList.toggle("side-rail", mode === "rail");
+  const t = document.querySelector("[data-side-toggle]");
+  if (t) t.title = mode === "rail" ? "Keep the sidebar open" : "Shrink the sidebar to icons";
   if (remember && innerWidth >= 900) try { localStorage.setItem(HIDDEN, mode); } catch { /* this visit */ }
 }
 

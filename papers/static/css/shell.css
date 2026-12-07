@@ -33,12 +33,11 @@ body.side-hidden .sidebar { padding-inline: 0; border-right: 0; }
 /* The page: a white sheet with rounded corners, set into the grey shell */
 .shell-main { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: 8px 8px 0 0; min-height: calc(100vh - 8px);
   background: var(--desk); border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; position: relative; }
-body.side-hidden .shell-main { margin-left: 8px; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px;
   background: color-mix(in srgb, var(--desk) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   border-radius: 12px 12px 0 0; }
 .side-show { display: none; }
-body.side-hidden .side-show { display: grid; }
+@media (max-width: 899px) { body.side-hidden .side-show { display: grid; } }
 .topbar .bar-start { flex: 0 1 auto; min-width: 0; display: flex; }
 .topbar .reader-back { flex: 0 1 auto; font: 500 14px var(--ui); color: var(--pencil); }
 .topbar .reader-back:hover { color: var(--heading); }
@@ -100,20 +99,26 @@ body.lib-ask-docked .shell-main { margin-right: calc(var(--lib-ask-w) + 16px); t
 @media (max-width: 899px) { .shell-main { margin: 0; border-radius: 0; border: 0; } }
 /* No path on this page (and the sidebar is showing): no empty bar above the page */
 body:not(.side-hidden) .topbar:has(> .bar-start:empty) { height: 10px; }
-/* Icons only: a slim rail; names show as tooltips */
+/* Icons only: a slim rail. Pointing at it opens it wide over the page (the page doesn't move); its icon keeps it open. */
 body.side-rail { --side-w: 56px; }
-body.side-rail .sidebar .wordmark, body.side-rail .side-nav span, body.side-rail .side-goals span, body.side-rail .side-bottom > a span,
-body.side-rail .side-label, body.side-rail [data-side-rail], body.side-rail .side-none, body.side-rail .theme-switch { display: none; }
-body.side-rail .side-top { justify-content: center; padding: 2px 0 6px; }
-body.side-rail .side-nav a, body.side-rail .side-goals a, body.side-rail .side-bottom > a { justify-content: center; padding: 8px 0; }
-body.side-rail .side-group { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
-.side-expand { display: none; margin: 0 auto 6px; }
-body.side-rail .side-expand { display: grid; }
-.side-top-tools { display: inline-flex; gap: 2px; }
+@media (min-width: 900px) {
+  body.side-rail .sidebar { position: fixed; left: 0; top: 0; bottom: 0; height: auto; width: 56px; z-index: 45;
+    transition: width .18s ease .12s, box-shadow .18s ease .12s; }
+  body.side-rail .shell-main { margin-left: 64px; }
+  body.side-rail .sidebar:hover { width: 236px; box-shadow: 8px 0 30px -12px rgb(0 0 0 / .25); border-right: 1px solid var(--line); }
+  body.side-rail .sidebar:not(:hover) .wordmark, body.side-rail .sidebar:not(:hover) .side-nav span,
+  body.side-rail .sidebar:not(:hover) .side-goals span, body.side-rail .sidebar:not(:hover) .side-bottom > a span,
+  body.side-rail .sidebar:not(:hover) .side-label, body.side-rail .sidebar:not(:hover) .side-none,
+  body.side-rail .sidebar:not(:hover) .theme-switch { display: none; }
+  body.side-rail .sidebar:not(:hover) .side-top { justify-content: center; padding: 2px 0 6px; }
+  body.side-rail .sidebar:not(:hover) :is(.side-nav a, .side-goals a, .side-bottom > a) { justify-content: center; padding: 8px 0; }
+  body.side-rail .sidebar:not(:hover) .side-group { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+  body.side-rail .side-toggle { color: var(--ink); }
+}
 .side-chats { margin-top: 18px; }
 .side-chat { font-size: 13.5px !important; }
 /* The reader's tabs row: show-sidebar, back, the open papers, +, and the panel button at the right */
 .reader-tabs .reader-panel-btn { margin-left: auto; }
 .reader-tabs .reader-back { flex: none; color: var(--pencil); }
 .reader-tabs .side-show { display: none; }
-body.side-hidden .reader-tabs .side-show { display: inline-grid; }
+@media (max-width: 899px) { body.side-hidden .reader-tabs .side-show { display: inline-grid; } }
