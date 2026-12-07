@@ -35,7 +35,7 @@ const SHORT = { "The PDF": "PDF", "The text": "Text", "Title and authors": "Deta
   Overview: "Overview", Words: "Words", "Review questions": "Quiz", References: "Refs" };
 // Small marks on a bubble's corner: a plain tick, an exclamation mark (the icon set's are circled: a blob this small)
 const BADGE = { done: '<path d="M6 12.5l4 4 8-9"/>', failed: '<path d="M12 6v7M12 17.5v.5"/>' };
-const mark = (state) => `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"
+const mark = (state) => `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BADGE[state]}</svg>`;
 
 const STATE = { done: "Ready", working: "Now", waiting: "Next", failed: "Failed" };
@@ -54,7 +54,7 @@ export function drawReadiness(box, p, settings) {
   const bubble = (x) => {
     const tip = `${x.label}: ${SAY[x.state]}`;
     const open = x.state === "done" && (x.href || x.tab);
-    const inner = `<span class="bubble-dot">${icon(x.icon, 16)}${BADGE[x.state] ? `<span class="bubble-badge">${mark(x.state)}</span>` : ""}</span>
+    const inner = `<span class="bubble-dot">${icon(x.icon, 14)}${BADGE[x.state] ? `<span class="bubble-badge">${mark(x.state)}</span>` : ""}</span>
       <span class="bubble-name">${esc(SHORT[x.label] || x.label)}</span><span class="bubble-state">${STATE[x.state]}</span>`;
     const tag = open ? (x.href ? `a href="${x.href}"` : `button type="button" data-ready-tab="${x.tab}"`) : "span";
     const why = x.state === "failed" ? `<p class="ready-fail"><span>${esc(p.prepare_errors[x.field])}</span>
