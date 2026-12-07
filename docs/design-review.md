@@ -86,3 +86,22 @@ three themes, the goals and recall pages, and our own icons (Lucide).
 3. **Shell** (`shell.css`): panes as sheets with grey gaps. The reader's pane widths come from one calculation, so
    the paper always keeps at least 420px.
 4. **Pages** reuse those pieces. No page styles its own button, field or card frame.
+
+## What changed (before → after)
+
+| Area | Before | After |
+|------|--------|-------|
+| Stylesheets | `light.css` and `shell.css` re-styled shared pieces on top of the area files, with 20+ `!important` | `light.css` is gone; each rule lives in its area file. Shared pieces are in `components.css`, and the frame is in `shell.css` (loaded last) |
+| Greys | bluish (`#f4f5f7`, `#e7e9ec`); in dark mode the shell and the panes were the same black | neutral greys; in dark and dim the panes are a step lighter than the shell |
+| Pane edges | 1px borders on every pane, some forced with `!important` | light: the grey gap only; dark: a faint edge |
+| Reader widths | the panel capped at `innerWidth - 320`; with the notes page open too, the paper could shrink to 2px | one calculation, so the paper keeps at least 440px. The paper pane is fixed to the window, where before it counted its offsets from the page sheet |
+| Reader bar | tools spilled under the notes page when the paper pane was narrow | the bar drops the reading figure, the page count and the ring when it lacks room |
+| Icon buttons | 8 classes, 22-34px, square and round | one round 32px button (24px small) |
+| Buttons | 8px corners, a bordered secondary, 38/34/30px tall | round-ended, a grey-fill secondary, 34/30px tall |
+| Cards | white boxes with a border inside the white page | soft grey wells, with no border |
+| Library list | a framed table, a header band, serif titles | rows with hairlines and no frame, Inter titles |
+| Ask boxes | three separate styles | one look, in `components.css` |
+| Labels | several all-caps labels | sentence case |
+| Hover | cards, chips and buttons rose or grew | a soft fill; only covers lift |
+| Paper page | tabs ran under the facts card at 1024px | the facts card sits above the tabs on narrower screens, and the tabs scroll |
+| Progress strip | 6px of solid blue with a bordered marker | a 3px line |
