@@ -61,6 +61,9 @@ export async function settingsPage(stale) {
         <div><input id="name" value="${esc(s.name)}" autocomplete="given-name" maxlength="60" placeholder="For the greeting"></div></div>
       <div class="set-row" id="lang-form"><span class="label" id="lang-label">First language</span>
         <div><div id="lang" aria-labelledby="lang-label"></div><p class="hint">For translations and word meanings.</p></div></div>
+      <div class="set-row"><label for="daily-goal">Daily reading</label>
+        <div><select id="daily-goal">${[0, 10, 15, 20, 30, 45, 60].map((g) => `<option value="${g}" ${g === (s.daily_goal ?? 20) ? "selected" : ""}>${g ? `${g} minutes a day` : "No goal"}</option>`).join("")}</select>
+          <p class="hint">Keeps a streak of the days you reach it.</p></div></div>
     </form>
     <form class="sheet form" id="ai-form">
       ${head("AI")}
@@ -156,6 +159,10 @@ export async function settingsPage(stale) {
   q("#name").onchange = async (e) => {
     await api("/settings", { method: "PUT", json: { name: e.target.value } });
     saved("#name-form");
+  };
+  q("#daily-goal").onchange = async (e) => {
+    const r = await api("/streak/goal", { method: "PUT", json: { minutes: Number(e.target.value) } });
+    saved("#name-form", r.goal ? `${r.goal} minutes a day` : "No daily goal");
   };
   combobox(q("#lang"), {
     options: LANGUAGES, value: s.language, placeholder: "English only", allowCustom: true,

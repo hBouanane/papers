@@ -26,6 +26,7 @@ class ProgressIn(BaseModel):
     position: float
     slices: list[int] = []  # slices the reader actually spent time on
     mode: Literal["read", "skim"] = "read"
+    seconds: int = 0  # real reading time since the last save (tracker.js), for the daily goal
 
 
 @router.put("/progress")
@@ -33,6 +34,8 @@ def save_progress(paper_id: int, body: ProgressIn):
     paper = get_paper(paper_id)
     if body.mode == "skim":
         return update_paper(paper_id, status="skimmed") if paper["status"] == "new" else paper
+    from papers import streak
+    streak.record(body.seconds, len(body.slices))  # the daily goal and streaks
     bits = list(paper["read_slices"] or "0" * SLICES)
     for i in body.slices:
         if 0 <= i < SLICES:

@@ -18,6 +18,11 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 - **The reader**: where you are (Library › the paper) moves into the top bar, so the bottom is the ask box's, in every
   view: in the paper it asks about the paper, in the guide about the guide.
 - **Make a goal right from a paper**: in its goals, type a new goal and the paper goes in it, without leaving the page.
+- **A daily reading goal, and streaks**: choose how many minutes a day (Settings, or right on the Library). The
+  Library's *Today* card fills a ring as you read, counts the days in a row you reached it (and your best), and
+  shows the last seven days; the reader's bar has a small ring, and reaching the goal is celebrated. Only real reading
+  counts: the page in front of you, you there, not skimming or racing through. Today not reached yet doesn't break
+  the streak until the day is over.
 - **Search by meaning, by default and remembered**: Papers' own small model is used when it's installed (Settings can
   install it in one click); a provider only if you choose one. Vectors are kept per model, so turning it off and on,
   or going back to a model, reuses them; Settings shows what's kept per model, and frees the space of one you don't

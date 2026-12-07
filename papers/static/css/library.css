@@ -150,3 +150,32 @@
 .add-hint { font-size: 13px; color: var(--pencil); }
 .empty .add-panel { left: 50%; right: auto; transform: translateX(-50%); text-align: left; }
 @media (max-width: 560px) { .add-link { flex-direction: column; align-items: stretch; } }
+
+/* Today: the daily reading goal and the streak (components/streak.js) */
+.today { display: grid; gap: 14px; }
+.today-top { display: flex; align-items: center; gap: 14px; }
+.today-ring { position: relative; display: grid; place-items: center; flex-shrink: 0; }
+.ring-track { stroke: var(--line); }
+.ring-fill { stroke: var(--ink); transition: stroke-dashoffset .8s cubic-bezier(.2, .8, .2, 1); }
+.today.is-met .ring-fill { stroke: var(--partial); }
+.today-num { position: absolute; display: grid; justify-items: center; line-height: 1; }
+.today-num strong { font-size: 17px; color: var(--heading); }
+.today-num span { font-size: 10px; color: var(--pencil); margin-top: 2px; }
+.today-text { display: grid; gap: 3px; min-width: 0; }
+.today-streak { display: inline-flex; align-items: center; gap: 5px; color: var(--heading); font-weight: 700; font-size: 15px; }
+.today-streak svg { color: var(--partial); }
+.today-streak.is-zero svg { color: var(--pencil); opacity: .6; }
+.today-streak strong { font-size: 20px; }
+.today-best { font-size: 12px; color: var(--pencil); }
+.today-week { display: flex; justify-content: space-between; }
+.today-day { display: grid; justify-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: var(--pencil); }
+.today-day i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); }
+.today-day.is-met i { border-color: var(--partial); background: var(--partial); box-shadow: 0 0 0 3px color-mix(in srgb, var(--partial) 20%, transparent); }
+.today-day.is-today span { color: var(--heading); }
+.today-day.is-today:not(.is-met) i { border-color: var(--ink); border-style: dashed; }
+.today-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--pencil); }
+.today-goal select { width: auto; padding: 3px 8px; font-size: 12.5px; }
+/* In the reader's bar: a small ring, and the streak */
+.bar-today { display: inline-flex; align-items: center; gap: 3px; font: 700 12px var(--ui); color: var(--partial); }
+.bar-today .ring-track { stroke: var(--line); }
+.bar-today.is-met .ring-fill { stroke: var(--partial); }

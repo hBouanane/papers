@@ -3,11 +3,13 @@ import { addPaperControl, api, app, bindAddPaper, bindRows, cite, esc, loading, 
 import { cover, drawCovers } from "../covers.js";
 import { coverFan, goalNames, greeting, paperCard, plural, shorten } from "./shared.js";
 import { bindWelcome, welcome } from "./welcome.js";
+import { bindToday, todayCard } from "../components/streak.js";
 
 // ---------- Library ----------
 export async function libraryPage(stale) {
   app.innerHTML = `<div class="container page">${loading()}</div>`;
-  const [papers, goals, settings, due] = await Promise.all([api("/papers"), api("/topics"), api("/settings"), api("/reviews/due")]);
+  const [papers, goals, settings, due, today] = await Promise.all([api("/papers"), api("/topics"), api("/settings"), api("/reviews/due"),
+    api("/streak").catch(() => null)]);
   if (stale()) return;
   const names = goalNames(goals);
   const folderTip = settings.library_dir ? "" : `<div class="sheet desk-box">
@@ -91,6 +93,7 @@ export async function libraryPage(stale) {
           ${others.length > 4 ? `<button class="button quiet small" id="all-reading">All ${reading.length} in progress</button>` : ""}` : ""}
       </section>
       <aside class="desk-side">
+        <div id="today">${today ? todayCard(today) : ""}</div>
         ${due.length ? `<div class="sheet desk-box">
           <h2>Due for review</h2>
           ${due.map((d) => `<a class="desk-item" href="/papers/${d.id}/quiz"><span class="desk-item-title paper-name">${esc(d.title)}</span>
@@ -149,6 +152,8 @@ export async function libraryPage(stale) {
     app.querySelector('[data-filter="reading"]').click();
     app.querySelector("#rows").scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  const todayBox = app.querySelector("#today");
+  bindToday(todayBox, (s) => { todayBox.innerHTML = todayCard(s); });
   app.querySelector(".segmented").onclick = async (e) => {
     const b = e.target.closest("[data-filter]");
     if (!b) return;

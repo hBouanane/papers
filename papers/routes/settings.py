@@ -44,13 +44,18 @@ def settings() -> dict:
             "ai_key_set": bool(cfg["api_key"]), "ai_context": db.setting("ai_context") or "full",
             "ai_vision": db.setting("ai_vision") == "on", "ai_pages": db.setting("ai_pages") == "on",
             "ai_name": providers.ai_name(), "providers": providers.PROVIDERS, "ai_can": capabilities.known(),
-            "language": db.setting("language"), "name": db.setting("name"),
+            "language": db.setting("language"), "name": db.setting("name"), "daily_goal": _daily_goal(),
             "api_key_set": config.anthropic_key_in_env(),
             # which providers have a key saved ("…a1b2"), and where keys are kept, so you never paste one twice
             "keys_saved": {p["id"]: h for p in providers.PROVIDERS
                            if (p["key"] or p.get("key_optional")) and (h := keys.hint(f"ai_key:{p['id']}"))},
             "search_keys": {name: keys.hint(f"search_key:{name}") for name in SEARCH_KEYS},
             "keys_where": keys.where()}
+
+
+def _daily_goal() -> int:
+    from papers import streak
+    return streak.goal()
 
 
 @router.get("/settings")

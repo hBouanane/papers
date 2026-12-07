@@ -55,6 +55,12 @@ create table if not exists passage_vectors (
     vec blob not null,
     primary key (passage_id, model)
 );
+-- Reading time per day (streak.py): for the daily goal and streaks.
+create table if not exists reading_days (
+    day text primary key,
+    seconds integer not null default 0,
+    slices integer not null default 0
+);
 create virtual table if not exists papers_fts using fts5(title, abstract, text, summary);
 create table if not exists settings (key text primary key, value text);
 create table if not exists explanations (

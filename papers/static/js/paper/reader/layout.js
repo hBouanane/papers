@@ -28,6 +28,7 @@ export const readerHtml = (p, id, language) => `
         ${pageToneControl()}
         <details class="menu bar-more" id="bar-more" hidden><summary class="button secondary small" title="More tools" aria-label="More tools">⋯</summary>
           <div class="menu-list sheet bar-more-list" id="bar-more-list"></div></details>
+        <span id="today-ring"></span>
         <span class="reader-pct num" id="pct" title="How much you've actually read. Fast scrolling and jumps don't count."></span>
         <button class="button secondary small" id="toggle-notes" title="Ask the AI, words, your notes (n)">Ask &amp; notes</button>
       </div>
