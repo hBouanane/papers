@@ -248,3 +248,21 @@ def test_the_answer_says_first_how_much_the_papers_cover(client, monkeypatch):
     lines = ask(["**COVERAGE: none** The papers don't discuss quantum gravity at all, only residual networks and shortcuts."])
     assert [x["coverage"] for x in lines if x["type"] == "coverage"] == ["none"]
     assert "".join(x.get("text", "") for x in lines).startswith("The papers don't")
+
+
+def test_questions_about_the_library_itself_see_the_list_of_papers(client, monkeypatch):
+    add(client, "Deep Residual Learning", RESNET, year=2016)
+    add(client, "Attention Is All You Need", TRANSFORMER, year=2017)
+    monkeypatch.setattr(ai, "configured", lambda: True)
+    monkeypatch.setattr(ai, "parse", lambda *a, **k: type("T", (), {"terms": []})())
+    seen = {}
+
+    def stream(system, content):
+        seen["content"] = content
+        yield "COVERAGE: full\n\nYou have 2 papers."
+    monkeypatch.setattr(ai, "stream", stream)
+    # nothing in the passages matches "what papers do I have", but the list of papers still answers it
+    lines = [json.loads(x) for x in client.post("/api/library/ask", json={"question": "what papers do i have"}).text.splitlines()]
+    assert "You have 2 papers." in "".join(x.get("text", "") for x in lines)
+    library = seen["content"].split("<library>")[1].split("</library>")[0]
+    assert "Deep Residual Learning (2016)" in library and "Attention Is All You Need (2017)" in library

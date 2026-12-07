@@ -444,3 +444,14 @@ body.lib-ask-open .lib-ask.is-over { left: 50%; right: auto; transform: translat
 .lib-coverage::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; transform: translateY(-1px); }
 .lib-coverage.is-partial::before { background: var(--partial); }
 .lib-coverage.is-none::before { background: var(--miss); }
+
+/* The bar's own buttons: the panel, and your conversations (their list opens above the bar) */
+.lib-ask { position: fixed; }
+.lib-ask .lib-ask-tool { width: 34px; height: 34px; border-radius: 50%; color: var(--pencil); }
+.lib-ask .lib-ask-tool:hover, .lib-ask .lib-ask-panel.is-on { color: var(--ink); background: var(--ink-tint); }
+.lib-ask-extra { display: inline-flex; }
+.lib-ask-chats.is-up { top: auto; bottom: calc(100% + 10px); left: auto; right: 0; width: min(360px, calc(100vw - 32px)); }
+/* Tables in an answer, in the narrow panel: smaller, scroll sideways instead of breaking words letter by letter */
+.lib-ask-view:not(.is-wide) .lib-a table { display: block; max-width: 100%; overflow-x: auto; font: 13px/1.45 var(--ui); }
+.lib-ask-view:not(.is-wide) .lib-a th, .lib-ask-view:not(.is-wide) .lib-a td { min-width: 4.5em; padding: 6px 8px; word-break: normal; overflow-wrap: normal; }
+.lib-ask-view:not(.is-wide) .lib-a th { white-space: nowrap; }

@@ -103,7 +103,7 @@ export async function goalsPage(stale) {
       const loose = papers.filter((p) => !(p.topic_ids || []).length);
       return loose.length ? `<section class="page-section">
         <h2>Not in a goal yet <span class="faint num">${loose.length}</span></h2>
-        <p class="hint">Use <strong>Add to a goal</strong> on a paper, or open a goal and choose <strong>Add paper, From your library</strong> to add several at once.</p>
+        <p class="hint">Point at one to add it to a goal or start reading it. To add several at once, open a goal and choose <strong>Add paper, From your library</strong>.</p>
         <div class="shelf goal-shelf" id="loose">${loose.map((p) => looseCard(p, goals)).join("")}</div></section>` : "";
     })()}
   </div>`;

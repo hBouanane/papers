@@ -352,16 +352,6 @@ label.rm-row { cursor: pointer; }
 .share-by { grid-column: 1 / -1; margin: 10px 0 0; font-size: 13px; }
 .share-by a { color: var(--ink); font-weight: 700; }
 
-/* "Add to a goal" on a paper in no goal: always there, as a pill at the bottom of its cover (it used to show only on
-   hover, so it was hard to find); the full glass cover still comes up on hover. */
-.loose-goal { inset: auto 0 10px 0; display: flex; justify-content: center; }
-.loose-goal .glass-add { position: static; opacity: 1; transform: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 6px;
-  border-radius: 999px; background: color-mix(in srgb, var(--sheet) 80%, transparent); box-shadow: var(--shadow-soft); }
-.loose-goal .glass-plus { width: 24px; height: 24px; }
-.loose-goal .glass-plus svg { width: 14px; height: 14px; }
-.loose-card:hover .loose-goal .glass-add, .loose-goal[open] .glass-add { background: var(--sheet); border-color: var(--ink); }
-.loose-goal .menu-list { top: auto; bottom: 44px; }
-
 /* From your library, on a goal's Add paper */
 .add-library { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--sheet); color: var(--graphite); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }

@@ -86,11 +86,16 @@ export function initAskBar() {
   document.body.append(view, pill);
   const scroller = view.querySelector(".lib-ask-scroll"), thread = view.querySelector(".lib-ask-thread");
   const menu = view.querySelector(".lib-ask-chats");
-  pill.innerHTML = `<span class="lib-ask-lead"><span class="lib-ask-icon">${icon("search", 17)}</span></span><span class="lib-ask-ctx"></span>
+  // The bar's own buttons: the panel (open it any time, even before asking), and your conversations (switch here).
+  pill.innerHTML = `<span class="lib-ask-lead"><button type="button" class="lib-ask-tool lib-ask-panel" data-panel
+      title="Open the conversation panel" aria-label="Open the conversation panel">${icon("panel", 18)}</button></span><span class="lib-ask-ctx"></span>
     <input name="q" autocomplete="off" aria-label="Ask">
-    <span class="lib-ask-extra"></span>
+    <span class="lib-ask-extra"><button type="button" class="lib-ask-tool" data-pill-list title="Your conversations"
+      aria-label="Your conversations" aria-haspopup="true">${icon("history", 18)}</button></span>
+    <div class="lib-ask-chats is-up" role="menu" hidden></div>
     <button class="lib-ask-send" title="Ask (Enter)" aria-label="Ask">${icon("send", 17)}</button>`;
   const input = pill.querySelector("input");
+  const pillMenu = pill.querySelector(".lib-ask-chats");
   const line = askLine(pill, { input, label: "Ask your library", key: "a" });
 
   const scoped = () => (useContext && context ? context : null);
@@ -104,8 +109,9 @@ export function initAskBar() {
     input.placeholder = open && turns.length ? "Ask a follow-up…"
       : ctx?.kind === "paper" ? "Ask about this paper…" : ctx?.kind === "goal" ? "Ask about this goal's papers…" : "Ask your whole library…";
     line.label(ctx?.kind === "paper" ? "Ask about this paper" : ctx?.kind === "goal" ? "Ask about this goal" : "Ask your library");
-    pill.querySelector(".lib-ask-extra").innerHTML = !open && turns.length
-      ? `<button type="button" class="lib-ask-resume" data-open>${turns.length} question${turns.length === 1 ? "" : "s"}</button>` : "";
+    const p = pill.querySelector("[data-panel]");
+    p.classList.toggle("is-on", open);
+    p.title = open ? "Close the conversation panel" : "Open the conversation panel";
   };
   const drawBar = () => {
     view.querySelector(".lib-ask-title-text").textContent = titleOf(chat);
@@ -116,8 +122,8 @@ export function initAskBar() {
     document.body.classList.toggle("lib-ask-docked", !view.hidden && !wide);
     document.body.classList.toggle("lib-ask-open", !view.hidden && wide);
   };
-  const drawMenu = () => {
-    menu.innerHTML = `<p class="lib-ask-chats-head">Your conversations</p>${chats.list.filter((c) => c.turns.length).map((c) => `
+  const drawMenu = (box = menu) => {
+    box.innerHTML = `<p class="lib-ask-chats-head">Your conversations</p>${chats.list.filter((c) => c.turns.length).map((c) => `
       <div class="lib-ask-chat${c === chat ? " is-on" : ""}" role="menuitem">
         <button type="button" data-chat="${c.id}"><span>${esc(titleOf(c))}</span><small>${c.turns.length} question${c.turns.length === 1 ? "" : "s"} · ${ago(c.at)}</small></button>
         <button type="button" class="lib-ask-chat-x" data-forget="${c.id}" title="Delete this conversation" aria-label="Delete this conversation">${icon("trash", 14)}</button>
@@ -127,6 +133,10 @@ export function initAskBar() {
     if (on) drawMenu();
     menu.hidden = !on;
     view.querySelector("[data-list]").setAttribute("aria-expanded", String(on));
+  };
+  const togglePillMenu = (on = pillMenu.hidden) => {
+    if (on) drawMenu(pillMenu);
+    pillMenu.hidden = !on;
   };
 
   // How much of the question the passages answer (the model says so first): said before the answer, not buried in it.
@@ -184,6 +194,12 @@ export function initAskBar() {
     line.pin(false);
     drawPill();
   };
+  const forgetChat = (id) => {
+    chats.list = chats.list.filter((c) => c.id !== id);
+    if (chat.id === id) { chat = chats.list[0] || newChat(); if (!chats.list.length) chats.list.push(chat); turns = chat.turns; drawThread(); drawPill(); }
+    save();
+    drawBar();
+  };
   const switchTo = (next) => {
     running?.abort();
     chat = next;
@@ -235,7 +251,13 @@ export function initAskBar() {
     ask(q);
   });
   pill.addEventListener("click", (e) => {
-    if (e.target.closest("[data-open]")) open();
+    if (!e.target.closest("[data-pill-list], .lib-ask-chats")) togglePillMenu(false);
+    if (e.target.closest("[data-panel]")) return view.hidden ? open() : close();
+    if (e.target.closest("[data-pill-list]")) return togglePillMenu();
+    const pick = e.target.closest("[data-chat]");
+    if (pick) { switchTo(chats.list.find((c) => c.id === pick.dataset.chat) || chat); togglePillMenu(false); if (view.hidden) open(); return; }
+    const forget = e.target.closest("[data-forget]");
+    if (forget) { forgetChat(forget.dataset.forget); return togglePillMenu(true); }
     if (e.target.closest("[data-ctx-off]")) { useContext = false; drawPill(); input.focus(); }
     if (e.target.closest("[data-ctx-on]")) { useContext = true; drawPill(); input.focus(); }
   });
@@ -253,13 +275,7 @@ export function initAskBar() {
     const pick = e.target.closest("[data-chat]");
     if (pick) return switchTo(chats.list.find((c) => c.id === pick.dataset.chat) || chat);
     const forget = e.target.closest("[data-forget]");
-    if (forget) {
-      chats.list = chats.list.filter((c) => c.id !== forget.dataset.forget);
-      if (chat.id === forget.dataset.forget) { chat = chats.list[0] || newChat(); if (!chats.list.length) chats.list.push(chat); turns = chat.turns; drawThread(); drawPill(); }
-      save();
-      drawBar();
-      return toggleMenu(true);
-    }
+    if (forget) { forgetChat(forget.dataset.forget); return toggleMenu(true); }
     const goTo = e.target.closest("[data-go]");
     if (goTo) {
       const turn = goTo.closest(".lib-turn"), src = turn && turns[turn.dataset.i]?.sources?.[goTo.closest(".lib-src-open")?.dataset.n - 1];
@@ -288,6 +304,7 @@ export function initAskBar() {
     if (turn) turns[turn.dataset.i].showSteps = d.open;
   }, true);
   addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !pillMenu.hidden) return togglePillMenu(false);
     if (e.key !== "Escape" || view.hidden) return;
     if (!menu.hidden) return toggleMenu(false);
     close();

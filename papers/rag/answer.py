@@ -41,7 +41,10 @@ plain words, short sentences, a technical term explained the first time.
   that paper yet). Never fill the gap from memory as if it came from their papers.
 - If they don't answer it at all (COVERAGE: none): say so in one or two sentences, name what's missing, and stop. Don't
   tour the passages that are unrelated, and cite nothing.
-- Markdown: short paragraphs, a list or a small table when it helps. No headings for a short answer."""
+- Questions about the library itself (which papers they have, how many, which goals, what a paper is) are answered
+  from <library>, the list of their papers: that list is complete, so use it, say how many, and cite no passage for it.
+- Markdown: short paragraphs, or a list. A table only when comparing several things on several points, at most three
+  short columns (the answer is read in a narrow panel). No headings for a short answer."""
 
 
 def _line(**event) -> str:
@@ -62,6 +65,21 @@ def _coverage(start: str, final: bool = False) -> tuple[str | None, str]:
     if not final and len(start) < 40 and "\n" not in start.strip():
         return None, ""
     return "", start
+
+
+def _library(paper_ids: list[int] | None) -> str:
+    """The reader's papers as a short list (title, year, goals), for questions about the library itself."""
+    from papers import db
+    where, args = "coalesce(p.archived, 0) = 0", []
+    if paper_ids:
+        where += f" and p.id in ({','.join('?' * len(paper_ids))})"
+        args = list(paper_ids)
+    with db.connect() as conn:
+        rows = conn.execute(f"""select p.title, p.year, p.status, group_concat(t.goal, '; ') as goals from papers p
+            left join paper_goals g on g.paper_id = p.id left join topics t on t.id = g.topic_id
+            where {where} group by p.id order by p.updated_at desc limit 150""", args).fetchall()
+    return "\n".join(f"- {r['title']} ({r['year'] or 'n.d.'}), {r['status'] or 'new'}"
+                     + (f"; goals: {r['goals']}" if r["goals"] else "") for r in rows)
 
 
 def _more_words(question: str) -> str:
@@ -87,7 +105,7 @@ def ask(question: str, paper_ids: list[int] | None = None, history: list[dict] |
         sources = [{"n": i, "paper_id": p["paper_id"], "title": p["title"], "year": p["year"], "page": p["page"],
                     "text": p["text"], "how": p["how"]} for i, p in enumerate(found["passages"], 1)]
         yield _line(type="sources", sources=sources, meaning=found["meaning"], note=found["note"])
-        if not sources:
+        if not sources and not ai.configured():  # with an AI, the list of papers may still answer it ("what do I have?")
             yield _line(type="text", text="I couldn't find anything about this in your papers. Try other words, or add "
                                           "the papers that cover it.")
             yield _line(type="done")
@@ -104,7 +122,7 @@ def ask(question: str, paper_ids: list[int] | None = None, history: list[dict] |
         system = [{"type": "text", "text": ANSWER}]
         earlier = "".join(f"<earlier_question>{h['q']}</earlier_question>\n<earlier_answer>{h['a']}</earlier_answer>\n"
                           for h in history)
-        content = (f"<passages>\n{listing}\n</passages>\n\n"
+        content = (f"<library>\n{_library(paper_ids)}\n</library>\n\n<passages>\n{listing}\n</passages>\n\n"
                    + (f"<conversation_so_far>\n{earlier}</conversation_so_far>\n(Answer the new question in its light; cite "
                       "only the passages above, numbered as they are now.)\n\n" if earlier else "")
                    + f"<question>{question}</question>")
