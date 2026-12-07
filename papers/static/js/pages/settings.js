@@ -119,6 +119,12 @@ export async function settingsPage(stale) {
       ${toggle("ai-pages", s.ai_pages, "Interactive pages",
         "Besides its built-in charts and widgets, let the AI write a small interactive page when an idea is easier to play with than to read. It runs in a sealed frame: no access to the app, your files or the internet.")}
     </form>
+    <form class="sheet form" id="library-search" onsubmit="return false">
+      ${head("Ask your library")}
+      <p class="hint"><a href="/ask">Ask</a> answers from all your papers, citing the page. It searches their passages by
+        keywords; it can also search by meaning, to find passages that say the same thing in other words.</p>
+      <div id="ls-box"></div>
+    </form>
     <form class="sheet form" id="search-form">
       ${head("Finding papers")}
       <p class="hint">Goals and roadmaps search <strong>Semantic Scholar</strong>, and <strong>OpenAlex</strong> when it's busy.
@@ -152,6 +158,8 @@ export async function settingsPage(stale) {
       <p class="hint">Choose a folder, or type a full path and press Enter (it's created if it doesn't exist). Empty it to stop keeping a copy.</p>
       <div id="folder-status"></div>
     </form></div>`;
+  import("../components/library-search-settings.js").then(({ drawLibrarySearch }) => drawLibrarySearch(app.querySelector("#ls-box")));
+  if (location.hash === "#library-search") app.querySelector("#library-search")?.scrollIntoView({ block: "start" });
   const q = (sel) => app.querySelector(sel);
   // "Saved" next to a section's title for a moment.
   const saved = (form, text = "Saved") => {

@@ -38,6 +38,22 @@ create table if not exists paper_goals (
     added_at text default current_timestamp,
     primary key (paper_id, topic_id)
 );
+-- Ask your library (papers/rag/): every paper cut into passages with their page, searched by keywords (passages_fts)
+-- and, when it's turned on, by meaning (passage_vectors: one vector per passage, made by the model named).
+create table if not exists passages (
+    id integer primary key,
+    paper_id integer not null references papers(id) on delete cascade,
+    page integer,
+    pos integer not null,
+    text text not null
+);
+create index if not exists passages_paper on passages(paper_id);
+create virtual table if not exists passages_fts using fts5(text, tokenize = 'porter unicode61');
+create table if not exists passage_vectors (
+    passage_id integer primary key references passages(id) on delete cascade,
+    model text not null,
+    vec blob not null
+);
 create virtual table if not exists papers_fts using fts5(title, abstract, text, summary);
 create table if not exists settings (key text primary key, value text);
 create table if not exists explanations (

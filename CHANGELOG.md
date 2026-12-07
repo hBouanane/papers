@@ -2,6 +2,16 @@
 
 What changed in each release. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- **Ask your whole library**: the new *Ask* page answers a question from all your papers at once, citing each part
+  (click a number to see its passage; click a passage to open the paper at that page). Papers cuts each paper into
+  passages with their pages (leaving out the references) and finds the right ones by keywords, with nothing to set
+  up. Optionally it also searches by meaning, to find passages that say the same thing in other words: on this
+  computer (`uv tool install "papers-app[local-search]"`, private and offline), or with your provider's embeddings
+  (OpenAI, Gemini, Mistral, Ollama, LM Studio). Choose in Settings, *Ask your library*. Deep mode's library search
+  uses the same passages.
+
 ## 0.6.1
 
 - **A paper can be in several goals**: it's kept once, and each goal shows it. A roadmap imported or added to a goal

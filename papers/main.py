@@ -32,6 +32,8 @@ async def lifespan(_: FastAPI):
 
     from papers import figure_queue
     threading.Thread(target=figure_queue.backlog, name="figures-backlog", daemon=True).start()  # figures, ahead of time
+    from papers.rag import passages
+    threading.Thread(target=passages.index_all, name="library-index-backlog", daemon=True).start()  # Ask your library
     poll = config.inbox_poll_seconds()
     watcher = asyncio.create_task(watch_inbox(poll)) if poll > 0 else None
     yield

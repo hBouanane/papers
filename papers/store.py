@@ -85,6 +85,9 @@ def update_paper(paper_id: int, **fields) -> dict:
             conn.execute(f"update papers set {sets}, updated_at = current_timestamp where id = ?", (*fields.values(), paper_id))
     index.index_paper(get_paper(paper_id))
     library.sync_paper(paper_id)
+    if "text" in fields or "abstract" in fields:
+        from papers.rag import passages
+        passages.index_soon(paper_id)  # Ask your library: its passages, again
     return get_paper(paper_id)
 
 
@@ -101,6 +104,8 @@ def insert_paper(fields: dict) -> int:
         set_goals(cur.lastrowid, [topic_id])
     index.index_paper(get_paper(cur.lastrowid))
     library.sync_paper(cur.lastrowid)
+    from papers.rag import passages
+    passages.index_soon(cur.lastrowid)  # Ask your library: its passages
     return cur.lastrowid
 
 
@@ -114,6 +119,8 @@ def save_pdf(paper_id: int, data: bytes) -> None:
     library.sync_paper(paper_id)
     from papers import figure_queue
     figure_queue.want(paper_id, figure_queue.NEW)  # its figures, found in the background before anyone asks
+    from papers.rag import passages
+    passages.index_soon(paper_id)  # its passages, with pages from the new PDF
 
 
 def find_existing(meta: dict) -> int | None:
