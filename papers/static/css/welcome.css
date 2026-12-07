@@ -33,7 +33,7 @@
 .welcome-text > :nth-child(3) { animation-delay: .12s; }
 .welcome-text > :nth-child(4) { animation-delay: .18s; position: relative; z-index: 5; }
 .welcome-text > :nth-child(5) { animation-delay: .24s; }
-.welcome-kicker { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin-bottom: 14px; }
+.welcome-kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin-bottom: 14px; }
 .welcome .page-title { font-size: clamp(38px, 5.2vw, 62px); line-height: 1.04; letter-spacing: -0.015em; }
 .welcome .page-title em { font-style: italic; color: var(--ink); }
 .welcome .lede { font-size: 19px; max-width: 44ch; margin-top: 20px; }
@@ -59,7 +59,7 @@
 .ws-back-2 { transform: translate(-50%, -50%) translate(-25%, 3%) rotate(-12deg); animation: ws-float-c 13s ease-in-out infinite alternate; }
 .ws-bubble { position: absolute; z-index: 3; max-width: 230px; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.35;
   box-shadow: var(--shadow-pop); animation: ws-pop-1 12s ease-in-out infinite; }
-.ws-ask { left: 0; top: 30%; background: var(--ink-fill); color: var(--on-ink); border-bottom-right-radius: 4px; font-weight: 700; }
+.ws-ask { left: 0; top: 30%; background: var(--ink-fill); color: var(--on-ink); border-bottom-right-radius: 4px; font-weight: 600; }
 .ws-answer { right: 0; top: 60%; background: var(--sheet); color: var(--graphite); border: 1px solid var(--line); border-bottom-left-radius: 4px;
   animation-name: ws-pop-2; }
 .ws-answer strong { display: block; color: var(--heading); margin-bottom: 2px; }
@@ -88,7 +88,7 @@
   animation: rise-in .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.35s + var(--i) * .08s); }
 .welcome-steps h2 { font-size: 18px; }
 .step-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ink-tint); color: var(--ink);
-  font-weight: 800; font-size: 15px; margin-bottom: 6px; }
+  font-weight: 600; font-size: 15px; margin-bottom: 6px; }
 .first-paper { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 20px 22px; border-radius: 12px; }
 .first-paper > div { flex: 1; min-width: min(280px, 100%); display: grid; gap: 4px; }
 .first-paper h2 { font-size: 18px; }

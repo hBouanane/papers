@@ -1,0 +1,43 @@
+/* The lighter look, loaded last: the interface in Inter, quieter titles, fewer boxes and lines, tighter spacing.
+   Papers' own words (titles of papers inside covers, the paper's text, the guide, answers) keep the serif. */
+
+/* Controls: smaller, softer */
+.button { height: 34px; padding: 0 14px; border-radius: 8px; font: 500 14px var(--ui); gap: 6px; }
+.button.small { height: 30px; padding: 0 10px; font-size: 13px; }
+.button.secondary { background: var(--sheet); border-color: var(--line); }
+.button.secondary:hover { background: var(--raised); border-color: var(--line); }
+.button.quiet { color: var(--graphite); }
+.button.quiet:hover { background: var(--raised); color: var(--heading); }
+textarea, input { font: 14.5px/1.5 var(--ui); border-radius: 8px; }
+select { height: 36px; font: 14px var(--ui); border-radius: 8px; }
+textarea:focus-visible, input:focus-visible, select:focus-visible { box-shadow: 0 0 0 3px var(--ink-tint); }
+.segmented { padding: 2px; background: var(--raised); border: 0; border-radius: 8px; }
+.segmented button { font: 500 13.5px var(--ui); padding: 4px 10px; border-radius: 6px; }
+.segmented button.active { background: var(--sheet); color: var(--heading); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--line); }
+.chip { font-weight: 500; font-size: 12.5px; }
+
+/* Cards: a hairline, no lift */
+.sheet { background: var(--sheet); border: 1px solid var(--line); box-shadow: none; border-radius: 12px; }
+.menu-list.sheet, .sheet.menu-list { box-shadow: var(--shadow-pop); border-color: var(--line); }
+
+/* Titles: the interface's own, in Inter */
+.greeting { font: 600 28px/1.2 var(--ui); letter-spacing: -.02em; }
+.lede-paper { font-family: var(--ui); font-style: normal; font-weight: 500; color: var(--graphite); }
+.continue-title, .resume-title { font: 600 19px/1.3 var(--ui); letter-spacing: -.01em; }
+.paper-name { font-family: var(--ui); font-weight: 500; letter-spacing: -.005em; }
+.goal-title, .page-title.goal-title { font: 600 26px/1.2 var(--ui); letter-spacing: -.02em; }
+.goal-card-title, .rm-stage-title strong, .rm-start-text h3, .gf-show-title, .gf-form > label { font-family: var(--ui); font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
+.goal-rename textarea { font: 600 20px/1.3 var(--ui); }
+.desk-done h3 { font-size: 17px; }
+h2 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.page-section { margin-top: 32px; }
+.section { margin-top: 28px; }
+
+/* A paper's page: underlined tabs instead of folder tabs, and the panel without a box */
+.tabs { gap: 2px; border-bottom: 1px solid var(--line-soft); margin-bottom: 0; }
+.tabs [role=tab] { border: 0; border-radius: 0; padding: 9px 12px; font: 500 14px var(--ui); white-space: nowrap; }
+.tabs [role=tab][aria-selected=true] { background: none; color: var(--heading); box-shadow: inset 0 -2px 0 var(--heading); }
+.tab-panel.sheet { border: 0; border-radius: 0; background: none; padding-left: 0; padding-right: 0; }
+.tldr { font: 400 17px/1.6 var(--paper); }
+.key-idea { font: 400 16px/1.6 var(--paper); }
+.paper-header h1 { font: 600 26px/1.25 var(--ui); letter-spacing: -.02em; }

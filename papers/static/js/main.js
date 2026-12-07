@@ -10,6 +10,7 @@ import { paperPage } from "./paper/overview.js";
 import { guidePage, latestGuidePage, readerPage } from "./paper/reader.js";
 import { quizPage } from "./paper/review.js";
 import "./theme.js";
+import { initShell, shellFor } from "./shell.js";
 
 const routes = [
   [/^\/$/, libraryPage, "library"],
@@ -39,6 +40,7 @@ async function render() {
   setBar();
   const match = routes.find(([re]) => re.test(path));
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === match?.[2]));
+  shellFor(path);
   if (!match) {
     app.innerHTML = `<div class="container page"><h1>Not found</h1><p><a href="/">Back to your library</a></p></div>`;
     return;
@@ -75,6 +77,7 @@ document.addEventListener("click", (e) => {
 try { new EventSource("/api/app/presence"); } catch { /* an old browser: Papers just keeps running */ }
 window.addEventListener("popstate", render);
 window.addEventListener("route", render);
+initShell();
 initAskBar();
 render();
 

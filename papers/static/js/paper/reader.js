@@ -1,6 +1,7 @@
 // The reader: the PDF (or the paper's text), with selection tools (explain, translate, highlight, note),
 // reading progress, read-aloud and the bar on top. Each part lives in ./reader/; this file opens the paper
 // and wires the parts together. They share `r` (reader/state.js): the paper, the page's elements, the view.
+import { openTab } from "../shell.js";
 import { api, app, go, loading, toast } from "../core.js";
 import { askLine } from "../components/ask-line.js";
 import { bindNotesList, noteStore } from "../notes.js";
@@ -30,6 +31,7 @@ export const latestGuidePage = (id, stale) => readerPage(id, stale, { guide: "la
 export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) {
   app.innerHTML = `<div class="container page">${loading()}</div>`;
   let p = await api(`/papers/${id}`);
+  openTab(id, p.title);
   if (stale()) return;
   if (p.can_fetch_pdf) {
     app.innerHTML = `<div class="container page">${loading("Getting the original PDF (only the first time)")}</div>`;
@@ -38,10 +40,11 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
     if (stale()) return;
   }
   if (!p.text && !p.has_pdf) { go(`/papers/${id}`, true); return; }
-  const { language, ai_pages: allowPages } = await api("/settings").catch(() => ({ language: "" }));
+  const { language, ai_pages: allowPages, parts } = await api("/settings").catch(() => ({ language: "" }));
   if (stale()) return;
   document.body.classList.add("reading");
   app.innerHTML = readerHtml(p, id, language);
+  if (parts?.find((x) => x.id === "guide")?.mode === "hidden") app.querySelector('[data-view="guide"]')?.remove(); // Settings: no guide
 
   // The original PDF is the default; small screens get the reflowed text when there is some.
   const r = readerState({ id, paper: p, language, view: p.has_pdf && (innerWidth >= 700 || !p.text) ? "pdf" : "text" });

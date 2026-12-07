@@ -35,7 +35,7 @@
 .desk-done { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: center; padding: 24px; }
 .desk-done h3 { font-size: 22px; margin-bottom: 4px; }
 @media (max-width: 600px) { .desk-done { grid-template-columns: 1fr; } }
-.card-goal { font-size: 12px; font-weight: 700; color: var(--pencil); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-goal { font-size: 12px; font-weight: 600; color: var(--pencil); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-cite { font-size: 14px; color: var(--pencil); }
 .card-quote { font-family: var(--paper); font-style: italic; color: var(--pencil); font-size: 15px; line-height: 1.55; margin-top: 8px;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -77,11 +77,11 @@
 /* An older "continue reading" card. */
 .resume { display: grid; gap: 6px; padding: 22px 26px; text-decoration: none; color: inherit; max-width: 760px; }
 .resume:hover { border-color: var(--pencil); }
-.resume-label { font-size: 14px; font-weight: 700; color: var(--pencil); }
+.resume-label { font-size: 14px; font-weight: 600; color: var(--pencil); }
 .resume-title { font-family: var(--paper); font-weight: 600; font-size: 24px; line-height: 1.25; margin-top: 4px; }
 .resume-cite { color: var(--pencil); font-size: 15px; }
 .resume-quote { font-family: var(--paper); font-style: italic; font-size: 18px; line-height: 1.6; color: var(--pencil); margin: 10px 0 4px; max-width: 62ch; }
-.resume-foot { color: var(--ink); font-weight: 700; margin-top: 6px; }
+.resume-foot { color: var(--ink); font-weight: 600; margin-top: 6px; }
 .also { margin-top: 12px; color: var(--pencil); font-size: 15px; }
 
 /* ---------- The paper list: light rows with a tiny first page, one progress cell, actions on hover ---------- */
@@ -91,7 +91,7 @@
 .row.paper { cursor: pointer; }
 .row.paper:hover { background: var(--raised); }
 .row.paper:hover .row-title { color: var(--ink); }
-.row-head { padding-top: 10px; padding-bottom: 10px; font-size: 13px; font-weight: 700; color: var(--pencil); background: color-mix(in srgb, var(--raised) 60%, var(--sheet)); }
+.row-head { padding-top: 10px; padding-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--pencil); background: color-mix(in srgb, var(--raised) 60%, var(--sheet)); }
 .row-thumb { width: 36px; }
 .row-thumb .cover-sheet { display: none; }
 .row-thumb .cover { box-shadow: 0 2px 6px rgb(0 0 0 / .18); transition: transform .3s cubic-bezier(.3, .8, .25, 1); }
@@ -104,12 +104,12 @@
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .row-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--pencil); }
 .row-goal { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 12px; font-weight: 700; color: var(--pencil); background: var(--raised); border-radius: 999px; padding: 1px 9px; }
+  font-size: 12px; font-weight: 600; color: var(--pencil); background: var(--raised); border-radius: 999px; padding: 1px 9px; }
 .row-snippet { font-family: var(--paper); font-size: 15px; color: var(--pencil); margin-top: 4px; }
 .row-snippet b { color: var(--graphite); font-weight: 600; }
 .row-cell { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .row-progress { display: grid; gap: 6px; font-size: 13px; }
-.row-status { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: var(--graphite); }
+.row-status { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--graphite); }
 .row-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .row-status.status-reading::before { background: var(--ink); }
 .row-status.status-read::before { background: var(--done); }
@@ -162,20 +162,20 @@
 .today-num strong { font-size: 17px; color: var(--heading); }
 .today-num span { font-size: 10px; color: var(--pencil); margin-top: 2px; }
 .today-text { display: grid; gap: 3px; min-width: 0; }
-.today-streak { display: inline-flex; align-items: center; gap: 5px; color: var(--heading); font-weight: 700; font-size: 15px; }
+.today-streak { display: inline-flex; align-items: center; gap: 5px; color: var(--heading); font-weight: 600; font-size: 15px; }
 .today-streak svg { color: var(--partial); }
 .today-streak.is-zero svg { color: var(--pencil); opacity: .6; }
 .today-streak strong { font-size: 20px; }
 .today-best { font-size: 12px; color: var(--pencil); }
 .today-week { display: flex; justify-content: space-between; }
-.today-day { display: grid; justify-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: var(--pencil); }
+.today-day { display: grid; justify-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: var(--pencil); }
 .today-day i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); }
 .today-day.is-met i { border-color: var(--partial); background: var(--partial); box-shadow: 0 0 0 3px color-mix(in srgb, var(--partial) 20%, transparent); }
 .today-day.is-today span { color: var(--heading); }
 .today-day.is-today:not(.is-met) i { border-color: var(--ink); border-style: dashed; }
-.today-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--pencil); }
+.today-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--pencil); }
 .today-goal select { width: auto; padding: 3px 8px; font-size: 12.5px; }
 /* In the reader's bar: a small ring, and the streak */
-.bar-today { display: inline-flex; align-items: center; gap: 3px; font: 700 12px var(--ui); color: var(--partial); }
+.bar-today { display: inline-flex; align-items: center; gap: 3px; font: 600 12px var(--ui); color: var(--partial); }
 .bar-today .ring-track { stroke: var(--line); }
 .bar-today.is-met .ring-fill { stroke: var(--partial); }

@@ -352,7 +352,7 @@ export function markdown(text) {
 // ---------- App bar ----------
 // Main pages show the app's name; pages inside them show a back arrow and their own title,
 // the same way the reader does.
-const BACK_ICON = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const BACK_ICON = icon("left", 16);
 
 // Where each page was opened from, kept on its browser history entry (so it stays right with the
 // browser's back and forward buttons). A back arrow uses it: a paper opened from the Library goes back
@@ -379,7 +379,7 @@ export function setBar({ back, title } = {}) {
   const start = document.getElementById("bar-start");
   start.innerHTML = back
     ? `<a href="${back.href}" class="reader-back" title="Back to ${esc(back.label)}">${BACK_ICON}<span>${esc(back.label)}</span></a>`
-    : `<a href="/" class="wordmark">Papers</a>`;
+    : title ? `<span class="bar-title">${esc(title)}</span>` : "";
 }
 
 // Long lists show a page at a time: the first PAGE items, then "Show 50 more" (with how many are left).

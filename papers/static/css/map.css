@@ -99,7 +99,7 @@
 .chain { padding: 0; margin: 6px 0 34px; }
 .chain-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 14px; color: var(--pencil); margin-bottom: 18px; }
 .chain-head strong { color: var(--heading); font-size: 15px; }
-.chain-label { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+.chain-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
   background: var(--ink-tint); border-radius: 999px; padding: 2px 8px; margin-right: 4px; }
 /* Scrolling sideways also clips top and bottom, so the row keeps room around its cards for a paper that lifts
    and tilts on hover (pulled back with negative margins, so the layout doesn't move). */

@@ -104,6 +104,16 @@ export async function settingsPage(stale) {
       <h3 class="ai-sub" id="library-search">Finds passages by meaning <span class="faint">(optional)</span></h3>
       <div id="ls-box"></div>
     </form>
+    <form class="sheet form" id="parts-form">
+      ${head("For each paper")}
+      <p class="hint">What the AI makes for every paper you add. <strong>When I ask</strong> puts a button on the paper instead;
+        <strong>Hidden</strong> leaves it out, page and all. Turned on later, a part is made for an older paper when you next open it.</p>
+      <div class="parts">${(s.parts || []).map((x) => `<div class="part-row">
+        <div class="part-text"><strong>${esc(x.name)}</strong><span class="hint">${esc(x.about)}</span></div>
+        <div class="segmented small" role="radiogroup" aria-label="${esc(x.name)}">${[["auto", "Automatic"], ["ask", "When I ask"], ["hidden", "Hidden"]].map(([m, label]) =>
+          `<button type="button" role="radio" data-part="${x.id}" data-mode="${m}" class="${x.mode === m ? "active" : ""}" aria-checked="${x.mode === m}">${label}</button>`).join("")}</div>
+      </div>`).join("")}</div>
+    </form>
     <form class="sheet form" id="features-form">
       ${head("What the AI can do")}
       <p class="hint"><strong>Deep</strong> mode works in steps (searches, reads, looks at figures, saves notes) and needs a model that uses tools.</p>
@@ -156,6 +166,14 @@ export async function settingsPage(stale) {
   if (location.hash === "#library-search") q("#library-search")?.scrollIntoView({ block: "start" });
 
   // ----- Name and language -----
+  q("#parts-form").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-part]");
+    if (!b) return;
+    const group = b.parentElement;
+    group.querySelectorAll("button").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-checked", x === b); });
+    await api("/settings/parts", { method: "PUT", json: { parts: { [b.dataset.part]: b.dataset.mode } } });
+    saved("#parts-form");
+  });
   q("#name").onchange = async (e) => {
     await api("/settings", { method: "PUT", json: { name: e.target.value } });
     saved("#name-form");

@@ -1,4 +1,5 @@
 // A paper's page: key points, figures, words, notes and references, with its details and chain.
+import { openTab } from "../shell.js";
 import { drawReadiness, stillComing } from "./ready.js";
 import { api, app, busy, cameFrom, cite, esc, go, loading, pct, progressBar, renderVocab, setBar, statusTag, toast } from "../core.js";
 import { cover, drawCovers, forgetCover } from "../covers.js";
@@ -17,6 +18,10 @@ export async function paperPage(id, stale, tab = "overview") {
   app.innerHTML = `<div class="container page">${loading()}</div>`;
   const [p, goals, chain, settings] = await Promise.all([api(`/papers/${id}`), api("/topics"), api(`/papers/${id}/chain`), api("/settings")]);
   if (stale()) return;
+  openTab(id, p.title);
+  // A part set to Hidden in Settings (papers/parts.py): no tab, no button.
+  const hidden = (part) => settings.parts?.find((x) => x.id === part)?.mode === "hidden";
+  if (!["overview", "figures", "notes"].includes(tab) && hidden(tab === "words" ? "glossary" : tab)) tab = "overview";
   const goal = goals.find((g) => g.id === p.topic_id);
   const readLabel = { new: "Start reading", skimmed: "Start reading", reading: `Continue reading`, read: "Read again" }[p.status];
   const ancestors = chain.path.slice(0, -1);
@@ -42,7 +47,7 @@ export async function paperPage(id, stale, tab = "overview") {
       <div class="actions">
         ${readable ? `<a class="button" href="/papers/${id}/read">${readLabel}</a>`
           : `<label class="button"><span>Upload the PDF</span><input type="file" class="pdf-input" accept="application/pdf,.pdf" hidden></label>`}
-        ${p.quiz?.length && p.status === "read" ? `<a class="button secondary" href="/papers/${id}/quiz">${p.understanding == null ? "Test yourself" : "Review"}</a>` : ""}
+        ${p.quiz?.length && p.status === "read" && !hidden("quiz") ? `<a class="button secondary" href="/papers/${id}/quiz">${p.understanding == null ? "Test yourself" : "Review"}</a>` : ""}
         ${p.url ? `<a class="button quiet" href="${esc(p.url)}" target="_blank" rel="noopener">Source</a>` : ""}
         <details class="menu">
           <summary class="button quiet">More</summary>
@@ -65,7 +70,7 @@ export async function paperPage(id, stale, tab = "overview") {
 
     <div class="paper-layout">
       <div class="paper-main">
-        <div class="tabs" role="tablist">${TABS.map(([key, label]) =>
+        <div class="tabs" role="tablist">${TABS.filter(([key]) => !(key === "words" && hidden("glossary")) && !(key === "refs" && hidden("refs"))).map(([key, label]) =>
           `<button role="tab" data-tab="${key}" aria-selected="${key === tab}">${label}</button>`).join("")}</div>
         <section class="sheet pad-lg tab-panel" id="panel" role="tabpanel"></section>
       </div>
@@ -77,7 +82,7 @@ export async function paperPage(id, stale, tab = "overview") {
           <div class="fact-understood"><span>Understood</span><span class="num">${p.understanding == null ? `<span class="faint">Not tested</span>` : pct(p.understanding)}</span>
             <p class="fact-note">${p.understanding == null ? "Your score on this paper's questions, once you test yourself."
     : "Your score the last time you answered this paper's questions."}
-              ${p.quiz?.length || p.text ? `<a href="/papers/${id}/quiz">${p.understanding == null ? "Test yourself" : "Test again"}</a>` : ""}</p></div>
+              ${(p.quiz?.length || p.text) && !hidden("quiz") ? `<a href="/papers/${id}/quiz">${p.understanding == null ? "Test yourself" : "Test again"}</a>` : ""}</p></div>
           ${p.text ? `<div><span>Length</span><span>${minutes(p.text)} min</span></div>` : ""}
         </div>
         ${ancestors.length ? `<div class="sheet trail"><h3>Found through</h3>
@@ -343,6 +348,10 @@ function renderOverview(box, p, settings, regenerate) {
   const list = (items) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
   const fold = (title, body, open = false) => body ? `<details class="fold"${open ? " open" : ""}><summary>${title}</summary>${body}</details>` : "";
   const abstract = "";
+  if (!s && settings.parts?.find((x) => x.id === "skim")?.mode === "hidden") {
+    box.innerHTML = abstractFirst || `<p class="faint">No abstract found.</p>`;
+    return;
+  }
   if (!s) {
     box.innerHTML = p.preparing ? `${abstractFirst}${preparingNote("its key points")}`
       : settings.ai_ready && p.text ? `${abstractFirst}${prepareError(p, "skim", "the overview")}<h2>Overview</h2><p class="hint">The paper in two minutes: the problem, the idea, the

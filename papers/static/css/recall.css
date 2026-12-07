@@ -24,7 +24,7 @@
 .fq-stage { display: grid; gap: 10px; justify-items: start; }
 .fq-from { font-size: 14px; color: var(--pencil); }
 .fq-ask { font-size: 18px; color: var(--heading); min-height: 1.5em; }
-.fq-total { display: block; margin-top: 4px; font-weight: 700; color: var(--ink); }
+.fq-total { display: block; margin-top: 4px; font-weight: 600; color: var(--ink); }
 .fq-frame { position: relative; display: inline-block; max-width: min(100%, 620px); cursor: crosshair; border-radius: 8px; overflow: hidden;
   background: #fff; box-shadow: var(--shadow-pop); }
 .fq-frame img { display: block; max-width: 100%; }

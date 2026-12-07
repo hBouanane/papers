@@ -1,0 +1,78 @@
+/* The app's frame (js/shell.js): a sidebar on the left, a top bar with where you are and the open papers as tabs,
+   the page below it. Light: hairlines instead of boxes, a faint grey sidebar, nothing heavier than a 1px line. */
+:root { --side-w: 236px; }
+body { display: flex; min-height: 100vh; }
+body.side-hidden { --side-w: 0px; }
+
+.sidebar { position: sticky; top: 0; flex: none; width: var(--side-w); height: 100vh; overflow: hidden auto; z-index: 25;
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 8px 12px; background: var(--header); border-right: 1px solid var(--line);
+  transition: width .2s ease, padding .2s ease; scrollbar-width: thin; }
+body.side-hidden .sidebar { padding-inline: 0; border-right: 0; }
+.side-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 4px 10px 8px; }
+.sidebar .wordmark { font: 600 17px var(--ui); letter-spacing: -.02em; color: var(--heading); text-decoration: none; }
+.side-btn { display: grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px;
+  background: none; color: var(--pencil); cursor: pointer; text-decoration: none; }
+.side-btn:hover { background: var(--selected); color: var(--heading); }
+.side-btn.small { width: 22px; height: 22px; border-radius: 5px; }
+.side-nav, .side-goals { display: flex; flex-direction: column; gap: 1px; }
+.side-nav a, .side-goals a, .side-bottom > a { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 10px; border-radius: 7px;
+  color: var(--graphite); font: 500 14px var(--ui); text-decoration: none; white-space: nowrap; }
+.side-nav a svg, .side-goals a svg, .side-bottom > a svg { flex: none; color: var(--pencil); }
+.side-nav a:hover, .side-goals a:hover, .side-bottom > a:hover { background: var(--selected); color: var(--heading); }
+.side-nav a.active, .side-goals a.active, .side-bottom > a.active { background: var(--selected); color: var(--heading); }
+.side-nav a.active svg, .side-goals a.active svg, .side-bottom > a.active svg { color: var(--heading); }
+.side-goals a span { overflow: hidden; text-overflow: ellipsis; }
+.side-group { margin-top: 18px; }
+.side-label { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 4px 10px; font: 500 12px var(--ui); color: var(--pencil); }
+.side-none { margin: 2px 10px; font-size: 13px; color: var(--pencil); line-height: 1.45; }
+.side-bottom { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.side-bottom > a { flex: 1; }
+/* The theme switch sits at the sidebar's foot, small and still */
+.sidebar .theme-switch { position: static; box-shadow: none; background: transparent; border: 0; }
+
+.shell-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px;
+  background: color-mix(in srgb, var(--desk) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line-soft); }
+.side-show { display: none; }
+body.side-hidden .side-show { display: grid; }
+.topbar .bar-start { flex: 0 1 auto; min-width: 0; display: flex; }
+.topbar .reader-back { flex: 0 1 auto; font: 500 14px var(--ui); color: var(--pencil); }
+.topbar .reader-back:hover { color: var(--heading); }
+.bar-title { font: 500 14px var(--ui); color: var(--heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The open papers, as tabs */
+.open-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-left: 6px; }
+.open-tabs::-webkit-scrollbar { display: none; }
+.tab { position: relative; display: inline-flex; align-items: center; gap: 7px; flex: 0 1 200px; min-width: 96px; max-width: 220px; height: 32px;
+  padding: 0 6px 0 10px; border-radius: 8px; color: var(--pencil); font: 500 13px var(--ui); text-decoration: none; }
+.tab span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab svg { flex: none; }
+.tab:hover { background: var(--raised); color: var(--graphite); }
+.tab.active { background: var(--selected); color: var(--heading); }
+.tab-x { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: none;
+  color: inherit; cursor: pointer; opacity: 0; flex: none; }
+.tab:hover .tab-x, .tab.active .tab-x { opacity: .7; }
+.tab-x:hover { opacity: 1; background: color-mix(in srgb, var(--pencil) 18%, transparent); }
+
+/* The page fills what the sidebar and the ask panel leave */
+.shell-main .container { max-width: 1080px; }
+
+/* Reading: the paper gets the whole window (the reader has its own bar) */
+body.reading { display: block; }
+body.reading .sidebar, body.reading .topbar { display: none; }
+
+/* The ask bar centres on the page, not the window */
+.lib-ask:not(.is-over) { left: calc(50% + var(--side-w) / 2); }
+body.lib-ask-docked .shell-main { margin-right: var(--lib-ask-w); transition: margin-right .25s ease; }
+
+/* Narrow: the sidebar slides over the page */
+@media (max-width: 899px) {
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; box-shadow: var(--shadow-pop); transition: transform .2s ease; }
+  body.side-hidden .sidebar { transform: translateX(-100%); padding-inline: 8px; }
+  body:not(.side-hidden) .side-show { display: none; }
+  .lib-ask:not(.is-over) { left: 50%; }
+  body.side-hidden { --side-w: 0px; }
+  :root { --side-w: 0px; }
+}
+@media (prefers-reduced-motion: reduce) { .sidebar, .tab { transition: none; } }

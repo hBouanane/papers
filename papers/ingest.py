@@ -124,10 +124,12 @@ def find_references(paper: dict) -> list[dict]:
     return [{**r, "external_id": ""} for r in llm.extract_references(references_section(paper["text"]))]
 
 
-def prepare_paper(paper_id: int) -> None:
-    """Have the AI read a paper ahead of time: key points, vocabulary, review questions and references,
-    each saved once. Steps that fail are left for later."""
-    if not providers.configured() or paper_id in PREPARING:
+def prepare_paper(paper_id: int, only: list[str] | None = None) -> None:
+    """Have the AI read a paper ahead of time: the parts set to "auto" in Settings (papers/parts.py), or just `only`
+    (a part asked for on the paper's page). Each is saved once; steps that fail are left for later."""
+    from papers import parts
+    wanted = set(only) if only is not None else set(parts.auto())
+    if not providers.configured() or paper_id in PREPARING or not wanted:
         return
     PREPARING.add(paper_id)
     PREPARE_ERRORS.pop(paper_id, None)
@@ -140,7 +142,7 @@ def prepare_paper(paper_id: int) -> None:
         ]
         for field, make in steps:
             paper = get_paper(paper_id)
-            if paper[field] is not None:
+            if paper[field] is not None or field not in wanted:
                 continue
             try:
                 if value := make(paper):
@@ -152,8 +154,31 @@ def prepare_paper(paper_id: int) -> None:
                 PREPARE_ERRORS.setdefault(paper_id, {})[field] = plain(str(getattr(e, "detail", "") or e))
             except Exception as e:  # anything else: say so too, and go on with the next part
                 PREPARE_ERRORS.setdefault(paper_id, {})[field] = plain(str(e))
+        if "guide" in wanted:
+            start_guide_if_none(paper_id)
     finally:
         PREPARING.discard(paper_id)
+
+
+def start_guide_if_none(paper_id: int) -> None:
+    """Start the in-depth guide on the server, unless the paper has one or one is being written."""
+    from papers.chat import jobs
+    from papers.chat import store as chat_store
+    paper = get_paper(paper_id)
+    if paper["text"] and not chat_store.guides_for(paper_id) and not jobs.running(paper_id):
+        jobs.start_guide(paper, "Write the in-depth guide to this paper.", "deep")
+
+
+def missing_parts(paper: dict) -> list[str]:
+    """The "auto" parts this paper doesn't have yet (and didn't fail at): made when it's opened."""
+    from papers import parts
+    out = [f for f in parts.auto() if f != "guide" and paper.get(f) is None and f not in PREPARE_ERRORS.get(paper["id"], {})]
+    if "guide" in parts.auto() and paper.get("text"):
+        from papers.chat import jobs
+        from papers.chat import store as chat_store
+        if not chat_store.guides_for(paper["id"]) and not jobs.running(paper["id"]) and not (jobs.last(paper["id"]) and jobs.last(paper["id"]).summary().get("error")):
+            out.append("guide")
+    return out
 
 
 _inbox_skipped: set[tuple] = set()  # files that aren't importable; don't retry until they change

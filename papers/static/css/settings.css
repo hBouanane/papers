@@ -2,7 +2,7 @@
 
 .tip { margin: -12px 0 24px; font-size: 15px; color: var(--pencil); }
 .lang-row { display: flex; gap: 8px; } .lang-row input { flex: 1; }
-#lang-form .label { display: block; font-weight: 700; margin-bottom: 6px; }
+#lang-form .label { display: block; font-weight: 600; margin-bottom: 6px; }
 
 /* Choosing the AI: one choice per way of reaching a model, then its model and key. */
 .choice { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-control); font-weight: 400; cursor: pointer; }
@@ -32,7 +32,7 @@
 .folder-preview pre { margin: 0; padding: 12px 14px; background: var(--raised); border-radius: var(--r-control); font-size: 13px; overflow-x: auto; }
 
 /* A checkbox with its label on one line (Settings > AI > More options). */
-label.check { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 700; cursor: pointer; }
+label.check { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; cursor: pointer; }
 label.check input { width: auto; margin: 0; }
 
 /* "Saved" beside a section's title for a moment: everything saves as you change it. */
@@ -71,7 +71,7 @@ label.check input { width: auto; margin: 0; }
 .ai-can { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-control); }
 .ai-can ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; flex: 1; min-width: 240px; font-size: 14px; }
 .ai-can li { display: flex; gap: 8px; align-items: flex-start; line-height: 20px; color: var(--graphite); }
-.ai-can-mark { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 800;
+.ai-can-mark { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 600;
   line-height: 1; margin-top: 1px; background: var(--line); color: var(--graphite); }
 .ai-can li.yes .ai-can-mark { background: var(--ink-fill); color: var(--on-ink, #fff); }
 .ai-can li.no .ai-can-mark { background: transparent; box-shadow: inset 0 0 0 1.5px var(--pencil); color: var(--pencil); }
@@ -96,7 +96,17 @@ input.secret:not(:placeholder-shown) { -webkit-text-security: disc; font-family:
 .spinner-inline { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink-tint); border-top-color: var(--ink);
   animation: ready-turn .8s linear infinite; vertical-align: -2px; }
 .ls-stored { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-soft); display: grid; gap: 6px; }
-.ls-stored .label { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pencil); }
+.ls-stored .label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--pencil); }
 .ls-stored-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 14px; }
-.ls-stored-row .tag { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--ink-tint); color: var(--ink); font-size: 11px; font-weight: 700; }
+.ls-stored-row .tag { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--ink-tint); color: var(--ink); font-size: 11px; font-weight: 600; }
 .ls-stored-row .link-button { margin-left: auto; font-size: 13px; }
+
+/* For each paper: one row per part, its three choices on the right */
+.parts { display: flex; flex-direction: column; margin-top: 10px; }
+.part-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.part-row:first-child { border-top: 0; }
+.part-text { display: grid; gap: 2px; min-width: 0; }
+.part-text strong { font: 500 14.5px var(--ui); color: var(--heading); }
+.part-text .hint { font-size: 13px; }
+.part-row .segmented { flex: none; }
+@media (max-width: 640px) { .part-row { flex-direction: column; align-items: flex-start; } }
