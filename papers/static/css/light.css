@@ -115,28 +115,27 @@ body.notes-open #toggle-notes { background: var(--selected); color: var(--headin
 .composer-send { width: 30px; height: 30px; }
 .lib-ask.is-over:not(.is-wide-bar) { flex-wrap: wrap; border-radius: 16px; padding: 10px 8px 8px 12px; height: auto; }
 .lib-ask input, .lib-ask input:focus, .lib-ask input:focus-visible { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none; }
-.sidebar .theme-switch { position: relative; }
+.sidebar .theme-switch { position: relative; inset: auto; margin: 0; flex: none; border-radius: 999px; }
+.sidebar .theme-switch .theme-thumb, .sidebar .theme-switch button { border-radius: 50%; }
 .lib-ask.is-over:not(.is-wide-bar) input { order: -1; flex: 1 0 100%; padding: 4px 2px 12px; }
 .lib-ask.is-over:not(.is-wide-bar) .lib-ask-ctx { order: 0; }
 .lib-ask.is-over:not(.is-wide-bar) .lib-ask-lead { order: 0; }
 .lib-ask.is-over:not(.is-wide-bar) .lib-ask-extra { order: 0; margin-left: auto; }
 
-/* ---------- A paper's notes page (components/notes-doc.js): a formatting bar, then the page ---------- */
-.nd { display: flex; flex-direction: column; }
-.nd-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 1px; padding: 6px; margin-bottom: 8px;
-  border-radius: 12px; background: var(--desk); box-shadow: 0 0 0 1px var(--line), 0 4px 14px -8px rgb(0 0 0 / .18); }
-.nd-style { width: auto; height: 28px; padding: 0 6px; border: 0; background: none; font: 500 13px var(--ui); color: var(--graphite); cursor: pointer; }
-.nd-tool { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--graphite); cursor: pointer; }
-.nd-tool:hover { background: var(--raised); color: var(--heading); }
-.nd:not(.is-pinned) .nd-bar { opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .18s, transform .18s; }
-.nd:not(.is-pinned):hover .nd-bar, .nd:not(.is-pinned):focus-within .nd-bar { opacity: 1; transform: none; pointer-events: auto; }
-.nd-pin[aria-pressed="true"] { color: var(--ink); background: var(--ink-tint); }
-.nd-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--line); }
-.nd-saved { margin-left: auto; padding: 0 6px; font: 12px var(--ui); }
-.nd-page { min-height: 220px; padding: 6px 4px 24px; outline: none; font-size: 16px; line-height: 1.65; }
+/* ---------- A paper's notes page (components/notes-doc.js): a clean page; the bar floats over selected text ---------- */
+.nd { position: relative; display: flex; flex-direction: column; }
+.nd-bar { position: fixed; z-index: 60; display: flex; align-items: center; gap: 1px; padding: 4px; border-radius: 12px;
+  background: var(--pop); color: var(--on-pop); box-shadow: var(--shadow-pop); animation: pane-in .12s ease-out; }
+.nd-bar .nd-tool { color: var(--on-pop) !important; width: 30px; min-width: 30px; height: 30px; }
+.nd-bar .nd-tool:hover { background: color-mix(in srgb, var(--on-pop) 16%, transparent) !important; color: var(--on-pop) !important; }
+.nd-style { width: auto; height: 30px; padding: 0 6px; border: 0 !important; border-radius: 8px; background: none; font: 500 13px var(--ui); color: var(--on-pop); cursor: pointer; box-shadow: none !important; }
+.nd-style option { color: initial; }
+.nd-sep { width: 1px; height: 18px; margin: 0 3px; background: color-mix(in srgb, var(--on-pop) 25%, transparent); }
+.nd-saved { position: absolute; top: 0; right: 0; font: 12px var(--ui); }
+.nd-page { min-height: 260px; padding: 8px 2px 32px; outline: none; font-size: 16px; line-height: 1.7; }
 .nd-page:empty::before { content: attr(data-placeholder); color: var(--pencil); }
-.nd-page h2 { font: 600 20px/1.3 var(--ui); margin: 18px 0 6px; letter-spacing: -.01em; }
-.nd-page h3 { font: 600 16px/1.35 var(--ui); margin: 14px 0 4px; }
+.nd-page h2 { font: 600 22px/1.3 var(--ui); margin: 20px 0 6px; letter-spacing: -.015em; }
+.nd-page h3 { font: 600 17px/1.35 var(--ui); margin: 16px 0 4px; }
 .nd-page blockquote { margin: 8px 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--line); color: var(--graphite); }
 .nd-page pre { padding: 10px 12px; border-radius: 8px; background: var(--raised); font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
 .notes-list-head { margin: 22px 0 8px; font: 500 12.5px var(--ui); color: var(--pencil); letter-spacing: 0; }
@@ -156,3 +155,14 @@ body.notes-open #toggle-notes { background: var(--selected); color: var(--headin
 .guide-ask { background: var(--desk); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 10px 28px -12px rgb(0 0 0 / .25); }
 .guide-ask:focus-within { border-color: color-mix(in srgb, var(--ink) 45%, var(--line)); box-shadow: 0 0 0 3px var(--ink-tint), 0 10px 28px -12px rgb(0 0 0 / .25); }
 .guide-ask input, .guide-ask input:focus, .guide-ask input:focus-visible { border: 0 !important; box-shadow: none !important; background: transparent !important; outline: none; }
+/* ---------- One icon button everywhere: a round hover, the same size, the same colours ---------- */
+:is(.icon-button, .tool-btn, .side-btn, .lib-ask-tool, .reader-tab-add, .nd-tool, .hl-tool-btn, .guide-ask-new, .lib-ask-chat-x, .cmp-th-tools button, .tab-x):not(.zoom-value) {
+  width: 32px; min-width: 32px; height: 32px; padding: 0; border-radius: 50% !important; display: inline-grid; place-items: center;
+  color: var(--graphite); background: transparent; transition: background .12s, color .12s; }
+:is(.icon-button, .tool-btn, .side-btn, .lib-ask-tool, .reader-tab-add, .nd-tool, .hl-tool-btn, .guide-ask-new, .lib-ask-chat-x, .cmp-th-tools button, .tab-x):not(.zoom-value):hover {
+  background: var(--raised); color: var(--heading); }
+:is(.side-btn.small, .tab-x, .cmp-th-tools button, .lib-ask-chat-x) { width: 22px; min-width: 22px; height: 22px; }
+.tool-btn.zoom-value { border-radius: 999px; padding: 0 8px; }
+/* The "show the sidebar" buttons are only for narrow screens, where the sidebar slides away */
+.reader-tabs .side-show.tool-btn, .topbar .side-show.side-btn { display: none; }
+@media (max-width: 899px) { body.side-hidden .reader-tabs .side-show.tool-btn, body.side-hidden .topbar .side-show.side-btn { display: inline-grid; } }

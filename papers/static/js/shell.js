@@ -49,12 +49,23 @@ export function initShell() {
     if (x) { e.preventDefault(); closeTab(Number(x.dataset.tabClose)); }
   });
   if (innerWidth < 900) document.body.classList.add("side-hidden");
+  // Icons only: pointing at the sidebar opens it wide for a moment (after a short pause, so passing over it doesn't).
+  // Just shrunk with the mouse still on it: it stays shrunk until the mouse leaves and comes back.
+  let peekTimer = 0;
+  side.addEventListener("mouseenter", () => {
+    if (!document.body.classList.contains("side-rail") || settling) return;
+    peekTimer = setTimeout(() => document.body.classList.add("side-peek"), 140);
+  });
+  side.addEventListener("mouseleave", () => { clearTimeout(peekTimer); settling = false; document.body.classList.remove("side-peek"); });
   drawTabs();
 }
 
 // The sidebar: "full", or "rail" (icons only; pointing at it opens it wide over the page for a moment). Its icon
 // switches between them. On a narrow screen it slides over the page instead, and closes after a pick.
+let settling = false; // shrunk with the mouse on it: no peeking until it leaves
 function setMode(mode, remember = true) {
+  if (mode === "rail" && remember) settling = true;
+  document.body.classList.remove("side-peek");
   document.body.classList.toggle("side-rail", mode === "rail");
   const t = document.querySelector("[data-side-toggle]");
   if (t) t.title = mode === "rail" ? "Keep the sidebar open" : "Shrink the sidebar to icons";

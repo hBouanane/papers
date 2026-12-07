@@ -1,5 +1,6 @@
-// A paper's notes page: one document you write freely beside the paper, with a small formatting bar like a notes
-// app (text style, undo and redo, bold, italic, underline, strikethrough, highlight, link, lists, code, quote).
+// A paper's notes page, like a Notion page: a clean page you write on freely. Select some text and a small bar floats
+// above it (text style, bold, italic, underline, strikethrough, highlight, link, lists, code, quote); undo and redo
+// are Ctrl+Z and Ctrl+Y.
 // Saved as you type (a moment after you stop); its text is searched by Recall and Ask too (papers/routes/notes.py).
 //
 //   notesDoc(box, paperId)   draws it in box; returns { destroy }
@@ -26,9 +27,6 @@ export function clean(html) {
 }
 
 const TOOLS = [
-  ["undo", "Undo (Ctrl+Z)", () => document.execCommand("undo")],
-  ["redo", "Redo (Ctrl+Y)", () => document.execCommand("redo")],
-  null,
   ["bold", "Bold (Ctrl+B)", () => document.execCommand("bold")],
   ["italic", "Italic (Ctrl+I)", () => document.execCommand("italic")],
   ["underline", "Underline (Ctrl+U)", () => document.execCommand("underline")],
@@ -47,28 +45,24 @@ const TOOLS = [
 
 export function notesDoc(box, paperId) {
   box.innerHTML = `<div class="nd">
-    <div class="nd-bar" role="toolbar" aria-label="Formatting">
-      <select class="nd-style" aria-label="Text style" title="Text style">
-        <option value="P">Text</option><option value="H2">Heading</option><option value="H3">Subheading</option></select>
-      ${TOOLS.map((t, i) => (t ? `<button type="button" class="nd-tool" data-tool="${i}" title="${esc(t[1])}" aria-label="${esc(t[1])}">${icon(t[0], 16)}</button>`
-        : `<span class="nd-sep" aria-hidden="true"></span>`)).join("")}
-      <span class="nd-saved faint" role="status"></span>
-      <button type="button" class="nd-tool nd-pin" aria-pressed="false" title="Keep this bar shown" aria-label="Keep this bar shown">${icon("panel", 15)}</button>
-    </div>
     <div class="nd-page guide-doc" contenteditable="true" spellcheck="true" aria-label="Your notes on this paper"
-      data-placeholder="Your notes on this paper: what it says, what you think, what to check…"></div>
+      data-placeholder="Write your notes… Select text to format it."></div>
+    <span class="nd-saved faint" role="status"></span>
   </div>`;
-  // The bar shows when you point at the notes (or type in them); pinned, it stays.
-  const nd = box.querySelector(".nd"), pin = box.querySelector(".nd-pin");
-  const setPinned = (on) => { nd.classList.toggle("is-pinned", on); pin.setAttribute("aria-pressed", String(on)); pin.title = on ? "Hide this bar until you point at the notes" : "Keep this bar shown"; };
-  try { setPinned(localStorage.getItem("papers.notesBar") !== "auto"); } catch { setPinned(true); }
-  pin.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const on = !nd.classList.contains("is-pinned");
-    setPinned(on);
-    try { localStorage.setItem("papers.notesBar", on ? "pinned" : "auto"); } catch { /* this visit */ }
-  });
-  const page = box.querySelector(".nd-page"), saved = box.querySelector(".nd-saved"), style = box.querySelector(".nd-style");
+  const page = box.querySelector(".nd-page"), saved = box.querySelector(".nd-saved");
+  // The floating bar, kept on <body> so the panel's edges don't cut it off.
+  const bar = document.createElement("div");
+  bar.className = "nd-bar";
+  bar.setAttribute("role", "toolbar");
+  bar.setAttribute("aria-label", "Formatting");
+  bar.hidden = true;
+  bar.innerHTML = `<select class="nd-style" aria-label="Text style" title="Text style">
+      <option value="P">Text</option><option value="H2">Heading</option><option value="H3">Subheading</option></select>
+    <span class="nd-sep" aria-hidden="true"></span>
+    ${TOOLS.map((t, i) => (t ? `<button type="button" class="nd-tool" data-tool="${i}" title="${esc(t[1])}" aria-label="${esc(t[1])}">${icon(t[0], 15)}</button>`
+      : `<span class="nd-sep" aria-hidden="true"></span>`)).join("")}`;
+  document.body.append(bar);
+  const style = bar.querySelector(".nd-style");
   document.execCommand("defaultParagraphSeparator", false, "p");
   let timer = 0, last = "";
   api(`/papers/${paperId}/notes-doc`).then(({ html }) => { last = html; page.innerHTML = clean(html); }).catch(() => {});
@@ -81,21 +75,47 @@ export function notesDoc(box, paperId) {
   };
   page.addEventListener("input", () => { clearTimeout(timer); saved.textContent = ""; timer = setTimeout(save, 800); });
   page.addEventListener("blur", save);
-  box.querySelector(".nd-bar").addEventListener("mousedown", (e) => { if (e.target.closest(".nd-tool")) e.preventDefault(); }); // keep the selection
-  box.querySelector(".nd-bar").addEventListener("click", (e) => {
+  bar.addEventListener("mousedown", (e) => { if (!e.target.closest("select")) e.preventDefault(); }); // keep the selection
+  bar.addEventListener("click", (e) => {
     const b = e.target.closest("[data-tool]");
     if (!b) return;
-    page.focus();
     TOOLS[b.dataset.tool][2]();
     page.dispatchEvent(new Event("input"));
+    place();
   });
-  style.addEventListener("change", () => { page.focus(); document.execCommand("formatBlock", false, style.value); page.dispatchEvent(new Event("input")); });
-  // The style box follows where you are (a heading shows "Heading")
-  const follow = () => {
-    if (!page.contains(document.getSelection()?.anchorNode)) return;
+  let kept = null; // the selection, while the style box has the focus
+  style.addEventListener("focus", () => { const sel = document.getSelection(); kept = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null; });
+  style.addEventListener("change", () => {
+    page.focus();
+    if (kept) { const sel = document.getSelection(); sel.removeAllRanges(); sel.addRange(kept); }
+    document.execCommand("formatBlock", false, style.value);
+    page.dispatchEvent(new Event("input"));
+  });
+  // Show the bar above the selected text, while some is selected in the page.
+  const place = () => {
+    if (!page.isConnected) return api_.destroy(); // the page went away (another tab, another page): tidy up
+    const sel = document.getSelection();
+    if (document.activeElement === style) return;
+    if (!sel.rangeCount || sel.isCollapsed || !page.contains(sel.anchorNode)) { bar.hidden = true; return; }
+    const r = sel.getRangeAt(0).getBoundingClientRect();
+    if (!r.width && !r.height) { bar.hidden = true; return; }
+    bar.hidden = false;
+    const w = bar.offsetWidth, h = bar.offsetHeight;
+    bar.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+    bar.style.top = `${r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8}px`;
     const v = (document.queryCommandValue("formatBlock") || "p").toUpperCase();
     style.value = ["H2", "H3"].includes(v) ? v : "P";
   };
-  document.addEventListener("selectionchange", follow);
-  return { destroy() { clearTimeout(timer); save(); document.removeEventListener("selectionchange", follow); } };
+  document.addEventListener("selectionchange", place);
+  const hide = () => { bar.hidden = true; };
+  addEventListener("scroll", hide, true);
+  const api_ = {
+    destroy() {
+      clearTimeout(timer); save();
+      document.removeEventListener("selectionchange", place);
+      removeEventListener("scroll", hide, true);
+      bar.remove();
+    },
+  };
+  return api_;
 }

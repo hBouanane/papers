@@ -66,9 +66,15 @@ body.reading { --rx: calc(var(--side-w) + 8px); --ry: 8px; }
 body.reading .reader-bar { left: var(--rx); right: var(--ry); top: var(--ry); border-radius: 12px 12px 0 0; }
 body.reading .reader-scroll { left: var(--rx); right: var(--ry); top: calc(var(--reader-top, 96px) + var(--ry)); }
 body.reading .notes { top: var(--ry); right: var(--ry); border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }
+/* Open beside the paper: one sheet, the panel joined to the paper by a single line */
 @media (min-width: 1100px) {
-  body.reading.notes-open .reader-scroll, body.reading.notes-open .reader-bar { right: calc(var(--panel-w, 420px) + var(--ry) * 2); }
+  body.reading.notes-open .reader-scroll, body.reading.notes-open .reader-bar { right: calc(var(--panel-w, 420px) + var(--ry)); }
+  body.reading.notes-open .reader-bar { border-top-right-radius: 0; }
+  body.reading.notes-open .notes { border-left-color: var(--line-soft); border-radius: 0 12px 0 0; box-shadow: none; }
 }
+/* The panel has its own close button: the one in the tabs row only opens it */
+body.notes-open #toggle-notes { display: none; }
+.lib-ask.is-over .lib-ask-panel { display: none; }
 body.reading .reader-route { left: calc(var(--rx) + 16px); top: calc(var(--reader-top, 96px) + var(--ry) + 14px); }
 body.reading .guide-ask, body.reading .finish-card { margin-left: calc(var(--side-w) / 2); }
 @media (max-width: 899px) { body.reading { --rx: 0px; --ry: 0px; } }
@@ -105,14 +111,14 @@ body.side-rail { --side-w: 56px; }
   body.side-rail .sidebar { position: fixed; left: 0; top: 0; bottom: 0; height: auto; width: 56px; z-index: 45;
     transition: width .18s ease .12s, box-shadow .18s ease .12s; }
   body.side-rail .shell-main { margin-left: 64px; }
-  body.side-rail .sidebar:hover { width: 236px; box-shadow: 8px 0 30px -12px rgb(0 0 0 / .25); border-right: 1px solid var(--line); }
-  body.side-rail .sidebar:not(:hover) .wordmark, body.side-rail .sidebar:not(:hover) .side-nav span,
-  body.side-rail .sidebar:not(:hover) .side-goals span, body.side-rail .sidebar:not(:hover) .side-bottom > a span,
-  body.side-rail .sidebar:not(:hover) .side-label, body.side-rail .sidebar:not(:hover) .side-none,
-  body.side-rail .sidebar:not(:hover) .theme-switch { display: none; }
-  body.side-rail .sidebar:not(:hover) .side-top { justify-content: center; padding: 2px 0 6px; }
-  body.side-rail .sidebar:not(:hover) :is(.side-nav a, .side-goals a, .side-bottom > a) { justify-content: center; padding: 8px 0; }
-  body.side-rail .sidebar:not(:hover) .side-group { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+  body.side-rail.side-peek .sidebar { width: 236px; box-shadow: 8px 0 30px -12px rgb(0 0 0 / .25); border-right: 1px solid var(--line); }
+  body.side-rail:not(.side-peek) .sidebar .wordmark, body.side-rail:not(.side-peek) .sidebar .side-nav span,
+  body.side-rail:not(.side-peek) .sidebar .side-goals span, body.side-rail:not(.side-peek) .sidebar .side-bottom > a span,
+  body.side-rail:not(.side-peek) .sidebar .side-label, body.side-rail:not(.side-peek) .sidebar .side-none,
+  body.side-rail:not(.side-peek) .sidebar .theme-switch { display: none; }
+  body.side-rail:not(.side-peek) .sidebar .side-top { justify-content: center; padding: 2px 0 6px; }
+  body.side-rail:not(.side-peek) .sidebar :is(.side-nav a, .side-goals a, .side-bottom > a) { justify-content: center; padding: 8px 0; }
+  body.side-rail:not(.side-peek) .sidebar .side-group { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
   body.side-rail .side-toggle { color: var(--ink); }
 }
 .side-chats { margin-top: 18px; }
