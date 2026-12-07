@@ -5,7 +5,8 @@ import { api, renderVocab, toast } from "../../core.js";
 
 const WIDTH_KEY = "papers.panelWidth";
 const MIN = 340;
-const maxWidth = () => Math.max(MIN, innerWidth - 320); // the paper keeps at least this much
+// the paper keeps at least 440px beside the sidebar (shell.css narrows the panel further when the notes page is open too)
+const maxWidth = () => Math.max(MIN, innerWidth - (document.getElementById("sidebar")?.offsetWidth || 0) - 460);
 // At first, a split screen on a wide screen: the paper (or the guide) and the conversation side by side.
 const firstWidth = () => (innerWidth >= 1100 ? Math.round(innerWidth * 0.42) : 420);
 const savedWidth = () => { try { return Number(localStorage.getItem(WIDTH_KEY)) || firstWidth(); } catch { return firstWidth(); } };
