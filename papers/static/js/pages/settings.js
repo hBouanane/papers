@@ -30,18 +30,13 @@ const KEY_PAGES = {
 // What each provider needs, in a sentence or two.
 function aboutProvider(p, s) {
   const link = (host) => `<a href="https://${host}" target="_blank" rel="noopener">${host}</a>`;
-  if (p.id === "claude-plan") return `Runs Claude Code on this computer, signed in with your Claude account; usage counts toward your plan.
-    ${s.claude_binary ? `Found it at <code>${esc(s.claude_binary)}</code>.` : `Install it from ${link("claude.com/claude-code")}.`}
-    First time: in a terminal run <code>claude</code>, type <code>/login</code> and sign in. For your own use only.`;
-  if (p.id === "chatgpt-plan") return `Runs OpenAI's Codex on this computer, signed in with your ChatGPT account; usage counts toward your plan.
-    ${s.codex_binary ? `Found it at <code>${esc(s.codex_binary)}</code>.` : `Install it with <code>npm install -g @openai/codex</code>.`}
-    First time: in a terminal run <code>codex login</code>. Answers arrive all at once rather than word by word. For your own use only.`;
-  if (p.group === "key") return `Paid per use. Get a key at ${link(KEY_PAGES[p.id])}${p.id === "gemini" ? " (it has a free tier)" : ""}, paste it below,
-    then List models and pick one.`;
-  if (p.group === "local") return `Free and private: the model runs on this computer and nothing leaves it. Install
-    ${p.id === "ollama" ? link("ollama.com") : link("lmstudio.ai")}, download a model in it and keep it running, then List models.`;
-  return `Any server that speaks the OpenAI chat API: DeepSeek, Together, xAI, vLLM, llama.cpp, a company gateway.
-    Give its address (it usually ends in <code>/v1</code>), its API key if it needs one, then List models.`;
+  if (p.id === "claude-plan") return `Through Claude Code, signed in with your Claude account. ${s.claude_binary ? "Found on this computer."
+    : `Install it from ${link("claude.com/claude-code")}, then run <code>claude</code> and <code>/login</code> once.`}`;
+  if (p.id === "chatgpt-plan") return `Through Codex, signed in with your ChatGPT account. ${s.codex_binary ? "Found on this computer."
+    : `Install it (<code>npm install -g @openai/codex</code>), then run <code>codex login</code> once.`}`;
+  if (p.group === "key") return `Get a key at ${link(KEY_PAGES[p.id])}${p.id === "gemini" ? " (free tier)" : ""}, paste it, then pick a model.`;
+  if (p.group === "local") return `Free and private. Install ${p.id === "ollama" ? link("ollama.com") : link("lmstudio.ai")}, get a model, keep it running.`;
+  return `Any OpenAI-compatible server: its address (ending in <code>/v1</code>) and key if it needs one.`;
 }
 
 
@@ -61,20 +56,16 @@ export async function settingsPage(stale) {
     <div class="page-head"><h1 class="page-title">Settings</h1></div>
     <p class="tip">Changes are saved as you make them.</p>
     <form class="sheet form" id="name-form">
-      ${head("Your name")}
-      <p class="hint">The Library greets you with it. Leave it empty for just "Good morning".</p>
-      <label for="name">Name</label>
-      <input id="name" value="${esc(s.name)}" autocomplete="given-name" maxlength="60">
-    </form>
-    <form class="sheet form" id="lang-form">
-      ${head("Your language")}
-      <p class="hint">If English isn't your first language, say which one is. Translate (when you select text in a paper)
-        uses it, and new vocabulary lists include a translation for each word.</p>
-      <span class="label" id="lang-label">First language</span>
-      <div id="lang" aria-labelledby="lang-label"></div>
+      ${head("You")}
+      <div class="set-row"><label for="name">Name</label>
+        <div><input id="name" value="${esc(s.name)}" autocomplete="given-name" maxlength="60" placeholder="For the greeting"></div></div>
+      <div class="set-row" id="lang-form"><span class="label" id="lang-label">First language</span>
+        <div><div id="lang" aria-labelledby="lang-label"></div><p class="hint">For translations and word meanings.</p></div></div>
     </form>
     <form class="sheet form" id="ai-form">
-      ${head("AI model")}
+      ${head("AI")}
+      <p class="hint">Two jobs, each set up the same way: which model writes the answers, and which finds passages by meaning.</p>
+      <h3 class="ai-sub">Writes answers</h3>
       <div class="ai-state" id="ai-state"></div>
       <label for="ai-provider">Provider</label>
       <select id="ai-provider">${AI_GROUPS.map(([group, label]) => `<optgroup label="${label}">${s.providers.filter((p) => p.group === group)
@@ -105,25 +96,21 @@ export async function settingsPage(stale) {
         </select>
         <p class="hint">Models with a small memory can't read a whole paper at once; they get its beginning.</p>
       </details>
-      <div class="check-row"><button type="button" class="button" id="ai-test">Check it works</button>
-        <p id="ai-status" class="hint" role="status">Sends one short question to the model and shows its answer.</p></div>
+      <div class="check-row"><button type="button" class="button secondary small" id="ai-test">Check it works</button>
+        <p id="ai-status" class="hint" role="status"></p></div>
+      <h3 class="ai-sub" id="library-search">Finds passages by meaning <span class="faint">(optional)</span></h3>
+      <div id="ls-box"></div>
     </form>
     <form class="sheet form" id="features-form">
       ${head("What the AI can do")}
-      <p class="hint">In a paper's chat, <strong>Quick</strong> answers at once from the paper. <strong>Deep</strong> lets the AI
-        work in steps: search the paper, read a section, look at a figure, check your library, and save notes or highlights
-        for you (each with Undo). Deep needs a model that can use tools.</p>
+      <p class="hint"><strong>Deep</strong> mode works in steps (searches, reads, looks at figures, saves notes) and needs a model that uses tools.</p>
       <div class="ai-can" id="ai-can"></div>
-      ${toggle("ai-vision", s.ai_vision, "Look at figures",
-        "In Deep mode the AI can see the paper's figures and charts, and point at parts of them. Claude always can; for other providers the check above finds out and sets this for you (most free and small local models can't).")}
-      ${toggle("ai-pages", s.ai_pages, "Interactive pages",
-        "Besides its built-in charts and widgets, let the AI write a small interactive page when an idea is easier to play with than to read. It runs in a sealed frame: no access to the app, your files or the internet.")}
+      ${toggle("ai-vision", s.ai_vision, "Look at figures", "See the paper's figures and point at their parts.")}
+      ${toggle("ai-pages", s.ai_pages, "Interactive pages", "Let the AI write a small interactive page, in a sealed frame.")}
     </form>
     <form class="sheet form" id="search-form">
       ${head("Finding papers")}
-      <p class="hint">Goals and roadmaps search <strong>Semantic Scholar</strong>, and <strong>OpenAlex</strong> when it's busy.
-        Both work without a key, but then they're shared with everyone and often say "too many requests". A free key of your
-        own makes searches reliable. Keys are kept in ${esc(s.keys_where)}.</p>
+      <p class="hint">Goals search Semantic Scholar and OpenAlex. They work without keys; a free key of your own avoids "too many requests".</p>
       ${[["semanticscholar", "Semantic Scholar key", "semanticscholar.org/product/api", "Free; you get it by email. Allows about one search a second."],
          ["openalex", "OpenAlex key", "openalex.org/settings/api", "Free; about 1,000 searches a day."]].map(([name, label, page, note]) => `
       <div class="ai-field"><label for="key-${name}">${label} <span class="faint">(optional)</span></label>
@@ -136,7 +123,7 @@ export async function settingsPage(stale) {
     <form class="sheet form" id="storage-form">
       ${head("Where everything is kept")}
       <h3>Data folder</h3>
-      <p class="hint">Everything Papers knows lives in this one folder (${esc(store.data_source_text)}). Back it up to keep your library safe.</p>
+      <p class="hint">Everything Papers knows is in this folder. Back it up to keep your library safe.</p>
       <div class="folder-row"><input id="data-dir" value="${esc(store.data_dir)}" readonly spellcheck="false">
         <button type="button" class="button secondary" id="data-copy">Copy</button>
         ${store.can_move ? `<button type="button" class="button secondary" id="data-move">Move…</button>` : ""}</div>
@@ -144,12 +131,9 @@ export async function settingsPage(stale) {
         <td class="num">${bytes(p.bytes)}</td></tr>`).join("")}</table>
       <p class="hint">API keys are not in this folder: they're kept in ${esc(store.keys_where)}.</p>
       <h3>Library folder <span class="faint">(optional)</span></h3>
-      <p class="hint">A copy of your library you can browse: each goal gets a folder, each paper its PDF plus a Markdown
-        notes file with key points, explanations, quiz and links to related papers. The notes open in any Markdown app, and
-        in Obsidian the links between papers show up as a graph.</p>
+      <p class="hint">A browsable copy: a folder per goal, each paper's PDF and a Markdown notes file (Obsidian shows the links as a graph).</p>
       <div class="folder-row"><input id="folder" value="${esc(s.library_dir)}" placeholder="${esc(s.suggested)}" spellcheck="false">
         <button type="button" class="button secondary" id="folder-choose">Choose…</button></div>
-      <p class="hint">Choose a folder, or type a full path and press Enter (it's created if it doesn't exist). Empty it to stop keeping a copy.</p>
       <div id="folder-status"></div>
     </form></div>`;
   const q = (sel) => app.querySelector(sel);
@@ -163,6 +147,10 @@ export async function settingsPage(stale) {
   };
   // Enter in a field saves it rather than submitting the page.
   app.querySelectorAll("form").forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); document.activeElement?.blur?.(); }));
+  // Search by meaning: set up like the model above it (components/library-search-settings.js)
+  import("../components/library-search-settings.js").then(({ drawLibrarySearch }) =>
+    drawLibrarySearch(q("#ls-box"), (note) => saved("#ai-form", note)));
+  if (location.hash === "#library-search") q("#library-search")?.scrollIntoView({ block: "start" });
 
   // ----- Name and language -----
   q("#name").onchange = async (e) => {
@@ -173,7 +161,7 @@ export async function settingsPage(stale) {
     options: LANGUAGES, value: s.language, placeholder: "English only", allowCustom: true,
     onPick: async (language) => {
       const r = await api("/settings", { method: "PUT", json: { language } });
-      saved("#lang-form", r.language ? `Translations in ${r.language}` : "Translations off");
+      saved("#name-form", r.language ? `Translations in ${r.language}` : "Translations off");
     },
   });
 
@@ -229,7 +217,7 @@ export async function settingsPage(stale) {
   const put = async (json, note = "Saved") => {
     ai = await api("/settings", { method: "PUT", json });
     saved("#ai-form", note);
-    say("Sends one short question to the model and shows its answer.");
+    say("");
     return ai;
   };
   // Picking a provider switches to it at once; its own key and model come back as you left them.

@@ -80,3 +80,13 @@ label.check input { width: auto; margin: 0; }
 
 /* The API key: a plain text field shown as dots, so password managers don't fill it with a saved password */
 input.secret:not(:placeholder-shown) { -webkit-text-security: disc; font-family: var(--mono, monospace); letter-spacing: 1px; }
+
+/* One shape for everything: a label on the left, the control on the right; a short hint under it. */
+.set-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 16px; align-items: start; padding: 6px 0; }
+.set-row > label, .set-row > .label { margin: 9px 0 0; }
+.set-row .hint { margin: 4px 0 0; }
+@media (max-width: 600px) { .set-row { grid-template-columns: 1fr; } .set-row > label, .set-row > .label { margin: 0; } }
+/* The AI's two jobs, each set up the same way */
+.ai-sub { margin: 22px 0 8px; padding-top: 18px; border-top: 1px solid var(--line-soft); font-size: 15px; color: var(--heading); }
+#ai-form > .hint + .ai-sub { margin-top: 8px; padding-top: 0; border-top: 0; }
+.ls-rebuild { display: inline-block; margin-top: 10px; font-size: 13px; }

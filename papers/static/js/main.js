@@ -1,4 +1,5 @@
 import { addFromLink, app, currentGoal, esc, go, looksLikePaperLink, noteVisit, setBar, showShortcuts, toast, uploadPdfs } from "./core.js";
+import { askBarFor, askContext, initAskBar } from "./components/library-ask.js";
 import { goalPage, goalsPage } from "./pages/goals.js";
 import { libraryPage } from "./pages/library.js";
 import { mapPage } from "./pages/map.js";
@@ -45,6 +46,9 @@ async function render() {
   // A page can bail out if the user navigated away while it was loading.
   const stale = () => id !== renderId;
   window.scrollTo(0, 0);
+  // The ask bar goes everywhere (not in the reader, which has its own); each page tells it what it's about.
+  askContext(null);
+  askBarFor(path);
   try {
     cleanup = (await page(...params, stale)) || null;
   } catch (e) {
@@ -69,6 +73,7 @@ document.addEventListener("click", (e) => {
 try { new EventSource("/api/app/presence"); } catch { /* an old browser: Papers just keeps running */ }
 window.addEventListener("popstate", render);
 window.addEventListener("route", render);
+initAskBar();
 render();
 
 // ---------- Capture from anywhere ----------

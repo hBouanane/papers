@@ -255,3 +255,17 @@ body.panel-resizing .notes, body.panel-resizing .reader-scroll, body.panel-resiz
 @keyframes caret { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .caret { animation: none; opacity: .6; } }
 
+
+/* Where you are (route.js): floating at the top left, under the bar, in the margin beside the page; the bottom of
+   the page is the ask box's. It steps back when you read on and comes back when you point at it. */
+/* just text, floating, on one line (the title cut with … when it's long) */
+.reader-route { top: 80px; bottom: auto; left: 22px; transform: none; display: flex; flex-wrap: nowrap; align-items: baseline; gap: 6px; width: auto;
+  max-width: 220px; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none;
+  backdrop-filter: none; white-space: nowrap; font-size: 13px; opacity: .75; transition: opacity .25s; }
+.reader-route:hover { opacity: 1; }
+.reader-route > * { flex-shrink: 0; }
+.reader-route > span[aria-hidden] { color: var(--pencil); }
+.reader-route a[data-origin] { color: var(--pencil); }
+.reader-route a.route-paper { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--graphite); font-weight: 700; }
+@media (max-width: 1240px) { .reader-route { display: none; } } /* no margin to float in: the back arrow in the bar is there */
+body.notes-open .reader-route { display: none; }

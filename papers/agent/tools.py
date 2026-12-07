@@ -298,10 +298,21 @@ def compared(steps: list[dict]) -> set[tuple[int, int, str]]:
 
 
 def search_library(paper: dict, idea: str) -> Result:
-    found = [c for c in index.candidates(idea, limit=6) if c["id"] != paper["id"]]
-    if not found:
-        return Result("No other paper in the library matches.", f"Searched your library for “{idea}”")
-    body = "\n\n".join(f"{c['title']}: {c.get('snippet') or c.get('abstract', '')[:300]}" for c in found)
+    """The passages in the reader's other papers about an idea (papers/rag/: keywords, and meaning when it's on)."""
+    from papers.rag import search
+    with db.connect() as conn:
+        others = [r["id"] for r in conn.execute("select id from papers where id != ?", (paper["id"],))]
+    found = search.search(idea, limit=6, per_paper=2, paper_ids=others)["passages"] if others else []
+    if not found:  # passages not made yet (an old library still being indexed): the papers' own index
+        hits = [c for c in index.candidates(idea, limit=6) if c["id"] != paper["id"]]
+        if not hits:
+            return Result("No other paper in the library matches.", f"Searched your library for “{idea}”")
+        return Result("\n\n".join(f"{c['title']}: {c.get('snippet') or c.get('abstract', '')[:300]}" for c in hits),
+                      f"Searched your library for “{idea}”")
+    def where(p: dict) -> str:
+        page = f", page {p['page']}" if p["page"] else ""
+        return f"{p['title']} ({p['year'] or 'n.d.'}){page}"
+    body = "\n\n".join(f"{where(p)}:\n{p['text']}" for p in found)
     return Result(body, f"Searched your library for “{idea}”")
 
 

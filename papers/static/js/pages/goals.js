@@ -6,6 +6,7 @@ import { coverFan, looseCard, paperCard, plural, shorten } from "./shared.js";
 import { sampleCover } from "./welcome.js";
 import { editRoadmap, importRoadmap, shareRoadmap } from "./roadmap-editor.js";
 import { icon } from "../icons.js";
+import { askContext } from "../components/library-ask.js";
 
 // ---------- Goals ----------
 // Goals to start from, for a first goal.
@@ -147,6 +148,7 @@ export async function goalPage(id, stale) {
   const goal = goals.find((g) => g.id === id);
   if (!goal) throw new Error("This goal doesn't exist. It may have been removed.");
   setBar({ back: { href: "/goals", label: "Goals" }, title: goal.goal });
+  if (papers.length) askContext({ label: goal.goal, paper_ids: papers.map((x) => x.id), kind: "goal" }); // asks about its papers
 
   const byId = new Map(all.map((p) => [p.id, p]));
   let mineShown = PAGE;

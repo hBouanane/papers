@@ -4,6 +4,8 @@ import { api, app, busy, cameFrom, cite, esc, go, loading, pct, progressBar, ren
 import { cover, drawCovers, forgetCover } from "../covers.js";
 import { bindNotesList, noteStore } from "../notes.js";
 import { linkFigures, renderFigures, showFigure } from "./figures.js";
+import { askContext } from "../components/library-ask.js";
+import { icon } from "../icons.js";
 import { celebrate, minutes } from "./shared.js";
 import { confirmAction } from "../components/confirm.js";
 
@@ -28,6 +30,7 @@ export async function paperPage(id, stale, tab = "overview") {
     : /^\/papers\/\d+$/.test(from) ? { href: from, label: "the previous paper" }
     : { href: "/", label: "Library" };
   setBar({ back, title: p.title });
+  askContext({ label: p.title, paper_ids: [p.id], kind: "paper" }); // the ask bar asks about this paper
 
   app.innerHTML = `<div class="container page">
     <header class="paper-header" id="header">
@@ -186,6 +189,23 @@ export async function paperPage(id, stale, tab = "overview") {
       const g = goals.find((x) => String(x.id) === (t.dataset.addGoal || t.dataset.outGoal));
       toast(t.dataset.addGoal ? `Added to "${g.goal}".` : `Taken out of "${g.goal}". It's still in your library.`);
     });
+  });
+  // A new goal, right here: made, and this paper put in it, without leaving the page.
+  app.querySelector("#paper-goals").addEventListener("submit", async (e) => {
+    const form = e.target.closest(".new-goal-inline");
+    if (!form) return;
+    e.preventDefault();
+    const text = form.goal.value.trim();
+    if (!text) return form.goal.focus();
+    form.querySelector("button").disabled = true;
+    try {
+      const g = await api("/topics", { method: "POST", json: { goal: text } });
+      await api(`/topics/${g.id}/papers`, { method: "POST", json: { paper_ids: [p.id] } });
+      goals.unshift(g);
+      Object.assign(p, await api(`/papers/${p.id}`));
+      app.querySelector("#paper-goals").innerHTML = goalChips(p, goals);
+      toast(`Made the goal "${g.goal}" with this paper in it.`, { label: "Open it", run: () => go(`/goals/${g.id}`) });
+    } catch (err) { toast(err.message); form.querySelector("button").disabled = false; }
   });
   const menu = app.querySelector(".menu");
   app.querySelector("#edit").onclick = () => { menu.open = false; editDetails(p, goals); };
@@ -388,9 +408,11 @@ function goalChips(p, goals) {
   return `${mine.length ? `<span class="paper-goals-label">In</span>` : ""}
     ${mine.map((g) => `<span class="goal-chip"><a href="/goals/${g.id}">${esc(g.goal)}</a>
       <button type="button" data-out-goal="${g.id}" title="Take it out of this goal (it stays in your library)" aria-label="Take it out of ${esc(g.goal)}">×</button></span>`).join("")}
-    ${others.length ? `<details class="menu add-goal-menu"><summary class="link-button">+ ${mine.length ? "Add to another goal" : "Add to a goal"}</summary>
-      <div class="menu-list sheet" role="menu">${others.map((g) => `<button role="menuitem" data-add-goal="${g.id}">${esc(g.goal)}</button>`).join("")}</div></details>`
-      : !goals.length ? `<a class="link-button" href="/goals">+ Make a goal for it</a>` : ""}`;
+    <details class="menu add-goal-menu"><summary class="link-button">${icon("goal", 14)} ${mine.length ? "Add to another goal" : goals.length ? "Add to a goal" : "Make a goal for it"}</summary>
+      <div class="menu-list sheet" role="menu">${others.map((g) => `<button role="menuitem" data-add-goal="${g.id}">${esc(g.goal)}</button>`).join("")}
+        <form class="new-goal-inline"${others.length ? ` style="border-top:1px solid var(--line-soft)"` : ""}>
+          <input name="goal" placeholder="${goals.length ? "Or a new goal…" : "What do you want to understand?"}" aria-label="A new goal" maxlength="300">
+          <button class="button small" title="Make the goal and put this paper in it">Add</button></form></div></details>`;
 }
 
 function editDetails(p, goals) {

@@ -1,0 +1,91 @@
+"""Answering a question from your whole library, citing each passage used ([3] → the paper and page).
+
+The answer streams as NDJSON lines, like the chat's:
+    {"type": "sources", "sources": [...], "meaning": bool, "note": "..."}   the passages found, numbered from 1
+    {"type": "text", "text": "..."}                                          the answer, as it's written
+    {"type": "done"} / {"type": "error", "error": "..."}
+
+Without search by meaning, the AI first adds a few search words (other names for the same idea), so keyword search
+finds passages that say it differently.
+"""
+import json
+
+from pydantic import BaseModel
+
+from papers import ai
+from papers.ai.streaming import Thinking
+from papers.rag import embed, search
+
+
+class Terms(BaseModel):
+    terms: list[str]
+
+
+ANSWER = """You answer questions from the reader's own library of research papers, using only the passages below
+(numbered [1], [2], ...). Write for someone who may be new to the field and whose first language may not be English:
+plain words, short sentences, a technical term explained the first time.
+
+- Start with the direct answer in one or two sentences, then the details.
+- After every claim, cite the passages it comes from, like [2] or [1][4]. Never cite a passage that doesn't say it.
+- When papers agree, say so; when they differ, show how (each with its citation).
+- If the passages don't answer the question, or only part of it, say so plainly and say what's missing (the reader
+  may not have that paper yet). Never fill the gap from memory as if it came from their papers.
+- Markdown: short paragraphs, a list or a small table when it helps. No headings for a short answer."""
+
+
+def _line(**event) -> str:
+    return json.dumps(event, ensure_ascii=False) + "\n"
+
+
+def _more_words(question: str) -> str:
+    """Other words for the question's ideas, for keyword search (only without search by meaning)."""
+    try:
+        got = ai.parse(f"<question>{question}</question>\n\nGive 4 to 8 search terms for finding passages in research "
+                       "papers that answer this question: its key ideas and other names for them (synonyms, the usual "
+                       "technical terms, abbreviations). Single words or short phrases.", Terms, effort="low")
+        return " ".join(got.terms[:8])
+    except Exception:  # noqa: BLE001  (no AI, or it failed: the question's own words)
+        return ""
+
+
+def ask(question: str, paper_ids: list[int] | None = None, history: list[dict] | None = None):
+    question = question.strip()
+    history = history or []
+    try:
+        # A follow-up ("and in BERT?") is searched with the question before it, so it finds the same subject.
+        query = f"{question} {history[-1]['q']}" if history else question
+        if not embed.mode() and ai.configured():
+            query = f"{query} {_more_words(query)}".strip()
+        found = search.search(query, limit=10, paper_ids=paper_ids)
+        sources = [{"n": i, "paper_id": p["paper_id"], "title": p["title"], "year": p["year"], "page": p["page"],
+                    "text": p["text"], "how": p["how"]} for i, p in enumerate(found["passages"], 1)]
+        yield _line(type="sources", sources=sources, meaning=found["meaning"], note=found["note"])
+        if not sources:
+            yield _line(type="text", text="I couldn't find anything about this in your papers. Try other words, or add "
+                                          "the papers that cover it.")
+            yield _line(type="done")
+            return
+        if not ai.configured():
+            yield _line(type="text", text="These are the passages in your papers that match. Set up an AI model in "
+                                          "Settings to get an answer written from them.")
+            yield _line(type="done")
+            return
+        def head(s: dict) -> str:
+            page = f", page {s['page']}" if s["page"] else ""
+            return f"[{s['n']}] {s['title']} ({s['year'] or 'n.d.'}){page}"
+        listing = "\n\n".join(f"{head(s)}:\n{s['text']}" for s in sources)
+        system = [{"type": "text", "text": ANSWER}]
+        earlier = "".join(f"<earlier_question>{h['q']}</earlier_question>\n<earlier_answer>{h['a']}</earlier_answer>\n"
+                          for h in history)
+        content = (f"<passages>\n{listing}\n</passages>\n\n"
+                   + (f"<conversation_so_far>\n{earlier}</conversation_so_far>\n(Answer the new question in its light; cite "
+                      "only the passages above, numbered as they are now.)\n\n" if earlier else "")
+                   + f"<question>{question}</question>")
+        for piece in ai.stream(system, content):
+            if isinstance(piece, Thinking) or not piece:
+                continue
+            yield _line(type="text", text=piece)
+        yield _line(type="done")
+    except Exception as e:  # noqa: BLE001  (whatever it is, the page hears it in plain words)
+        from papers.ai.errors import plain
+        yield _line(type="error", error=plain(str(e)))

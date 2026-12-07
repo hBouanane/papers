@@ -134,8 +134,8 @@
 .guide-ask { display: none; position: fixed; z-index: 12; bottom: 18px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 96px));
   align-items: center; gap: 6px; padding: 6px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line); box-shadow: 0 10px 30px rgb(0 0 0 / .16);
   animation: rise-in .35s cubic-bezier(.2, .8, .2, 1) both; }
-body.guide-view:not(.notes-open) .guide-ask { display: flex; }
-body.guide-view .reader-route { display: none; }
+body.reading:not(.notes-open) .guide-ask { display: flex; } /* in every view: the paper, its text, the guide */
+
 .guide-ask input { flex: 1; min-width: 0; border: 0; background: none; padding: 8px 6px; font: 15px var(--ui); color: var(--heading); outline: none; }
 .guide-ask-new, .guide-ask-send { flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer; font: 600 20px/1 var(--ui); }
 .guide-ask-new { background: var(--sheet); color: var(--graphite); }
@@ -242,3 +242,24 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: -18px 0 40px -
 .pane-ask .composer-send { width: 36px; height: 36px; }
 @media (max-width: 1099px) { body.notes-open .notes { box-shadow: var(--shadow-panel); } }
 
+
+/* A floating ask box at rest is a short line (components/ask-line.js): near it, it says what it's for; on it, it opens.
+   The line has a soft halo in the page's colour, so it reads cleanly even over text. */
+.ask-line { height: 50px; justify-content: center; transition: width .4s cubic-bezier(.2, .8, .2, 1), height .35s cubic-bezier(.2, .8, .2, 1),
+  padding .35s, background .3s, border-color .3s, box-shadow .3s, opacity .3s; }
+/* An easy target while it's a line; only then (open, it would sit over the box and take its clicks). */
+.ask-line.is-line::before { content: ""; position: absolute; inset: -18px -28px; }
+.ask-line-label { display: none; align-items: center; gap: 8px; white-space: nowrap; font: 600 13px var(--ui); color: var(--graphite); pointer-events: none; }
+.ask-line-label kbd { min-width: 20px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--sheet); text-align: center;
+  font: 700 11px var(--ui); color: var(--pencil); }
+.ask-line.is-line { width: 88px !important; height: 5px; padding: 0; gap: 0; border: 0; cursor: pointer;
+  background: color-mix(in srgb, var(--pencil) 60%, transparent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / .35), 0 0 0 1px color-mix(in srgb, var(--sheet) 60%, transparent); }
+.ask-line.is-line:hover { background: color-mix(in srgb, var(--pencil) 85%, transparent); }
+.ask-line.is-line > :not(.ask-line-label) { display: none; }
+.ask-line.is-line.is-near { width: 220px !important; height: 36px; border: 1px solid var(--line); background: var(--raised);
+  box-shadow: 0 10px 26px rgb(0 0 0 / .18); }
+.ask-line.is-line.is-near .ask-line-label { display: inline-flex; animation: pane-in .25s ease-out; }
+.ask-line.is-line.is-near:hover { border-color: var(--ink); }
+.ask-line:not(.is-line) > :not(.ask-line-label) { animation: pane-in .3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .ask-line { transition: none; } }

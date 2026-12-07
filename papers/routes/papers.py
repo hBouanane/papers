@@ -177,6 +177,8 @@ def delete_paper(paper_id: int):
     with db.connect() as conn:
         conn.execute("delete from explanations where paper_id = ?", (paper_id,))
         conn.execute("delete from paper_goals where paper_id = ?", (paper_id,))
+    from papers.rag import passages
+    passages.forget(paper_id)  # Ask your library: its passages go with it
     chat.delete_for_paper(paper_id)
     with db.connect() as conn:
         conn.execute("delete from notes where paper_id = ?", (paper_id,))
