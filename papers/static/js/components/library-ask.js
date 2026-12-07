@@ -9,6 +9,7 @@ import { icon } from "../icons.js";
 import { renderAnswer } from "../chat/render.js";
 import { streamEvents } from "../chat/stream.js";
 import { createRail } from "../rail.js";
+import { askLine } from "./ask-line.js";
 
 const KEY = "papers.libraryAsk";
 const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; } };
@@ -31,13 +32,21 @@ export function mountLibraryAsk(root, { placeholder = "Ask your whole library…
   root.append(view, pill);
   const scroller = view.querySelector(".lib-ask-scroll"), thread = view.querySelector(".lib-ask-thread");
 
+  // The box's parts are made once and updated in place (what you're typing, and the line it folds into, stay).
+  pill.innerHTML = `<span class="lib-ask-lead"></span>
+    <input name="q" autocomplete="off" aria-label="Ask your library">
+    <span class="lib-ask-extra"></span>
+    <button class="lib-ask-send" title="Ask (Enter)" aria-label="Ask">${icon("send", 17)}</button>`;
+  const line = askLine(pill, { input: pill.querySelector("input"), label: "Ask your library", key: "k" });
   const drawPill = () => {
     const open = !view.hidden;
     pill.classList.toggle("is-over", open);
-    pill.innerHTML = `${open && turns.length ? `<button type="button" class="lib-ask-new" data-new title="New conversation" aria-label="New conversation">+</button>` : `<span class="lib-ask-icon">${icon("search", 17)}</span>`}
-      <input name="q" autocomplete="off" placeholder="${open && turns.length ? "Ask a follow-up…" : esc(placeholder)}" aria-label="Ask your library">
-      ${!open && turns.length ? `<button type="button" class="lib-ask-resume" data-open>${turns.length} question${turns.length === 1 ? "" : "s"}</button>` : ""}
-      <button class="lib-ask-send" title="Ask (Enter)" aria-label="Ask">${icon("send", 17)}</button>`;
+    pill.querySelector(".lib-ask-lead").innerHTML = open && turns.length
+      ? `<button type="button" class="lib-ask-new" data-new title="New conversation" aria-label="New conversation">+</button>`
+      : `<span class="lib-ask-icon">${icon("search", 17)}</span>`;
+    pill.querySelector("input").placeholder = open && turns.length ? "Ask a follow-up…" : placeholder;
+    pill.querySelector(".lib-ask-extra").innerHTML = !open && turns.length
+      ? `<button type="button" class="lib-ask-resume" data-open>${turns.length} question${turns.length === 1 ? "" : "s"}</button>` : "";
   };
 
   const cite = (t) => (all, n) => t.sources?.[n - 1]
@@ -143,7 +152,7 @@ export function mountLibraryAsk(root, { placeholder = "Ask your whole library…
   });
   const onKey = (e) => { if (e.key === "Escape" && !view.hidden) close(); };
   addEventListener("keydown", onKey);
-  const leave = () => { document.body.classList.remove("lib-ask-open"); removeEventListener("keydown", onKey); removeEventListener("route", leave); };
+  const leave = () => { document.body.classList.remove("lib-ask-open"); removeEventListener("keydown", onKey); removeEventListener("route", leave); line.stop(); };
   addEventListener("route", leave);
   drawPill();
 }

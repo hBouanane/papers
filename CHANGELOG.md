@@ -12,6 +12,9 @@ What changed in each release. Versions follow [semantic versioning](https://semv
   searches by meaning, set up like the AI model (a provider, its key, a model): on this computer
   (`uv tool install "papers-app[local-search]"`), Ollama, LM Studio, OpenAI, Gemini or Mistral. Deep mode's library
   search uses the same passages.
+- **The ask boxes rest as a line**: the Library's and the guide's float as a short line at the bottom while you read.
+  Bring the pointer near and it says what it's for; point at it (or press Ctrl K / ⌘ K) and it opens. It folds back
+  when it's empty and you move away or scroll on; Escape folds it too.
 - **Recall shows where**: each paper it finds comes with the passage that says it, and its page; click to open there.
 - **Settings, shorter and in one shape**: you (name, language) in one place; the AI's two jobs (writing answers,
   finding passages by meaning) set up the same way; one-line hints.

@@ -242,3 +242,20 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: -18px 0 40px -
 .pane-ask .composer-send { width: 36px; height: 36px; }
 @media (max-width: 1099px) { body.notes-open .notes { box-shadow: var(--shadow-panel); } }
 
+
+/* A floating ask box at rest is a short line (components/ask-line.js): near it, it says what it's for; on it, it opens.
+   Used by the guide's box and the Library's. */
+.ask-line { height: 50px; justify-content: center; transition: width .4s cubic-bezier(.2, .8, .2, 1), height .35s cubic-bezier(.2, .8, .2, 1),
+  padding .35s, background .3s, border-color .3s, box-shadow .3s, opacity .3s; }
+.ask-line::before { content: ""; position: absolute; inset: -16px -24px; } /* an easy target, even when it's a line */
+.ask-line-label { display: none; align-items: center; gap: 8px; white-space: nowrap; font: 600 13px var(--ui); color: var(--graphite); pointer-events: none; }
+.ask-line-label kbd { padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--sheet); font: 600 11px var(--ui); color: var(--pencil); }
+.ask-line.is-line { width: 88px !important; height: 5px; padding: 0; gap: 0; border-color: transparent;
+  background: color-mix(in srgb, var(--pencil) 55%, transparent); box-shadow: none; cursor: pointer; }
+.ask-line.is-line > :not(.ask-line-label) { display: none; }
+.ask-line.is-line.is-near { width: 230px !important; height: 36px; background: var(--raised); border-color: var(--line); box-shadow: 0 8px 24px rgb(0 0 0 / .16); }
+.ask-line.is-line.is-near .ask-line-label { display: inline-flex; animation: pane-in .25s ease-out; }
+.ask-line.is-line:hover { background: color-mix(in srgb, var(--ink) 70%, transparent); }
+.ask-line.is-line.is-near:hover { background: var(--raised); border-color: var(--ink); }
+.ask-line:not(.is-line) > :not(.ask-line-label) { animation: pane-in .3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .ask-line { transition: none; } }

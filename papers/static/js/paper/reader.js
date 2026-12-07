@@ -2,6 +2,7 @@
 // reading progress, read-aloud and the bar on top. Each part lives in ./reader/; this file opens the paper
 // and wires the parts together. They share `r` (reader/state.js): the paper, the page's elements, the view.
 import { api, app, go, loading, toast } from "../core.js";
+import { askLine } from "../components/ask-line.js";
 import { bindNotesList, noteStore } from "../notes.js";
 import { bindReadingPrefs } from "../readprefs.js";
 import { stopSpeaking } from "../speech.js";
@@ -90,6 +91,9 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
     panel.chat.askIn(guide.shown()?.conversation ?? null, text);
   };
   r.$("#guide-ask-new").onclick = () => { panel.setOpen(true, "ask"); panel.chat.newChat(); };
+  // It rests as a line while you read the guide, and opens when you come near it (components/ask-line.js).
+  const askBox = askLine(r.$("#guide-ask"), { input: r.$("#guide-ask-text"), label: "Ask about the guide", key: "k" });
+  addEventListener("route", function stopAsk() { askBox.stop(); removeEventListener("route", stopAsk); });
   views.useGuide(guide);
   const notesUi = bindNotesList(r.$("#notes-list"), notes, {
     here: () => ({ position: r.positionNow(), page: r.pdf ? r.pdf.page : null }),
