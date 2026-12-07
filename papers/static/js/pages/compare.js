@@ -22,44 +22,48 @@ export async function comparePage(id, stale) {
 
   app.innerHTML = `<div class="container page compare-page">
     <div class="page-head page-head-split">
-      <div><h1 class="page-title">Compare the papers</h1>
-        <p class="lede">${esc(goal.goal)}: ${papers.length} paper${papers.length === 1 ? "" : "s"}, side by side. Every cell comes from its paper and cites the page.</p></div>
+      <div><h1 class="page-title">Compare</h1>
+        <p class="lede">${papers.length} paper${papers.length === 1 ? "" : "s"} side by side. Each cell comes from its paper; its page opens the passage.</p></div>
       <span class="bar-actions"><button type="button" class="button quiet" id="cmp-csv">${icon("download", 16)} Export CSV</button>
         <button type="button" class="button" id="cmp-fill">Fill the table</button></span>
     </div>
-    <div class="cmp-cols" id="cmp-cols"></div>
-    <div class="cmp-scroll sheet"><table class="cmp-table" id="cmp-table"></table></div>
-    <p class="hint cmp-note">A cell says only what its paper's passages say. "Not in this paper" means its passages don't say it.</p>
+    <div class="cmp-scroll"><table class="cmp-table" id="cmp-table"></table></div>
   </div>`;
 
   const missing = () => papers.some((p) => columns.some((c) => !cells[p.id]?.[c]));
   const drawCols = () => {
-    const free = SUGGEST.filter((s) => !columns.includes(s)).slice(0, 4);
-    app.querySelector("#cmp-cols").innerHTML = `<span class="cmp-cols-label">Columns</span>
-      ${columns.map((c) => `<span class="cmp-col">${esc(c)}<button type="button" data-redo="${esc(c)}" title="Fill this column again" aria-label="Fill ${esc(c)} again">${icon("retry", 12)}</button><button type="button" data-drop="${esc(c)}" title="Remove this column" aria-label="Remove ${esc(c)}">${icon("close", 12)}</button></span>`).join("")}
-      <form class="cmp-add" id="cmp-add"><input name="col" maxlength="60" placeholder="Add a column: a question for every paper" aria-label="Add a column" autocomplete="off"></form>
-      ${free.map((s) => `<button type="button" class="cmp-suggest" data-add="${esc(s)}">+ ${esc(s)}</button>`).join("")}`;
-    app.querySelector("#cmp-fill").textContent = missing() ? "Fill the table" : "Filled";
-    app.querySelector("#cmp-fill").disabled = !missing() || !!filling;
+    const b = app.querySelector("#cmp-fill");
+    b.textContent = filling ? "Filling…" : missing() ? "Fill the table" : "Up to date";
+    b.disabled = !missing() || !!filling;
+    b.classList.toggle("secondary", !missing());
+  };
+  // The last column's header adds one: type a question, or take a suggestion.
+  const addHead = () => {
+    const free = SUGGEST.filter((x) => !columns.includes(x)).slice(0, 5);
+    return `<th class="cmp-add-h"><details class="cmp-add menu"><summary>${icon("plus", 14)} Add column</summary>
+      <div class="menu-list sheet cmp-add-menu"><form id="cmp-add"><input name="col" maxlength="60" placeholder="A question for every paper" aria-label="New column" autocomplete="off"></form>
+        ${free.map((x) => `<button type="button" data-add="${esc(x)}">${esc(x)}</button>`).join("")}</div></details></th>`;
   };
   const cellHtml = (p, c) => {
     const cell = cells[p.id]?.[c];
-    if (!cell) return `<td class="cmp-cell is-empty">${filling ? `<span class="cmp-wait"></span>` : `<span class="faint">·</span>`}</td>`;
-    if (!cell.found) return `<td class="cmp-cell is-missing"><span class="faint">Not in this paper</span></td>`;
+    if (!cell) return `<td class="cmp-cell is-empty">${filling ? `<span class="cmp-wait"></span>` : ""}</td>`;
+    if (!cell.found) return `<td class="cmp-cell is-missing">Not in this paper</td>`;
     return `<td class="cmp-cell"><span class="cmp-value">${esc(cell.value)}</span>
       <span class="cmp-cites">${cell.sources.map((s, i) => (cell.sources.findIndex((x) => x.page === s.page) < i ? "" : `<button type="button" class="cmp-cite" data-paper="${p.id}" data-col="${esc(c)}" data-i="${i}"
         title="${esc(s.text.slice(0, 280))}">${s.page ? `p. ${s.page}` : "text"}</button>`)).join("")}</span></td>`;
   };
   const drawTable = () => {
-    app.querySelector("#cmp-table").innerHTML = papers.length ? `<thead><tr><th class="cmp-paper-h">Paper</th>${columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>
-      <tbody>${papers.map((p) => `<tr data-paper="${p.id}"><th class="cmp-paper" scope="row"><a href="/papers/${p.id}"><span><span class="cmp-title">${esc(p.title)}</span><span class="faint">${p.year || ""}</span></span></a></th>
-        ${columns.map((c) => cellHtml(p, c)).join("")}</tr>`).join("")}</tbody>`
+    app.querySelector("#cmp-table").innerHTML = papers.length ? `<thead><tr><th class="cmp-paper-h">Paper</th>${columns.map((c) => `<th><span class="cmp-th">${esc(c)}
+        <span class="cmp-th-tools"><button type="button" data-redo="${esc(c)}" title="Fill this column again" aria-label="Fill ${esc(c)} again">${icon("retry", 13)}</button>
+        <button type="button" data-drop="${esc(c)}" title="Remove this column" aria-label="Remove ${esc(c)}">${icon("close", 13)}</button></span></span></th>`).join("")}${addHead()}</tr></thead>
+      <tbody>${papers.map((p) => `<tr data-paper="${p.id}"><th class="cmp-paper" scope="row"><a href="/papers/${p.id}"><span class="cmp-title">${esc(p.title)}</span><span class="cmp-year">${p.year || ""}</span></a></th>
+        ${columns.map((c) => cellHtml(p, c)).join("")}<td class="cmp-gap"></td></tr>`).join("")}</tbody>`
       : `<tbody><tr><td class="pad faint">This goal has no papers yet.</td></tr></tbody>`;
   };
   const drawRow = (pid) => {
     const p = papers.find((x) => x.id === pid);
     const tr = app.querySelector(`tr[data-paper="${pid}"]`);
-    if (p && tr) tr.querySelectorAll("td").forEach((td, i) => { td.outerHTML = cellHtml(p, columns[i]); });
+    if (p && tr) tr.querySelectorAll("td.cmp-cell").forEach((td, i) => { td.outerHTML = cellHtml(p, columns[i]); });
   };
 
   const fill = async (button) => {
@@ -83,7 +87,7 @@ export async function comparePage(id, stale) {
   drawCols();
   drawTable();
   app.querySelector("#cmp-fill").onclick = (e) => fill(e.currentTarget);
-  app.querySelector("#cmp-cols").addEventListener("submit", (e) => {
+  app.querySelector("#cmp-table").addEventListener("submit", (e) => {
     e.preventDefault();
     const input = e.target.querySelector("input"), col = input.value.trim();
     if (!col || columns.includes(col)) return;
@@ -93,7 +97,7 @@ export async function comparePage(id, stale) {
     drawTable();
     fill(app.querySelector("#cmp-fill"));
   });
-  app.querySelector("#cmp-cols").addEventListener("click", async (e) => {
+  app.querySelector("#cmp-table").addEventListener("click", async (e) => {
     const add = e.target.closest("[data-add]")?.dataset.add;
     if (add && !filling) {
       if (columns.length >= 8) return toast("Eight columns at most: remove one first.");
