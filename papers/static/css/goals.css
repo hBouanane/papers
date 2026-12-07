@@ -16,7 +16,7 @@
 .gf-foot .button { margin-left: auto; }
 .goal-examples { margin-top: 8px; }
 .goal-examples .try-ideas { margin-top: 8px; }
-.gf-show { padding: 22px 24px; background: var(--ink-tint); border-left: 1px solid var(--line); display: grid; align-content: start; gap: 4px; }
+.gf-show { padding: 22px 24px; background: none; display: grid; align-content: start; gap: 4px; }
 .gf-show .chain-label { justify-self: start; }
 .gf-show-title { font-family: var(--paper); font-weight: 600; font-size: 20px; color: var(--heading); }
 .gf-stages { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
@@ -80,7 +80,7 @@
 .say { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: start; padding: 16px 20px; text-decoration: none; color: inherit; }
 .say + .say { border-top: 1px solid var(--line-soft); }
 .say .cover-sheet { display: none; }
-.say-title { font-family: var(--paper); font-weight: 600; font-size: 16px; color: var(--heading); }
+.say-title { font-family: var(--ui); font-weight: 500; font-size: var(--t-lg); color: var(--heading); }
 .say-line { font-family: var(--paper); font-size: 16px; line-height: 1.55; color: var(--graphite); margin-top: 3px; }
 .say:hover .say-title { color: var(--ink); }
 .say-text { min-width: 0; }
@@ -191,13 +191,13 @@ label.rm-row { cursor: pointer; }
 
 /* Before a goal has a roadmap: what it would be, and the two ways to find papers. */
 .rm-section.no-plan .section-bar .bar-actions { display: none; }
-.rm-start { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border-radius: 14px; overflow: hidden; }
+.rm-start { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border-radius: var(--r-lg); overflow: hidden; }
 .rm-start-text { display: grid; gap: 10px; padding: 24px; align-content: start; justify-items: start; }
 .rm-start-text h3 { font-family: var(--paper); font-weight: 600; font-size: 24px; color: var(--heading); }
 .rm-start-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 2px; }
-.rm-start-show { padding: 20px 24px 24px; background: var(--ink-tint); border-left: 1px solid var(--line); }
+.rm-start-show { padding: 20px 24px 24px; background: none; }
 .rm-start-show .gf-stages { margin-top: 0; }
-@media (max-width: 860px) { .rm-start { grid-template-columns: 1fr; } .rm-start-show { border-left: 0; border-top: 1px solid var(--line); } }
+@media (max-width: 860px) { .rm-start { grid-template-columns: 1fr; } .rm-start-show { padding-top: 0; } }
 
 /* While papers are being found: stand-in papers dealt out one after another under a magnifying glass that sweeps
    across them, and the steps of the search ticking by. At rest (reduced motion) it is a row of papers. */
@@ -293,7 +293,7 @@ label.rm-row { cursor: pointer; }
 .rm-nothing .rm-start-show { opacity: .55; filter: grayscale(.6); }
 .goal-rename { display: grid; gap: 10px; width: min(560px, 80vw); margin-bottom: 4px; }
 .goal-rename-foot { display: flex; gap: 8px; }
-.goal-rename textarea { font-family: var(--paper); font-size: 22px; line-height: 1.3; }
+.goal-rename textarea { font: 600 20px/1.3 var(--ui); }
 
 /* ---------- Designing a roadmap by hand (pages/roadmap-editor.js) ---------- */
 .rm-own { display: inline-flex; gap: 2px; }
@@ -429,3 +429,5 @@ label.rm-row { cursor: pointer; }
 .cmp-add-menu button { padding: 6px 8px; border: 0; border-radius: 6px; background: none; text-align: left; font: 13.5px var(--ui); color: var(--graphite); cursor: pointer; }
 .cmp-add-menu button:hover { background: var(--raised); }
 .cmp-gap { border-bottom-color: transparent !important; }
+.goal-title, .page-title.goal-title { font: 600 26px/1.2 var(--ui); letter-spacing: -.02em; }
+.goal-card-title, .rm-stage-title strong, .rm-start-text h3, .gf-show-title, .gf-form > label { font-family: var(--ui); font-weight: 600; font-size: 17px; letter-spacing: -.01em; }

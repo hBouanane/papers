@@ -3,9 +3,9 @@
 /* ---------- The reading desk ---------- */
 /* A calm home: a serif greeting, the paper you opened last as a big cover, the others as a row of covers. */
 .library-head { margin-bottom: 36px; }
-.greeting { font-family: var(--paper); font-weight: 500; font-size: 46px; line-height: 1.1; letter-spacing: -0.005em; }
+.greeting { font: 600 28px/1.2 var(--ui); letter-spacing: -.02em; }
 .library-head .lede { max-width: 60ch; margin-top: 10px; }
-.lede-paper { font-family: var(--paper); font-style: italic; color: var(--graphite); }
+.lede-paper { font-family: var(--ui); font-style: normal; color: var(--graphite); font-weight: 500; }
 @media (max-width: 640px) { .greeting { font-size: 36px; } .library-head { margin-bottom: 24px; } }
 
 /* The heading sits above both columns, so the first card and the side boxes start on the same line.
@@ -33,7 +33,7 @@
 .start-more a { color: var(--heading); font-weight: 400; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .start-more a:hover { color: var(--ink); }
 .desk-done { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: center; padding: 24px; }
-.desk-done h3 { font-size: 22px; margin-bottom: 4px; }
+.desk-done h3 { font-size: 17px; margin-bottom: 4px; }
 @media (max-width: 600px) { .desk-done { grid-template-columns: 1fr; } }
 .card-goal { font-size: 12px; font-weight: 600; color: var(--pencil); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-cite { font-size: 14px; color: var(--pencil); }
@@ -85,13 +85,15 @@
 .also { margin-top: 12px; color: var(--pencil); font-size: 15px; }
 
 /* ---------- The paper list: light rows with a tiny first page, one progress cell, actions on hover ---------- */
-.table { overflow: hidden; }
-.row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 190px 90px 100px; gap: 18px; align-items: center; padding: 12px 20px; text-decoration: none; color: inherit; }
+/* No frame around the list: rows with hairlines between them, a quiet header (like a table in Anara) */
+.sheet.table { overflow: visible; background: none; border-radius: 0; }
+.row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 190px 90px 100px; gap: 18px; align-items: center; padding: 12px 12px; border-radius: var(--r-md); text-decoration: none; color: inherit; }
 .row + .row { border-top: 1px solid var(--line-soft); }
 .row.paper { cursor: pointer; }
-.row.paper:hover { background: var(--raised); }
+.row.paper:hover { background: var(--well); }
+.row + .row.paper:hover, .row.paper:hover + .row { border-top-color: transparent; }
 .row.paper:hover .row-title { color: var(--ink); }
-.row-head { padding-top: 10px; padding-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--pencil); background: color-mix(in srgb, var(--raised) 60%, var(--sheet)); }
+.row-head { padding-top: 6px; padding-bottom: 6px; font-size: var(--t-xs); font-weight: 500; color: var(--pencil); background: none; }
 .row-thumb { width: 36px; }
 .row-thumb .cover-sheet { display: none; }
 .row-thumb .cover { box-shadow: 0 2px 6px rgb(0 0 0 / .18); transition: transform .3s cubic-bezier(.3, .8, .25, 1); }
@@ -100,9 +102,9 @@
 .row-thumb .cover-title { font-size: 5px; -webkit-line-clamp: 5; line-height: 1.2; }
 .row-thumb .cover-rule, .row-thumb .cover-cite { display: none; }
 .row-main { display: grid; gap: 3px; min-width: 0; }
-.row-title { color: inherit; text-decoration: none; font-family: var(--paper); font-weight: 600; font-size: 17px; line-height: 1.3;
+.row-title { color: inherit; text-decoration: none; font-family: var(--ui); font-weight: 500; font-size: var(--t-lg); line-height: 1.35;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.row-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--pencil); }
+.row-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--t-sm); color: var(--pencil); }
 .row-goal { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: 12px; font-weight: 600; color: var(--pencil); background: var(--raised); border-radius: 999px; padding: 1px 9px; }
 .row-snippet { font-family: var(--paper); font-size: 15px; color: var(--pencil); margin-top: 4px; }
@@ -157,25 +159,26 @@
 .today-ring { position: relative; display: grid; place-items: center; flex-shrink: 0; }
 .ring-track { stroke: var(--line); }
 .ring-fill { stroke: var(--ink); transition: stroke-dashoffset .8s cubic-bezier(.2, .8, .2, 1); }
-.today.is-met .ring-fill { stroke: var(--partial); }
+.today.is-met .ring-fill { stroke: var(--streak); }
 .today-num { position: absolute; display: grid; justify-items: center; line-height: 1; }
 .today-num strong { font-size: 17px; color: var(--heading); }
 .today-num span { font-size: 10px; color: var(--pencil); margin-top: 2px; }
 .today-text { display: grid; gap: 3px; min-width: 0; }
 .today-streak { display: inline-flex; align-items: center; gap: 5px; color: var(--heading); font-weight: 600; font-size: 15px; }
-.today-streak svg { color: var(--partial); }
+.today-streak svg { color: var(--streak); }
 .today-streak.is-zero svg { color: var(--pencil); opacity: .6; }
 .today-streak strong { font-size: 20px; }
 .today-best { font-size: 12px; color: var(--pencil); }
 .today-week { display: flex; justify-content: space-between; }
 .today-day { display: grid; justify-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: var(--pencil); }
 .today-day i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); }
-.today-day.is-met i { border-color: var(--partial); background: var(--partial); box-shadow: 0 0 0 3px color-mix(in srgb, var(--partial) 20%, transparent); }
+.today-day.is-met i { border-color: var(--streak); background: var(--streak); box-shadow: 0 0 0 3px color-mix(in srgb, var(--streak) 20%, transparent); }
 .today-day.is-today span { color: var(--heading); }
 .today-day.is-today:not(.is-met) i { border-color: var(--ink); border-style: dashed; }
 .today-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--pencil); }
 .today-goal select { width: auto; padding: 3px 8px; font-size: 12.5px; }
 /* In the reader's bar: a small ring, and the streak */
-.bar-today { display: inline-flex; align-items: center; gap: 3px; font: 600 12px var(--ui); color: var(--partial); }
+.bar-today { display: inline-flex; align-items: center; gap: 3px; font: 600 12px var(--ui); color: var(--streak); line-height: 1; }
 .bar-today .ring-track { stroke: var(--line); }
-.bar-today.is-met .ring-fill { stroke: var(--partial); }
+.bar-today.is-met .ring-fill { stroke: var(--streak); }
+.continue-title, .resume-title { font: 600 19px/1.3 var(--ui); letter-spacing: -.01em; }

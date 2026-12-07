@@ -33,7 +33,7 @@
 .welcome-text > :nth-child(3) { animation-delay: .12s; }
 .welcome-text > :nth-child(4) { animation-delay: .18s; position: relative; z-index: 5; }
 .welcome-text > :nth-child(5) { animation-delay: .24s; }
-.welcome-kicker { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin-bottom: 14px; }
+.welcome-kicker { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 14px; }
 .welcome .page-title { font-size: clamp(38px, 5.2vw, 62px); line-height: 1.04; letter-spacing: -0.015em; }
 .welcome .page-title em { font-style: italic; color: var(--ink); }
 .welcome .lede { font-size: 19px; max-width: 44ch; margin-top: 20px; }

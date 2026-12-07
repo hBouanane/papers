@@ -7,11 +7,11 @@ body { margin: 0; background: var(--desk); color: var(--graphite); font: 15px/1.
 a { color: var(--ink); }
 h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.015em; color: var(--heading); overflow-wrap: break-word; }
 h1 { font-size: 26px; line-height: 1.2; }
-h2 { font-size: 17px; line-height: 1.35; }
+h2 { font-size: 15px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
 h3 { font-size: 15px; }
 p { margin: 0; }
 details { margin-top: 8px; }
-summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); width: fit-content; }
+summary { cursor: pointer; font-size: var(--t-md); font-weight: 500; color: var(--ink); width: fit-content; }
 details p { margin-top: 8px; color: var(--graphite); max-width: 75ch; font-size: 15px; }
 kbd { font: 600 11px var(--ui); padding: 1px 5px; border-radius: 3px; border: 1px solid currentColor; opacity: .6; margin-left: 4px; }
 code { font-size: 13px; background: var(--raised); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
@@ -41,15 +41,15 @@ code { font-size: 13px; background: var(--raised); padding: 1px 5px; border-radi
 .crumbs { display: flex; gap: 8px; align-items: center; font-size: 15px; color: var(--pencil); margin-bottom: 14px; min-width: 0; }
 .crumbs a { color: var(--pencil); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crumbs a:hover { color: var(--ink); text-decoration: underline; }
-.section { margin-top: 36px; }
+.section { margin-top: 28px; }
 .section-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
 .section > h2 { margin-bottom: 12px; }
-.page-section { margin-top: 40px; }
+.page-section { margin-top: 32px; }
 .page-section > h2 { margin-bottom: 6px; }
 .page-section > .hint { margin-bottom: 16px; }
 
 /* Paper names are typeset like the paper itself. */
-.paper-name { font-family: var(--paper); font-weight: 600; letter-spacing: 0; }
+.paper-name { font-family: var(--ui); font-weight: 500; letter-spacing: -.005em; }
 /* Long titles and words wrap instead of widening the page. */
 .paper-name, .card-title, .resume-title, .goal-text, .row-title { overflow-wrap: anywhere; }
 
