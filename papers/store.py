@@ -28,6 +28,8 @@ def get_paper(paper_id: int) -> dict:
     paper["paper_abstract"], paper["abstract_from_paper"] = (own, True) if own else (paper["abstract"] or "", False)
     paper["can_fetch_pdf"] = not paper["has_pdf"] and pdf_source(paper) is not None
     paper["topic_ids"] = goals_of(paper_id)
+    from papers.rag import passages
+    paper["search_state"] = passages.paper_state(paper_id)  # in the library's index (Ask), for its readiness list
     return paper
 
 

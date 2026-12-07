@@ -23,6 +23,7 @@ function parts(p, settings) {
     { label: p.has_pdf ? "The PDF" : "The text", icon: "document", state: p.has_pdf || p.text ? "done" : "off", href: `/papers/${p.id}/read` },
     { label: "Title and authors", icon: "person", state: p.describing ? "working" : "done" },
     { label: "Figures and tables", icon: "image", state: figures, tab: "figures" },
+    { label: "Search", icon: "search", state: { done: "done", working: "working", waiting: "waiting" }[p.search_state] || "off" },
     ...AI_PARTS.map(([field, label, tab, ico]) => ({ field, label, tab, icon: ico, state: ai(field) })),
   ];
 }
@@ -31,7 +32,7 @@ function parts(p, settings) {
 export const stillComing = (p, settings) => parts(p, settings).some((x) => x.state === "working" || x.state === "waiting");
 
 const SAY = { done: "ready", working: "being done now", waiting: "next", failed: "couldn't be done", off: "not available" };
-const SHORT = { "The PDF": "PDF", "The text": "Text", "Title and authors": "Details", "Figures and tables": "Figures",
+const SHORT = { Search: "Search", "The PDF": "PDF", "The text": "Text", "Title and authors": "Details", "Figures and tables": "Figures",
   Overview: "Overview", Words: "Words", "Review questions": "Quiz", References: "Refs" };
 // Small marks on a bubble's corner: a plain tick, an exclamation mark (the icon set's are circled: a blob this small)
 const BADGE = { done: '<path d="M6 12.5l4 4 8-9"/>', failed: '<path d="M12 6v7M12 17.5v.5"/>' };

@@ -90,3 +90,13 @@ input.secret:not(:placeholder-shown) { -webkit-text-security: disc; font-family:
 .ai-sub { margin: 22px 0 8px; padding-top: 18px; border-top: 1px solid var(--line-soft); font-size: 15px; color: var(--heading); }
 #ai-form > .hint + .ai-sub { margin-top: 8px; padding-top: 0; border-top: 0; }
 .ls-rebuild { display: inline-block; margin-top: 10px; font-size: 13px; }
+
+/* Search by meaning: installing Papers' own model; what's kept per model */
+.ls-install { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; font-size: 13.5px; }
+.spinner-inline { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink-tint); border-top-color: var(--ink);
+  animation: ready-turn .8s linear infinite; vertical-align: -2px; }
+.ls-stored { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-soft); display: grid; gap: 6px; }
+.ls-stored .label { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pencil); }
+.ls-stored-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.ls-stored-row .tag { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--ink-tint); color: var(--ink); font-size: 11px; font-weight: 700; }
+.ls-stored-row .link-button { margin-left: auto; font-size: 13px; }

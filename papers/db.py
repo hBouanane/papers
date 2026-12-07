@@ -50,9 +50,10 @@ create table if not exists passages (
 create index if not exists passages_paper on passages(paper_id);
 create virtual table if not exists passages_fts using fts5(text, tokenize = 'porter unicode61');
 create table if not exists passage_vectors (
-    passage_id integer primary key references passages(id) on delete cascade,
+    passage_id integer not null references passages(id) on delete cascade,
     model text not null,
-    vec blob not null
+    vec blob not null,
+    primary key (passage_id, model)
 );
 create virtual table if not exists papers_fts using fts5(title, abstract, text, summary);
 create table if not exists settings (key text primary key, value text);
@@ -130,6 +131,15 @@ def init():
             conn.execute("insert into notes (paper_id, body) select id, trim(notes) from papers p"
                          " where trim(coalesce(notes, '')) != '' and not exists (select 1 from notes n where n.paper_id = p.id)")
             conn.execute("insert into settings (key, value) values ('notes_migrated', '1')")
+        # Vectors used to be one per passage (a new model replaced the old one's): now one per passage and model, so
+        # going back to a model you used before costs nothing.
+        cols = conn.execute("select sql from sqlite_master where name = 'passage_vectors'").fetchone()
+        if cols and "primary key (passage_id, model)" not in cols["sql"]:
+            conn.execute("alter table passage_vectors rename to passage_vectors_old")
+            conn.execute("create table passage_vectors (passage_id integer not null references passages(id) on delete cascade,"
+                         " model text not null, vec blob not null, primary key (passage_id, model))")
+            conn.execute("insert or ignore into passage_vectors select passage_id, model, vec from passage_vectors_old")
+            conn.execute("drop table passage_vectors_old")
         # A paper used to be in one goal at most (papers.topic_id): that goal is its first in paper_goals.
         conn.execute("insert or ignore into paper_goals (paper_id, topic_id) select id, topic_id from papers"
                      " where topic_id is not null and topic_id in (select id from topics)")

@@ -11,7 +11,8 @@ def own_database(tmp_path, monkeypatch):
     monkeypatch.setenv("PAPERS_KEYRING", "off")  # tests never touch the real system keychain
     monkeypatch.setenv("PAPERS_CONFIG", str(tmp_path / "config.json"))  # nor the real config.json
     monkeypatch.setenv("PAPERS_BACKGROUND_FIGURES", "off")  # figures found only when a test asks (figure_queue.py)
-    monkeypatch.setenv("PAPERS_BACKGROUND_INDEX", "off")  # library passages indexed only when a test asks (rag/passages.py)
+    monkeypatch.setenv("PAPERS_BACKGROUND_INDEX", "off")
+    monkeypatch.setenv("PAPERS_LOCAL_EMBED", "off")  # Papers' own embedding model never loads in tests  # library passages indexed only when a test asks (rag/passages.py)
     from papers import db, keys
     monkeypatch.setattr(keys, "_backend", None)
     db.init()

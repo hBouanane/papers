@@ -46,7 +46,8 @@ def index_status():
         ready = not preset["key"] or pid in keys_saved
         choices.append({"id": pid, "name": preset["name"], "ready": ready, "model": embed.DEFAULT_MODEL.get(pid, ""),
                         "needs_key": preset["key"]})
-    return {**passages.status(), "choices": choices, "chosen_model": db.setting("rag_embed_model") or ""}
+    return {**passages.status(), "choices": choices, "chosen_model": db.setting("rag_embed_model") or "",
+            "chosen": bool(db.setting("rag_embed")), "stored": embed.stored(), "installing": _installing["state"]}
 
 
 @router.put("/index")
@@ -59,7 +60,7 @@ def set_search(body: SearchSetup):
         from papers import keys
         keys.put(f"ai_key:{body.meaning}", body.key.strip())
     before = embed.model_name()
-    db.set_setting("rag_embed", body.meaning)
+    db.set_setting("rag_embed", body.meaning or "off")  # chosen: keywords only stays so
     db.set_setting("rag_embed_model", body.model.strip())
     passages.state["error"] = ""  # an old error belongs to the old choice
     preset = providers.BY_ID.get(body.meaning)
@@ -90,6 +91,50 @@ def embedding_models():
         raise AIError(f"Couldn't list {preset['name']}'s models: {e}") from e
     names = [n.removeprefix("models/") for n in names if n]
     return {"models": sorted(names, key=lambda n: ("embed" not in n.lower(), n))}
+
+
+_installing = {"state": ""}  # "", "working", "done", or an error in plain words
+
+
+@router.post("/index/install-local")
+def install_local():
+    """Install Papers' own small model's package (fastembed) into this Papers, in the background; then it's the default."""
+    import subprocess
+    import sys
+    import threading
+    if embed.local_available():
+        return index_status()
+
+    def work():
+        _installing["state"] = "working"
+        tries = [[sys.executable, "-m", "pip", "install", "fastembed>=0.4"]]
+        import shutil
+        if uv := shutil.which("uv"):
+            tries.append([uv, "pip", "install", "--python", sys.executable, "fastembed>=0.4"])
+        last = ""
+        for cmd in tries:
+            try:
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+            except (OSError, subprocess.TimeoutExpired) as e:
+                last = str(e)
+                continue
+            if r.returncode == 0:
+                import importlib
+                importlib.invalidate_caches()
+                _installing["state"] = "done"
+                if not db.setting("rag_embed") or db.setting("rag_embed") == "local":
+                    passages.index_all()  # now its vectors, in the background
+                return
+            last = (r.stderr or r.stdout)[-300:]
+        _installing["state"] = f"It couldn't be installed here: {last.strip() or 'no installer found'}. Run: uv tool install \"papers-app[local-search]\""
+    threading.Thread(target=work, name="install-local-search", daemon=True).start()
+    return index_status()
+
+
+@router.delete("/index/models/{model:path}")
+def forget_model(model: str):
+    """Free the space of one model's vectors (they're made again if you choose it again)."""
+    return {"forgotten": embed.forget_model(model), **index_status()}
 
 
 @router.post("/index/rebuild")
