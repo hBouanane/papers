@@ -401,3 +401,36 @@ label.rm-row { cursor: pointer; }
 .picker-empty { padding: 24px 10px; text-align: center; }
 .picker-foot { display: flex; align-items: center; gap: 8px; padding: 12px 22px 16px; border-top: 1px solid var(--line); }
 .picker-gap { flex: 1; }
+
+/* ---------- Compare a goal's papers (pages/compare.js) ---------- */
+.compare-page { max-width: min(1500px, calc(100% - 32px)); }
+.cmp-cols { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 16px; }
+.cmp-cols-label { font: 700 11.5px var(--ui); letter-spacing: .05em; text-transform: uppercase; color: var(--pencil); margin-right: 4px; }
+.cmp-col { display: inline-flex; align-items: center; gap: 2px; padding: 4px 4px 4px 12px; border-radius: 999px; background: var(--ink-tint);
+  color: var(--ink); font: 700 13px var(--ui); }
+.cmp-col button { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none;
+  color: inherit; cursor: pointer; opacity: .7; }
+.cmp-col button:hover { opacity: 1; background: var(--sheet); }
+.cmp-add input { width: 300px; max-width: 70vw; padding: 7px 12px; border-radius: 999px; font: 14px var(--ui); }
+.cmp-suggest { padding: 5px 11px; border: 1px dashed var(--line); border-radius: 999px; background: none; color: var(--graphite);
+  font: 600 13px var(--ui); cursor: pointer; }
+.cmp-suggest:hover { border-color: var(--ink); color: var(--ink); }
+.cmp-scroll { overflow: auto; max-height: calc(100vh - 260px); padding: 0; }
+.cmp-table { border-collapse: separate; border-spacing: 0; min-width: 100%; font: 14.5px/1.5 var(--ui); }
+.cmp-table th, .cmp-table td { padding: 12px 14px; vertical-align: top; text-align: left; border-bottom: 1px solid var(--line); }
+.cmp-table thead th { position: sticky; top: 0; z-index: 2; background: var(--raised); font: 700 12px var(--ui); letter-spacing: .04em;
+  text-transform: uppercase; color: var(--pencil); white-space: nowrap; }
+.cmp-table td { min-width: 200px; max-width: 320px; color: var(--reading); }
+.cmp-paper, .cmp-paper-h { position: sticky; left: 0; z-index: 1; background: var(--raised); min-width: 230px; max-width: 280px; }
+.cmp-table thead .cmp-paper-h { z-index: 3; }
+.cmp-paper a { display: flex; gap: 10px; align-items: flex-start; color: var(--heading); text-decoration: none; }
+.cmp-paper a:hover .cmp-title { color: var(--ink); }
+.cmp-title { display: block; font: 650 14px/1.35 var(--ui); }
+.cmp-paper .faint { font: 12.5px var(--ui); }
+.cmp-value { display: block; }
+.cmp-cites { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.cmp-cite { padding: 1px 8px; border: 0; border-radius: 999px; background: var(--ink-tint); color: var(--ink); font: 700 11.5px var(--ui); cursor: pointer; }
+.cmp-cite:hover { background: var(--ink-fill); color: var(--on-ink); }
+.cmp-cell.is-missing .faint { font-style: italic; font-size: 13.5px; }
+.cmp-wait { display: block; height: 12px; width: 70%; border-radius: 6px; background: var(--sheet); animation: pulse 1.4s ease-in-out infinite; }
+.cmp-note { margin-top: 10px; }

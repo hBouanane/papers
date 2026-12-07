@@ -1,5 +1,6 @@
 import { addFromLink, app, currentGoal, esc, go, looksLikePaperLink, noteVisit, setBar, showShortcuts, toast, uploadPdfs } from "./core.js";
 import { askBarFor, askContext, initAskBar } from "./components/library-ask.js";
+import { comparePage } from "./pages/compare.js";
 import { goalPage, goalsPage } from "./pages/goals.js";
 import { libraryPage } from "./pages/library.js";
 import { mapPage } from "./pages/map.js";
@@ -14,6 +15,7 @@ const routes = [
   [/^\/$/, libraryPage, "library"],
   [/^\/goals$/, goalsPage, "goals"],
   [/^\/goals\/(\d+)$/, goalPage, "goals"],
+  [/^\/goals\/(\d+)\/compare$/, comparePage, "goals"],
   [/^\/papers\/(\d+)$/, paperPage, "library"],
   [/^\/papers\/(\d+)\/read$/, readerPage, "library"],
   [/^\/papers\/(\d+)\/quiz$/, quizPage, "library"],

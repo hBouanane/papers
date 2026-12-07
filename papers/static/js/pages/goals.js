@@ -173,7 +173,7 @@ export async function goalPage(id, stale) {
       <div class="goal-head"><h1 class="page-title goal-title">${esc(goal.goal)}</h1>
       <div class="goal-sub"><p class="lede">${papers.length ? `${plural(papers.length, "paper")}, ${read} finished.`
         : "No papers yet. Find them below, or add one you already have."}</p></div></div>
-      <span class="bar-actions">${plan && papers.length ? `<button type="button" class="button quiet" id="to-roadmap">Go to roadmap <span aria-hidden="true">↓</span></button>` : ""}
+      <span class="bar-actions">${papers.length > 1 ? `<a class="button quiet" href="/goals/${id}/compare">${icon("words", 16)} Compare papers</a>` : ""}${plan && papers.length ? `<button type="button" class="button quiet" id="to-roadmap">Go to roadmap <span aria-hidden="true">↓</span></button>` : ""}
         <details class="menu goal-more"><summary class="button quiet" aria-label="More for this goal">More</summary>
           <div class="menu-list sheet" role="menu">
             <button role="menuitem" id="goal-rename">Rename goal</button>
