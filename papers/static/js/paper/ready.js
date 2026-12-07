@@ -38,8 +38,10 @@ const BADGE = { done: '<path d="M6 12.5l4 4 8-9"/>', failed: '<path d="M12 6v7M1
 const mark = (state) => `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BADGE[state]}</svg>`;
 
-// The parts as a row of bubbles, joined by a line that fills as they're done. A ready part opens with a click; one
-// being done turns; one that failed says why underneath, with Try again.
+const STATE = { done: "Ready", working: "Now", waiting: "Next", failed: "Failed" };
+
+// The parts as a column of bubbles, joined by a line that fills as they're done, each with its name and one word
+// for where it is. A ready part opens with a click; one being done turns; one that failed says why, with Try again.
 export function drawReadiness(box, p, settings) {
   const list = parts(p, settings);
   const failed = list.filter((x) => x.state === "failed");
@@ -47,17 +49,19 @@ export function drawReadiness(box, p, settings) {
   box.hidden = false;
   const shown = list.filter((x) => x.state !== "off");
   const done = shown.filter((x) => x.state === "done").length;
+  const firstNotDone = shown.findIndex((x) => x.state !== "done");
+  const filled = shown.length < 2 ? 1 : firstNotDone === -1 ? 1 : Math.max(0, firstNotDone - 1) / (shown.length - 1);
   const bubble = (x) => {
     const tip = `${x.label}: ${SAY[x.state]}`;
     const open = x.state === "done" && (x.href || x.tab);
-    const inner = `<span class="bubble-dot">${icon(x.icon, 18)}${BADGE[x.state] ? `<span class="bubble-badge">${mark(x.state)}</span>` : ""}</span>
-      <span class="bubble-name">${esc(SHORT[x.label] || x.label)}</span>`;
+    const inner = `<span class="bubble-dot">${icon(x.icon, 16)}${BADGE[x.state] ? `<span class="bubble-badge">${mark(x.state)}</span>` : ""}</span>
+      <span class="bubble-name">${esc(SHORT[x.label] || x.label)}</span><span class="bubble-state">${STATE[x.state]}</span>`;
     const tag = open ? (x.href ? `a href="${x.href}"` : `button type="button" data-ready-tab="${x.tab}"`) : "span";
-    return `<li class="bubble is-${x.state}"><${tag} class="bubble-hit" title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</${tag.split(" ")[0]}></li>`;
+    const why = x.state === "failed" ? `<p class="ready-fail"><span>${esc(p.prepare_errors[x.field])}</span>
+      <button type="button" class="link-button" data-retry-prepare="${x.field}">Try again</button></p>` : "";
+    return `<li class="bubble is-${x.state}"><${tag} class="bubble-hit" title="${esc(tip)}" aria-label="${esc(tip)}">${inner}</${tag.split(" ")[0]}>${why}</li>`;
   };
   box.innerHTML = `<div class="ready-head"><span class="ready-title">${failed.length && !stillComing(p, settings) ? "Almost ready" : "Getting it ready"}</span>
       <span class="ready-count num">${done}/${shown.length}</span></div>
-    <ol class="bubbles" style="--n:${shown.length};--done:${shown.length > 1 ? Math.max(0, shown.findIndex((x) => x.state !== "done") === -1 ? 1 : (shown.findIndex((x) => x.state !== "done") - 1) / (shown.length - 1)) : 1}">${shown.map(bubble).join("")}</ol>
-    ${failed.map((x) => `<p class="ready-fail">${icon("alert", 14)}<span><strong>${esc(SHORT[x.label] || x.label)}</strong> ${esc(p.prepare_errors[x.field])}</span>
-      <button type="button" class="link-button" data-retry-prepare="${x.field}">Try again</button></p>`).join("")}`;
+    <ol class="bubbles" style="--done:${filled}">${shown.map(bubble).join("")}</ol>`;
 }

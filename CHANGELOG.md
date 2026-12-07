@@ -4,10 +4,10 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
-- **Getting a paper ready, at a glance**: the list of parts is now a row of bubbles with icons (PDF, details, figures,
-  overview, words, quiz, references), joined by a line that fills as they're done. Ready ones have a tick and open
-  with a click, the one being done turns, the next ones are dashed, and one that failed is red, with a one-line
-  reason and Try again underneath.
+- **Getting a paper ready, at a glance**: the list of parts is now a column of bubbles with icons (PDF, details,
+  figures, overview, words, quiz, references), joined by a line that fills as they're done, each with one word for
+  where it is. Ready ones have a tick and open with a click, the one being done turns, the next ones are dashed, and
+  one that failed is red, with a one-line reason and Try again.
 
 ## 0.6.1
 

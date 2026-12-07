@@ -160,45 +160,45 @@
 @media (max-width: 640px) { .review-ways { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .review-way { transition: none; } }
 
-/* Getting a paper ready (paper/ready.js): a row of bubbles, one per part, joined by a line that fills as they're done.
-   Done: filled, with a tick (and opens with a click). Being done: a turning ring. Next: a dashed ring. Failed: red. */
-.ready { padding: 14px 18px 16px; display: grid; gap: 12px; }
+/* Getting a paper ready (paper/ready.js): a column of bubbles, one per part, joined by a line that fills as they're
+   done. Done: filled, with a tick (and opens with a click). Being done: a turning ring. Next: a dashed ring. Failed: red. */
+.ready { padding: 14px 16px 12px; display: grid; gap: 8px; }
 .ready-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.ready-title { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--pencil); }
+.ready-title { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pencil); }
 .ready-count { font-size: 13px; font-weight: 700; color: var(--ink); }
-.bubbles { position: relative; list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; gap: 4px; }
-/* the line runs from the first bubble's middle to the last one's (each bubble takes 1/n of the row) */
-.bubbles::before, .bubbles::after { content: ""; position: absolute; top: 20px; left: calc(50% / var(--n, 1)); right: calc(50% / var(--n, 1));
-  height: 2px; border-radius: 2px; background: var(--line); }
-.bubbles::after { right: auto; width: calc((100% - 100% / var(--n, 1)) * var(--done, 0)); background: var(--ink); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
-.bubble { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
-.bubble-hit { display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: none; cursor: default; }
+.bubbles { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+/* the line runs down through the bubbles' middles, from the first to the last; the filled part covers what's done */
+.bubbles::before, .bubbles::after { content: ""; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 2px; border-radius: 2px; background: var(--line); }
+.bubbles::after { bottom: auto; height: calc((100% - 44px) * var(--done, 0)); background: var(--ink); transition: height .6s cubic-bezier(.2, .8, .2, 1); }
+.bubble { position: relative; z-index: 1; }
+.bubble-hit { display: flex; align-items: center; gap: 12px; width: 100%; padding: 4px; border: 0; border-radius: 10px; background: none;
+  font: inherit; color: inherit; text-align: left; text-decoration: none; cursor: default; transition: background .15s; }
 a.bubble-hit, button.bubble-hit { cursor: pointer; }
-.bubble-dot { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--sheet);
+a.bubble-hit:hover, button.bubble-hit:hover { background: var(--raised); }
+.bubble-dot { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sheet);
   color: var(--pencil); border: 2px solid var(--line); transition: transform .2s, background .3s, border-color .3s, color .3s; }
-.bubble-name { font-size: 11.5px; font-weight: 700; color: var(--pencil); white-space: nowrap; }
+.bubble-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: var(--pencil); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bubble-state { font-size: 12px; font-weight: 700; color: var(--pencil); opacity: .8; }
 .is-done .bubble-dot { background: var(--ink-tint); border-color: var(--ink); color: var(--ink); }
-.is-done .bubble-name { color: var(--graphite); }
-a.bubble-hit:hover .bubble-dot, button.bubble-hit:hover .bubble-dot { transform: translateY(-2px) scale(1.06); }
+.is-done .bubble-name { color: var(--heading); }
+.is-done .bubble-state { color: var(--ink); opacity: 1; }
+a.bubble-hit:hover .bubble-dot, button.bubble-hit:hover .bubble-dot { transform: scale(1.08); }
 a.bubble-hit:hover .bubble-name, button.bubble-hit:hover .bubble-name { color: var(--ink); }
 .is-working .bubble-dot { border-color: transparent; color: var(--ink); }
 .is-working .bubble-dot::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--ink-tint);
   border-top-color: var(--ink); animation: ready-turn .9s linear infinite; }
-.is-working .bubble-name { color: var(--ink); }
+.is-working .bubble-name { color: var(--heading); }
+.is-working .bubble-state { color: var(--ink); opacity: 1; }
 .is-waiting .bubble-dot { border-style: dashed; opacity: .75; }
 .is-failed .bubble-dot { border-color: var(--miss); color: var(--miss); background: color-mix(in srgb, var(--miss) 10%, var(--sheet)); }
-.is-failed .bubble-name { color: var(--miss); }
-.bubble-badge { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%;
+.is-failed .bubble-name, .is-failed .bubble-state { color: var(--miss); opacity: 1; }
+.bubble-badge { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
   background: var(--ink-fill); color: #fff; border: 2px solid var(--sheet); animation: badge-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
 .is-failed .bubble-badge { background: var(--miss); }
-.ready-fail { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 10px; font-size: 13px; line-height: 1.4;
-  background: color-mix(in srgb, var(--miss) 8%, transparent); color: var(--graphite); }
-.ready-fail > svg { color: var(--miss); flex-shrink: 0; }
-.ready-fail strong { color: var(--heading); margin-right: 4px; }
-.ready-fail .link-button { margin-left: auto; flex-shrink: 0; }
+.ready-fail { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 6px 50px; font-size: 12.5px; line-height: 1.4; color: var(--pencil); }
+.ready-fail .link-button { margin-left: auto; flex-shrink: 0; font-size: 12.5px; }
 @keyframes ready-turn { to { transform: rotate(360deg); } }
 @keyframes badge-pop { from { transform: scale(0); } }
-@media (max-width: 520px) { .bubble-name { display: none; } .bubble-dot { width: 34px; height: 34px; } .bubbles::before, .bubbles::after { top: 17px; } }
 @media (prefers-reduced-motion: reduce) { .is-working .bubble-dot::before, .bubble-badge { animation: none; } }
 
 /* A figure brought to life (paper/figures.js, papers/live_figures.py): Picture / Live, and how it's going. */
