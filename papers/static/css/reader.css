@@ -255,3 +255,13 @@ body.panel-resizing .notes, body.panel-resizing .reader-scroll, body.panel-resiz
 @keyframes caret { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .caret { animation: none; opacity: .6; } }
 
+
+/* Where you are, at the start of the bar (route.js): the bottom of the page is the ask box's */
+.reader-route.in-bar { position: static; transform: none; z-index: auto; flex: 0 1 300px; min-width: 150px; max-width: none; display: flex;
+  flex-wrap: nowrap; align-items: center; gap: 6px; padding: 0 6px; border: 0; background: none; box-shadow: none; font-size: 13.5px;
+  white-space: nowrap; overflow: hidden; }
+.reader-route.in-bar > * { flex-shrink: 0; }
+.reader-route.in-bar .route-back { color: var(--pencil); }
+.reader-route.in-bar a { color: var(--pencil); }
+.reader-route.in-bar a.route-paper { flex: 1 1 auto; min-width: 0; color: var(--heading); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { .reader-route.in-bar { max-width: 46vw; } .reader-route.in-bar [data-origin], .reader-route.in-bar [data-origin] + span { display: none; } }

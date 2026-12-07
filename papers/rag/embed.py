@@ -23,8 +23,8 @@ from papers.ai import providers
 from papers.ai.errors import AIError
 
 DEFAULT_MODEL = {"openai": "text-embedding-3-small", "gemini": "text-embedding-004", "mistral": "mistral-embed",
-                 "ollama": "nomic-embed-text", "local": "BAAI/bge-small-en-v1.5"}
-CAN_EMBED = ["openai", "gemini", "mistral", "ollama", "lmstudio", "custom"]  # providers with /embeddings
+                 "openrouter": "openai/text-embedding-3-small", "ollama": "nomic-embed-text", "local": "BAAI/bge-small-en-v1.5"}
+CAN_EMBED = ["openai", "gemini", "mistral", "openrouter", "ollama", "lmstudio", "custom"]  # providers with /embeddings
 BATCH = 64
 
 
@@ -73,7 +73,8 @@ def _provider(pid: str, texts: list[str]) -> list[list[float]]:
     if not base or not model:
         raise AIError(f"Set the address and the embedding model for {preset['name']} in Settings.")
     if preset["key"] and not key:
-        raise AIError(f"Save an API key for {preset['name']} in Settings first.")
+        raise AIError(f"Search by meaning through {preset['name']} needs its API key: paste it in Settings, AI, "
+                      "Finds passages by meaning (the same key works for answers).")
     try:
         r = httpx.post(f"{base}/embeddings", json={"model": model, "input": texts},
                        headers={"Authorization": f"Bearer {key}"} if key else {}, timeout=httpx.Timeout(120, connect=10))

@@ -88,12 +88,23 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
     if (!text) return input.focus();
     input.value = "";
     panel.setOpen(true, "ask");
-    panel.chat.askIn(guide.shown()?.conversation ?? null, text);
+    // In the guide: its own conversation. In the paper (Original, Text): the conversation that's open.
+    if (document.body.classList.contains("guide-view")) panel.chat.askIn(guide.shown()?.conversation ?? null, text);
+    else panel.chat.askHere(text);
   };
   r.$("#guide-ask-new").onclick = () => { panel.setOpen(true, "ask"); panel.chat.newChat(); };
   // It rests as a line while you read the guide, and opens when you come near it (components/ask-line.js).
-  const askBox = askLine(r.$("#guide-ask"), { input: r.$("#guide-ask-text"), label: "Ask about the guide", key: "a" });
-  addEventListener("route", function stopAsk() { askBox.stop(); removeEventListener("route", stopAsk); });
+  const askBox = askLine(r.$("#guide-ask"), { input: r.$("#guide-ask-text"), label: "Ask about this paper", key: "a" });
+  // It says what it asks about: the guide in the guide, the paper elsewhere.
+  const askSays = () => {
+    const inGuide = document.body.classList.contains("guide-view");
+    r.$("#guide-ask-text").placeholder = inGuide ? "Ask about the guide…" : "Ask about this paper…";
+    askBox.label(inGuide ? "Ask about the guide" : "Ask about this paper");
+  };
+  const watchView = new MutationObserver(askSays);
+  watchView.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  askSays();
+  addEventListener("route", function stopAsk() { askBox.stop(); watchView.disconnect(); removeEventListener("route", stopAsk); });
   views.useGuide(guide);
   const notesUi = bindNotesList(r.$("#notes-list"), notes, {
     here: () => ({ position: r.positionNow(), page: r.pdf ? r.pdf.page : null }),

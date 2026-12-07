@@ -4,10 +4,10 @@
 import { api, esc, toast } from "../core.js";
 
 const GROUPS = [["On this computer (free, private)", ["local", "ollama", "lmstudio"]],
-  ["Pay per use with an API key", ["openai", "gemini", "mistral"]], ["Other", ["custom"]]];
+  ["Pay per use with an API key", ["openai", "gemini", "mistral", "openrouter"]], ["Other", ["custom"]]];
 const ABOUT = {
   "": "Your library is searched by keywords. Turn this on to also find passages that say it in other words.",
-  local: "A small model on this computer (about 70 MB, once). Private and offline.",
+  local: "A small model that runs inside Papers itself (about 70 MB, downloaded once). Free, private, works offline.",
   ollama: "Ollama on this computer: run <code>ollama pull nomic-embed-text</code> once.",
   lmstudio: "LM Studio on this computer: load an embedding model in it.",
   custom: "Any server with an OpenAI-compatible /embeddings.",
@@ -23,11 +23,11 @@ export async function drawLibrarySearch(box, onSaved = () => {}) {
   const progress = s.papers ? `${s.indexed} of ${s.papers} papers, ${s.passages.toLocaleString()} passages${s.meaning ? `, ${s.vectors.toLocaleString()} by meaning` : ""}${s.working ? ", working…" : ""}` : "No papers yet";
   const state = !s.meaning ? `<strong>Keywords only.</strong> ${progress}.`
     : s.meaning === "local" && !local.ready ? `<strong>Not ready:</strong> needs one install (below).`
-      : needsKey ? `<strong>Not ready:</strong> paste an API key.`
+      : needsKey ? `<strong>Not ready:</strong> ${esc(chosen.name.split(" (")[0])} needs its API key. Paste it below.`
         : `<strong>Set up:</strong> ${esc(s.model.split(":").slice(1).join(":"))} through ${esc(chosen.name)}. ${progress}.`;
   box.innerHTML = `
     <div class="ai-state ${!s.meaning || (chosen?.ready && (s.meaning !== "local" || local.ready)) ? "ready" : "todo"}">${state}</div>
-    ${s.error ? `<p class="error">${esc(s.error)}</p>` : ""}
+    ${s.error && !needsKey ? `<p class="error">${esc(s.error)}</p>` : ""}
     <label for="ls-provider">Provider</label>
     <select id="ls-provider"><option value="" ${!s.meaning ? "selected" : ""}>Off: keywords only</option>
       ${GROUPS.map(([label, ids]) => `<optgroup label="${label}">${ids.filter((id) => byId[id]).map((id) => `<option value="${id}" ${s.meaning === id ? "selected" : ""}>${esc(byId[id].name)}${byId[id].needs_key && byId[id].ready ? " · key saved" : ""}</option>`).join("")}</optgroup>`).join("")}</select>

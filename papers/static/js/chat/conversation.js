@@ -389,6 +389,11 @@ export function conversationView(root, { paperId, onSaveNote, onLibraryChanged =
     newChat,
     // Draw the conversation again (the guide went on or off the screen).
     redraw: () => { if (!running) drawThread(); },
+    // Ask in the conversation that's open (a new one if none is).
+    askHere(text) {
+      if (running) return;
+      return send("ask", text, []);
+    },
     // Ask in a given conversation (the guide's), opening it first.
     async askIn(conversationId, text) {
       if (running) return;

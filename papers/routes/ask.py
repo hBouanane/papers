@@ -39,7 +39,7 @@ def ask(body: AskIn):
 def index_status():
     """How far the library index is, how it searches, and the choices for search by meaning."""
     keys_saved = {p["id"] for p in providers.PROVIDERS if providers.provider_setting("ai_key", p["id"])}
-    choices = [{"id": "local", "name": "On this computer", "ready": embed.local_available(),
+    choices = [{"id": "local", "name": "Papers' own small model", "ready": embed.local_available(),
                 "model": embed.DEFAULT_MODEL["local"], "install": 'uv tool install "papers-app[local-search]"'}]
     for pid in embed.CAN_EMBED:
         preset = providers.BY_ID[pid]
@@ -61,8 +61,12 @@ def set_search(body: SearchSetup):
     before = embed.model_name()
     db.set_setting("rag_embed", body.meaning)
     db.set_setting("rag_embed_model", body.model.strip())
-    if embed.model_name() and embed.model_name() != before:
-        passages.index_all()
+    passages.state["error"] = ""  # an old error belongs to the old choice
+    preset = providers.BY_ID.get(body.meaning)
+    ready = body.meaning == "local" and embed.local_available() or bool(preset) and (
+        not preset["key"] or bool(providers.provider_setting("ai_key", body.meaning)))
+    if embed.model_name() and ready and (embed.model_name() != before or body.key):
+        passages.index_all()  # vectors for every passage, in the background (not before it can work)
     return index_status()
 
 

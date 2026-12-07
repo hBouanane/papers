@@ -13,8 +13,10 @@ What changed in each release. Versions follow [semantic versioning](https://semv
   follow-ups that keep the conversation. The guide's own ask box rests as a line the same way.
   Behind it, Papers cuts each paper into passages with their pages (leaving out the references) and finds the right
   ones by keywords, with nothing to set up; optionally also by meaning, set up like the AI model (a provider, its key,
-  a model): on this computer (`uv tool install "papers-app[local-search]"`), Ollama, LM Studio, OpenAI, Gemini or
-  Mistral. Deep mode's library search uses the same passages.
+  a model): Papers' own small model (`uv tool install "papers-app[local-search]"`), Ollama, LM Studio, OpenAI,
+  Gemini, Mistral or OpenRouter. Deep mode's library search uses the same passages.
+- **The reader**: where you are (Library › the paper) moves into the top bar, so the bottom is the ask box's, in every
+  view: in the paper it asks about the paper, in the guide about the guide.
 - **Make a goal right from a paper**: in its goals, type a new goal and the paper goes in it, without leaving the page.
 - **Recall shows where**: each paper it finds comes with the passage that says it, and its page; click to open there.
 - **Settings, shorter and in one shape**: you (name, language) in one place; the AI's two jobs (writing answers,
