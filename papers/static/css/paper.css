@@ -261,3 +261,6 @@
 .add-goal-menu summary { list-style: none; font-size: 13px; }
 .add-goal-menu summary::-webkit-details-marker { display: none; }
 .add-goal-menu .menu-list { min-width: 240px; }
+.add-goal-menu summary { display: inline-flex; align-items: center; gap: 5px; }
+.new-goal-inline { display: flex; gap: 6px; padding: 8px; }
+.new-goal-inline input { flex: 1; min-width: 0; padding: 6px 10px; font-size: 14px; }

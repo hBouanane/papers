@@ -92,7 +92,7 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   };
   r.$("#guide-ask-new").onclick = () => { panel.setOpen(true, "ask"); panel.chat.newChat(); };
   // It rests as a line while you read the guide, and opens when you come near it (components/ask-line.js).
-  const askBox = askLine(r.$("#guide-ask"), { input: r.$("#guide-ask-text"), label: "Ask about the guide", key: "k" });
+  const askBox = askLine(r.$("#guide-ask"), { input: r.$("#guide-ask-text"), label: "Ask about the guide", key: "a" });
   addEventListener("route", function stopAsk() { askBox.stop(); removeEventListener("route", stopAsk); });
   views.useGuide(guide);
   const notesUi = bindNotesList(r.$("#notes-list"), notes, {

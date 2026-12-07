@@ -371,3 +371,15 @@ body.lib-ask-open { overflow: hidden; }
 .match-card .paper-name:hover { color: var(--ink); }
 
 
+
+/* The ask bar's context: what it asks about on this page (a paper, a goal), as a chip you can take off */
+.lib-ask-ctx { display: contents; }
+.ask-ctx { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; max-width: 40%; padding: 4px 4px 4px 10px; border-radius: 999px;
+  background: var(--ink-tint); color: var(--ink); font: 700 12px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ask-ctx button { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: none;
+  color: inherit; cursor: pointer; }
+.ask-ctx button:hover { background: var(--sheet); }
+.ask-ctx.is-off { padding: 4px 10px; border: 1px dashed var(--line); background: none; color: var(--pencil); cursor: pointer; }
+.ask-ctx.is-off:hover { border-color: var(--ink); color: var(--ink); }
+.lib-q-about { display: block; margin-top: 6px; font: 700 12px var(--ui); letter-spacing: .03em; color: var(--ink); text-transform: uppercase; }
+.lib-q-about::before { content: "About "; color: var(--pencil); }

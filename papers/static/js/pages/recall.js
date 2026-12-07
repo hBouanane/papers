@@ -4,7 +4,6 @@ import { cover, drawCovers } from "../covers.js";
 import { coverFan, paperCard, shorten } from "./shared.js";
 import { firstPaper, sampleBackdrop } from "./welcome.js";
 import { figureQuiz } from "../figureplay.js";
-import { mountLibraryAsk } from "../components/library-ask.js";
 
 // ---------- Recall ----------
 // Your papers, big, behind Recall (since that's what it searches): three first pages fanned out like the
@@ -37,7 +36,6 @@ export async function recallPage() {
       return;
     }
     app.insertAdjacentHTML("afterbegin", recallBackdrop(papers));
-    mountLibraryAsk(app, { placeholder: "Ask what your papers say about it…" });
     drawCovers(app.querySelector("#backdrop"));
     // Ideas from your own papers to try, and the papers searched first (the ones you finished).
     const ideas = papers.filter((p) => p.key_idea && p.status !== "new").slice(0, 5).map((p) => shorten(p.key_idea, 90));
