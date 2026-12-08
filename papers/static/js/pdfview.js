@@ -131,7 +131,9 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     const toCss = view.currentScale * CSS_PER_PDF_UNIT;
     const todo = spans.map((span, i) => {
       const run = runs[i], look = lookOf(page, run.fontName), [a, b] = run.transform;
-      if (!look || b || a <= 0 || !run.width) return null; // turned or vertical text: leave it
+      // turned or vertical text, and blank runs (a space has next to no width of its own: stretched to the run's width it
+      // became a page-tall box when selected), are left as PDF.js lays them out
+      if (!look || b || a <= 0 || !run.width || !run.str.trim()) return null;
       const was = span.dataset.font || span.style.fontFamily;
       span.dataset.font = was;
       span.style.fontFamily = look.family;
@@ -147,7 +149,8 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
       // text then comes out smaller than the printed line and sits too high. Scale it up by what was cut off.
       const asked = factor * (parseFloat((/\*\s*([\d.]+)px/.exec(span.style.fontSize) || [])[1]) || 0);
       const got = parseFloat(getComputedStyle(span).fontSize) || asked;
-      const s2 = scale * (asked && got ? asked / got : 1);
+      const capped = asked && got >= 1000 && asked > got * 1.02; // only when the browser cut the size down
+      const s2 = scale * (capped ? Math.min(4, asked / got) : 1);
       const natural = span.offsetWidth * s2;
       if (!natural) continue;
       const shift = ascent(`100px ${was}`) - ascent(`${look.style} ${look.weight} 100px ${look.family}`);

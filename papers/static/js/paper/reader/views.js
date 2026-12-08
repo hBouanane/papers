@@ -148,7 +148,7 @@ export function createViews(r, { notes, vocab, fitBar }) {
       });
     }
     setTimeout(() => {
-      if (r.cited === cited && !cited.found) toast(cited.page ? `Opened at page ${cited.page}; the exact passage couldn't be marked.` : "Couldn't find the exact passage in this view.");
+      if (r.cited === cited && !cited.found && !cited.quiet) toast(cited.page ? `Opened at page ${cited.page}; the exact passage couldn't be marked.` : "Couldn't find the exact passage in this view.");
     }, 3000);
   };
 
@@ -261,5 +261,7 @@ export function createViews(r, { notes, vocab, fitBar }) {
   };
   const useGuide = (g) => { guide = g; };
 
-  return { show, reopen, restore, jumpToNote, bind, openGuide, toPaper, useGuide, refreshJump: () => r.guideOn && fillJump(guide.sections()) };
+  // Mark a passage where the paper is shown (a section's heading, a figure's caption) and bring it into view.
+  const markPassage = (text, page = null) => text && showCited({ text, page, quiet: true });
+  return { show, reopen, restore, jumpToNote, bind, openGuide, toPaper, useGuide, markPassage, refreshJump: () => r.guideOn && fillJump(guide.sections()) };
 }

@@ -333,3 +333,7 @@ body.notes-open .reader-route { display: none; }
 @container (max-width: 520px) { #pct { display: none; } }
 @container (max-width: 480px) { .page-of { display: none; } .reader-bar-inner > #views { margin-right: 0; } }
 @container (max-width: 440px) { #today-ring, #tools-hide { display: none; } }
+
+/* A section a citation led to (reader/cite.js): its heading lights up in ink, then fades */
+.article-body .is-flash { border-radius: 4px; animation: cite-flash 2.4s ease-out; }
+@keyframes cite-flash { 0%, 40% { background: color-mix(in srgb, var(--ink) 22%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--ink) 22%, transparent); } }
