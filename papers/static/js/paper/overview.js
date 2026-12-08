@@ -3,6 +3,7 @@ import { openTab } from "../shell.js";
 import { drawReadiness, stillComing } from "./ready.js";
 import { api, app, busy, cameFrom, cite, esc, go, loading, pct, progressBar, renderVocab, setBar, statusTag, toast } from "../core.js";
 import { cover, drawCovers, forgetCover } from "../covers.js";
+import { forgetPdf } from "../pdfview.js";
 import { bindNotesList, noteStore } from "../notes.js";
 import { linkFigures, renderFigures, showFigure } from "./figures.js";
 import { askContext } from "../components/library-ask.js";
@@ -463,6 +464,7 @@ async function uploadPdf(id, file) {
   try {
     await api(`/papers/${id}/pdf`, { method: "POST", body: form });
     forgetCover(id);
+    forgetPdf(`/api/papers/${id}/file`);
     go(`/papers/${id}/read`);
   } catch (e) { toast(e.message); }
 }

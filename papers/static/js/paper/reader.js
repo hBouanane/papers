@@ -28,11 +28,21 @@ export const guidePage = (id, mid, stale) => readerPage(id, stale, { guide: Numb
 // /papers/:id/guide: the newest guide, or the one being written.
 export const latestGuidePage = (id, stale) => readerPage(id, stale, { guide: "latest" });
 
+// Papers opened during this visit (their tabs): where you were and in which view, so switching between tabs comes
+// back to the same spot at once, without the "Back where you stopped" note. The PDF itself stays loaded (pdfview.js).
+const visited = new Map(); // id -> { saved, view, guide }
+let settingsOnce = null; // the reader's settings, asked once per visit
+let panelOpen = false; // the side panel was open in the paper you just left: it stays open in the next one
+
 export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) {
-  app.innerHTML = `<div class="container page">${loading()}</div>`;
+  // From one open paper to another the reader stays on screen until the next one is ready (no blank loading page).
+  if (!document.body.classList.contains("reading")) app.innerHTML = `<div class="container page">${loading()}</div>`;
+  settingsOnce ??= api("/settings").catch(() => { settingsOnce = null; return { language: "" }; });
   let p = await api(`/papers/${id}`);
   openTab(id, p.title);
   if (stale()) return;
+  const before = visited.get(id);
+  if (before) p.position = before.saved; // newer than the server's copy while its save is still on the way
   if (p.can_fetch_pdf) {
     app.innerHTML = `<div class="container page">${loading("Getting the original PDF (only the first time)")}</div>`;
     try { p = await api(`/papers/${id}/fetch-pdf`, { method: "POST" }); }
@@ -40,7 +50,7 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
     if (stale()) return;
   }
   if (!p.text && !p.has_pdf) { go(`/papers/${id}`, true); return; }
-  const { language, ai_pages: allowPages, parts } = await api("/settings").catch(() => ({ language: "" }));
+  const { language, ai_pages: allowPages, parts } = await settingsOnce;
   if (stale()) return;
   document.body.classList.add("reading");
   app.innerHTML = readerHtml(p, id, language);
@@ -48,7 +58,8 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   if (parts?.find((x) => x.id === "guide")?.mode === "hidden") app.querySelector('[data-view="guide"]')?.remove(); // Settings: no guide
 
   // The original PDF is the default; small screens get the reflowed text when there is some.
-  const r = readerState({ id, paper: p, language, view: p.has_pdf && (innerWidth >= 700 || !p.text) ? "pdf" : "text" });
+  const firstView = p.has_pdf && (innerWidth >= 700 || !p.text) ? "pdf" : "text";
+  const r = readerState({ id, paper: p, language, view: before?.view === "text" && p.text ? "text" : firstView });
   const bar = setupBar(r);
   setupRoute(r);
   // A scan is pictures of pages: it can be read, but there are no words to select, highlight or explain.
@@ -62,7 +73,7 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   // Open the paper, then go back to where you stopped (or to the note you came to see).
   await views.show(r.view);
   if (stale()) { r.pdf?.close(); bar.cleanup(); vocab.cleanup(); return; }
-  const jumpTo = views.restore({ quiet: !!openOnGuide });
+  const jumpTo = views.restore({ quiet: !!openOnGuide || !!before });
   // Deep mode can change the library (a note, a highlight, a word): show it right away.
   const libraryChanged = async (kind) => {
     if (kind === "note" || kind === "highlight") return notes.load().catch(() => {});
@@ -74,6 +85,7 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   const cite = citeHandler(r, views);
   let guide = null;
   const panel = setupPanel(r, { notes, cite, allowPages, onLibraryChanged: (kind) => libraryChanged(kind), onScreen: () => guide?.shown() });
+  if (panelOpen) panel.setOpen(true);
   // This paper's conversations, in the sidebar: one click opens it in the panel (kept fresh while you read).
   const chatsInSidebar = async () => {
     const list = await api(`/papers/${id}/conversations?limit=12`).catch(() => []);
@@ -139,11 +151,14 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   const unbindKeys = bindKeys(r, { progress, panel, selection, highlighter, zoom, vocab, guide });
   bindReadingPrefs(r.$("#bar"));
   if (openOnGuide) views.openGuide(openOnGuide);
+  else if (before?.guide) views.openGuide("latest");
   // A long answer in the chat opens here as the guide view.
   const onOpenGuide = (e) => { e.preventDefault(); panel.setOpen(false); views.openGuide(e.detail, { exact: true }); };
   addEventListener("open-guide", onOpenGuide);
 
   return () => {
+    const was = { view: r.view, guide: r.guideOn };
+    panelOpen = document.body.classList.contains("notes-open");
     stopSpeaking();
     guide.cleanup();
     removeEventListener("open-guide", onOpenGuide);
@@ -157,5 +172,6 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
     r.pdf?.close();
     panel.cleanup();
     vocab.cleanup();
+    visited.set(id, { ...was, saved: r.saved }); // after the progress was saved, so this is where you really were
   };
 }

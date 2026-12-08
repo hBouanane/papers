@@ -10,6 +10,7 @@
 import { api, esc, go } from "./core.js";
 import { icon } from "./icons.js";
 import { libraryChats, openLibraryChat } from "./components/library-ask.js";
+import { openPaperFinder } from "./components/paper-finder.js";
 
 const TABS = "papers.tabs", HIDDEN = "papers.sidebar";
 const SECTIONS = [["library", "/", "library", "Library"], ["goals", "/goals", "goal", "Goals"], ["recall", "/recall", "recall", "Recall"],
@@ -45,6 +46,8 @@ export function initShell() {
       else setMode(document.body.classList.contains("side-rail") ? "full" : "rail");
     } else if (e.target.closest("[data-side-show]")) document.body.classList.remove("side-hidden"); // narrow screens
     else if (innerWidth < 900 && e.target.closest(".sidebar a")) document.body.classList.add("side-hidden"); // narrow: close after a pick
+    const add = e.target.closest(".reader-tab-add"); // + after the tabs: find a paper to open beside them
+    if (add) openPaperFinder(add, { openIds: tabs.map((t) => t.id) });
     const x = e.target.closest("[data-tab-close]");
     if (x) { e.preventDefault(); closeTab(Number(x.dataset.tabClose)); }
   });

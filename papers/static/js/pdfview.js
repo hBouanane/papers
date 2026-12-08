@@ -18,6 +18,32 @@ function loadCore() {
   return core;
 }
 
+// The PDFs you have open as tabs stay loaded (downloaded and parsed) for this visit, so going back to one shows it at
+// once instead of fetching and reading the file again. The last KEEP opened are kept; older ones are let go.
+const KEEP = 6;
+const docs = new Map(); // url -> Promise of the PDF document, the most recently used last
+function cachedDoc(pdfjs, url) {
+  let doc = docs.get(url);
+  if (doc) docs.delete(url); // move to the end: used just now
+  else {
+    doc = pdfjs.getDocument(url).promise;
+    doc.catch(() => docs.delete(url)); // a failed load isn't kept
+  }
+  docs.set(url, doc);
+  while (docs.size > KEEP) {
+    const [oldest, gone] = docs.entries().next().value;
+    docs.delete(oldest);
+    gone.then((d) => d.destroy()).catch(() => {});
+  }
+  return doc;
+}
+// A paper's PDF changed (a new file was uploaded): the next open reads it again.
+export function forgetPdf(url) {
+  const doc = docs.get(url);
+  docs.delete(url);
+  doc?.then((d) => d.destroy()).catch(() => {});
+}
+
 async function load() {
   if (!libs) {
     const pdfjs = await loadCore();
@@ -66,7 +92,7 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     pageColors: dark ? darkPage() : null,
   });
   linkService.setViewer(view);
-  const doc = await pdfjs.getDocument(url).promise;
+  const doc = await cachedDoc(pdfjs, url);
   const ready = new Promise((resolve) => eventBus.on("pagesinit", resolve, { once: true }));
   view.setDocument(doc);
   linkService.setDocument(doc, null);
@@ -78,6 +104,8 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     return Math.min(view.currentScale, MAX_WIDTH / pageWidth);
   };
   let fit = fitScale(); // zoom is shown relative to this
+  let refitting = false;
+  const zoomListeners = [];
   view.currentScale = fit;
   if (zoom !== 1) view.currentScale = fit * zoom;
 
@@ -94,7 +122,19 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
       view.updateScale({ scaleFactor: factor, origin, drawingDelay: smooth ? 250 : -1 });
     },
     fitWidth() { fit = fitScale(); view.currentScale = fit; },
-    onZoom(listener) { eventBus.on("scalechanging", () => listener(view.currentScale / fit)); },
+    // The container changed width: "fit" is measured again and the zoom you chose is kept relative to it.
+    refit() {
+      const zoom = view.currentScale / fit;
+      refitting = true; // the in-between scales aren't zooms of yours: don't report them
+      fit = fitScale();
+      view.currentScale = fit * zoom;
+      refitting = false;
+      zoomListeners.forEach((listener) => listener(zoom));
+    },
+    onZoom(listener) {
+      zoomListeners.push(listener);
+      eventBus.on("scalechanging", () => { if (!refitting) listener(view.currentScale / fit); });
+    },
     // Called each time a page is drawn (first time, after zooming, ...) with its number and element.
     onPageRendered(listener) { eventBus.on("pagerendered", ({ pageNumber, source }) => listener(pageNumber, source.div)); },
     // Called when a page's selectable text is ready (it can come after the page is drawn), with its text layer.
@@ -109,9 +149,9 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
       container.scrollTop += div.getBoundingClientRect().top - container.getBoundingClientRect().top + y * div.clientHeight - 120;
     },
     // PDF.js can throw while cancelling a page that is half drawn; closing must still go ahead.
+    // The document itself stays loaded for the next time this paper opens (cachedDoc).
     close() {
       try { view.setDocument(null); linkService.setDocument(null); } catch { /* already going away */ }
-      doc.destroy();
     },
   };
 }
