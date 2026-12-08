@@ -1,38 +1,68 @@
-// The app's frame, around every page but the reader: a sidebar on the left (the sections, your goals, Settings and
-// the theme at the bottom), and a top bar over the page with where you are (core.js setBar); in the reader, a tab for each
-// paper you have open. The ask panel docks on the right (components/library-ask.js). The sidebar can be hidden; on a narrow
-// screen it slides over the page.
+// The app's frame: a sidebar on the left, a top bar over the page with where you are (core.js setBar), and in the
+// reader a tab for each paper you have open. The ask panel docks on the right (components/library-ask.js).
+//
+// The sidebar is a map of what you're reading, not a list of chats:
+//   - search ("Find a paper or ask…", Ctrl K / ⌘K): one box for papers, goals, Recall and actions (components/command-search.js)
+//   - Home, Recall, Map
+//   - Reading now: the papers you're in the middle of, each with its progress ring
+//   - Goals: each goal opens to its papers in reading order (read, reading, and the next one marked)
+//   - at the foot: today's reading against your daily goal, Settings and the theme
+// Conversations live with what they're about: a paper's in its Ask panel, the library's in the ask panel's history.
+// The sidebar shrinks to icons (pointing at it opens it wide for a moment); on a narrow screen it slides over the page.
 //
 //   initShell()            once, when the app starts
 //   drawTabs()             the reader, once its bar is drawn
-//   shellFor(path)         on each page: the current section, goal and tab
+//   shellFor(path)         on each page: the current section, goal, paper and tab
 //   openTab(id, title)     a paper page says it's open (paper/overview.js, paper/reader.js)
 import { api, esc, go } from "./core.js";
 import { icon } from "./icons.js";
-import { libraryChats, openLibraryChat } from "./components/library-ask.js";
+import { openCommandSearch } from "./components/command-search.js";
+import { openPaperFinder } from "./components/paper-finder.js";
 
-const TABS = "papers.tabs", HIDDEN = "papers.sidebar";
-const SECTIONS = [["library", "/", "library", "Library"], ["goals", "/goals", "goal", "Goals"], ["recall", "/recall", "recall", "Recall"],
-  ["map", "/map", "map", "Map"]];
-let goals = [], tabs = [], here = "/";
+const TABS = "papers.tabs", HIDDEN = "papers.sidebar", OPEN_GOALS = "papers.sidebar.goals";
+const SECTIONS = [["library", "/", "home", "Home"], ["recall", "/recall", "recall", "Recall"], ["map", "/map", "map", "Map"]];
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+let goals = [], papers = [], tabs = [], here = "/";
+const order = new Map(); // goal id -> its papers' ids in reading order (asked when the goal is opened)
+let openGoals = new Set();
 
 const load = () => { try { return JSON.parse(localStorage.getItem(TABS) || "[]"); } catch { return []; } };
 const keep = () => { try { localStorage.setItem(TABS, JSON.stringify(tabs)); } catch { /* this visit */ } };
+const keepOpenGoals = () => { try { localStorage.setItem(OPEN_GOALS, JSON.stringify([...openGoals])); } catch { /* this visit */ } };
+
+// A small ring for how far along something is (a paper read, today's minutes against the goal).
+const ring = (part, size = 16) => {
+  const r = (size - 3) / 2, c = 2 * Math.PI * r;
+  return `<svg class="side-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="side-ring-track"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="side-ring-fill" stroke-dasharray="${c}"
+      stroke-dashoffset="${c * (1 - Math.max(0, Math.min(1, part || 0)))}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+};
 
 export function initShell() {
   tabs = load();
+  try { openGoals = new Set(JSON.parse(localStorage.getItem(OPEN_GOALS) || "[]")); } catch { /* none open */ }
   const side = document.getElementById("sidebar");
-  side.innerHTML = `<div class="side-top"><button type="button" class="side-btn side-toggle" data-side-toggle aria-label="Shrink the sidebar to icons">${icon("panel-left", 18)}</button>
+  side.innerHTML = `<div class="side-top">
+      <button type="button" class="side-btn side-toggle" data-side-toggle aria-label="Shrink the sidebar to icons">${icon("panel-left", 18)}</button>
       <a href="/" class="wordmark">Papers</a></div>
+    <button type="button" class="side-search" data-side-search title="Find a paper or ask (${MAC ? "⌘K" : "Ctrl K"})">
+      ${icon("search", 16)}<span>Search</span><kbd>${MAC ? "⌘K" : "Ctrl K"}</kbd></button>
     <nav class="side-nav" aria-label="Sections">${SECTIONS.map(([key, href, ico, label]) =>
       `<a href="${href}" data-nav="${key}" title="${label}">${icon(ico, 18)}<span>${label}</span></a>`).join("")}</nav>
-    <div class="side-group"><div class="side-label"><span>Your goals</span>
-      <a href="/goals" class="side-btn small" title="New goal" aria-label="New goal">${icon("plus", 15)}</a></div>
-      <div class="side-goals" id="side-goals"></div></div>
-    <div class="side-group side-chats"><div class="side-label"><span id="side-chats-label">Conversations</span></div><div class="side-goals" id="side-chats"></div></div>
-    <div class="side-bottom"><a href="/settings" data-nav="settings" title="Settings">${icon("settings", 18)}<span>Settings</span></a></div>`;
+    <section class="side-group" id="side-reading-group" hidden><h2 class="side-label"><span>Reading now</span></h2>
+      <div class="side-list" id="side-reading"></div></section>
+    <section class="side-group side-goals-group">
+      <div class="side-goals-head"><a href="/goals" data-nav="goals" title="Goals">${icon("goal", 18)}<span>Goals</span></a>
+        <a href="/goals" class="side-btn small side-goals-add" title="New goal" aria-label="New goal">${icon("plus", 15)}</a></div>
+      <div class="side-list" id="side-goals"></div></section>
+    <div class="side-bottom">
+      <a href="/" class="side-item side-today" id="side-today" hidden></a>
+      <div class="side-bottom-row">
+        <a href="/settings" data-nav="settings" class="side-item" title="Settings">${icon("settings", 18)}<span>Settings</span></a>
+        <span class="side-bottom-tools"></span></div></div>`;
   const theme = document.querySelector(".theme-switch");
-  if (theme) side.querySelector(".side-bottom").append(theme);
+  if (theme) side.querySelector(".side-bottom-tools").append(theme);
   const top = document.getElementById("topbar");
   top.insertAdjacentHTML("afterbegin", `<button type="button" class="side-btn side-show" data-side-show title="Show the sidebar"
     aria-label="Show the sidebar">${icon("panel-left", 18)}</button>`);
@@ -45,8 +75,20 @@ export function initShell() {
       else setMode(document.body.classList.contains("side-rail") ? "full" : "rail");
     } else if (e.target.closest("[data-side-show]")) document.body.classList.remove("side-hidden"); // narrow screens
     else if (innerWidth < 900 && e.target.closest(".sidebar a")) document.body.classList.add("side-hidden"); // narrow: close after a pick
+    if (e.target.closest("[data-side-search]")) openCommandSearch({ papers, goals });
+    const fold = e.target.closest("[data-fold]");
+    if (fold) { e.preventDefault(); toggleGoal(Number(fold.dataset.fold)); }
+    const add = e.target.closest(".reader-tab-add"); // + after the tabs: find a paper to open beside them
+    if (add) openPaperFinder(add, { openIds: tabs.map((t) => t.id) });
     const x = e.target.closest("[data-tab-close]");
     if (x) { e.preventDefault(); closeTab(Number(x.dataset.tabClose)); }
+  });
+  // Ctrl K (⌘K on a Mac), anywhere, even while typing: the search.
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openCommandSearch({ papers, goals });
+    }
   });
   if (innerWidth < 900) document.body.classList.add("side-hidden");
   // Icons only: pointing at the sidebar opens it wide for a moment (after a short pause, so passing over it doesn't).
@@ -72,14 +114,82 @@ function setMode(mode, remember = true) {
   if (remember && innerWidth >= 900) try { localStorage.setItem(HIDDEN, mode); } catch { /* this visit */ }
 }
 
-// Your goals, under the sections; the one you're in is marked.
-async function drawGoals() {
-  try { goals = await api("/topics"); } catch { /* keep the last list */ }
+// The paper or goal on screen, from the address.
+const paperHere = () => Number((here.match(/^\/papers\/(\d+)/) || [])[1]) || null;
+const goalHere = () => Number((here.match(/^\/goals\/(\d+)/) || [])[1]) || null;
+
+// Everything the sidebar shows, asked again on each page (it's all on this computer, so it's quick).
+async function drawSidebar() {
+  try { [goals, papers] = await Promise.all([api("/topics"), api("/papers")]); } catch { /* keep the last lists */ }
+  // The goal you're in (or the one the open paper belongs to) is opened, so you can see where you are.
+  const inGoal = goalHere() || papers.find((p) => p.id === paperHere())?.topic_ids?.[0];
+  if (inGoal && !openGoals.has(inGoal)) { openGoals.add(inGoal); keepOpenGoals(); }
+  await Promise.all([...openGoals].filter((g) => goals.some((x) => x.id === g)).map(fetchOrder));
+  drawReading();
+  drawGoals();
+  drawToday();
+}
+
+const fetchOrder = async (goalId) => {
+  try { order.set(goalId, (await api(`/papers?topic_id=${goalId}`)).map((p) => p.id)); } catch { /* the order we have */ }
+};
+
+// Reading now: the papers you're in the middle of, the last touched first (three at most).
+function drawReading() {
+  const box = document.getElementById("side-reading");
+  if (!box) return;
+  const now = papers.filter((p) => !p.archived && p.status === "reading")
+    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 3);
+  box.closest("section").hidden = !now.length;
+  box.innerHTML = now.map((p) => `<a href="/papers/${p.id}/read" class="side-item${p.id === paperHere() ? " active" : ""}" title="${esc(p.title)}">
+      ${ring(p.progress)}<span>${esc(p.title)}</span></a>`).join("");
+}
+
+// Goals, each opening to its papers in reading order. A dot says where each paper stands: read, reading, or next up.
+function drawGoals() {
   const box = document.getElementById("side-goals");
   if (!box) return;
-  box.innerHTML = goals.length ? goals.map((g) => `<a href="/goals/${g.id}" class="side-goal${here.startsWith(`/goals/${g.id}`) ? " active" : ""}"
-      title="${esc(g.goal)}">${icon("folder", 16)}<span>${esc(g.goal)}</span></a>`).join("")
-    : `<p class="side-none">Say what you want to understand, and Papers finds the papers.</p>`;
+  const byId = new Map(papers.map((p) => [p.id, p]));
+  const inGoal = (g) => papers.filter((p) => !p.archived && (p.topic_ids || []).includes(g.id));
+  const loose = papers.filter((p) => !p.archived && !(p.topic_ids || []).length);
+  box.innerHTML = goals.map((g) => {
+    const mine = inGoal(g), read = mine.filter((p) => p.status === "read").length, open = openGoals.has(g.id);
+    const ids = (order.get(g.id) || mine.map((p) => p.id)).filter((id) => byId.has(id) && !byId.get(id).archived);
+    const next = ids.find((id) => byId.get(id).status !== "read");
+    const rows = ids.map((id) => {
+      const p = byId.get(id), state = p.status === "read" ? "read" : id === next ? "next" : p.status === "reading" ? "reading" : "new";
+      return `<a href="/papers/${id}/read" class="side-item side-paper${id === paperHere() ? " active" : ""}" title="${esc(p.title)}">
+        <i class="side-dot is-${state}" aria-label="${{ read: "Read", next: "Next up", reading: "Reading", new: "To read" }[state]}"></i><span>${esc(p.title)}</span></a>`;
+    }).join("");
+    return `<div class="side-goal${open ? " is-open" : ""}">
+        <div class="side-goal-row">
+          <button type="button" class="side-fold" data-fold="${g.id}" aria-expanded="${open}" aria-label="${open ? "Close" : "Open"} ${esc(g.goal)}">${icon("right", 14)}</button>
+          <a href="/goals/${g.id}" class="side-item${goalHere() === g.id ? " active" : ""}" title="${esc(g.goal)}: ${read} of ${mine.length} read">
+            ${ring(mine.length ? read / mine.length : 0)}<span>${esc(g.goal)}</span><small class="side-count num">${read}/${mine.length}</small></a></div>
+        ${open ? `<div class="side-papers">${rows || `<p class="side-none">No papers yet.</p>`}</div>` : ""}</div>`;
+  }).join("") + (loose.length ? `<a href="/goals" class="side-item side-loose" title="Papers in no goal">${icon("document", 16)}
+      <span>Not in a goal</span><small class="side-count num">${loose.length}</small></a>` : "")
+    + (goals.length ? "" : `<p class="side-none">Say what you want to understand, and Papers finds the papers.</p>`);
+}
+
+async function toggleGoal(id) {
+  if (openGoals.has(id)) openGoals.delete(id);
+  else { openGoals.add(id); if (!order.has(id)) await fetchOrder(id); }
+  keepOpenGoals();
+  drawGoals();
+}
+
+// At the foot: today's reading against your daily goal, and the days in a row (a click opens the Library, where you
+// can change the goal).
+async function drawToday() {
+  const box = document.getElementById("side-today");
+  if (!box) return;
+  const s = await api("/streak").catch(() => null);
+  box.hidden = !s?.goal;
+  if (!s?.goal) return;
+  box.classList.toggle("is-met", !!s.met_today);
+  box.title = `${s.met_today ? "Today's goal reached" : `${Math.max(0, s.goal - s.today)} min to go today`}${s.streak ? ` · ${s.streak} day${s.streak === 1 ? "" : "s"} in a row` : ""}`;
+  box.innerHTML = `${ring(s.today / s.goal)}<span><span class="num">${s.today}/${s.goal}</span> min today</span>`;
 }
 
 // The open papers, as tabs in the reader's top row ([data-open-tabs]); a page with the reader calls this after drawing.
@@ -108,26 +218,5 @@ function closeTab(id) {
 export function shellFor(path) {
   here = path;
   drawTabs();
-  drawGoals();
-  if (!/^\/papers\/\d+\/(read|guide)/.test(path)) libraryChatsInSidebar();
+  drawSidebar();
 }
-
-// Conversations, under your goals: the paper's while you read it (paper/reader.js gives them), your library's elsewhere.
-let pickChat = null;
-export function sideChats(label, items, onPick) {
-  pickChat = onPick;
-  const box = document.getElementById("side-chats");
-  if (!box) return;
-  document.getElementById("side-chats-label").textContent = label;
-  box.closest(".side-chats").hidden = !items.length;
-  box.innerHTML = items.slice(0, 12).map((c) => `<a href="#" class="side-chat${c.on ? " active" : ""}" data-chat="${esc(String(c.id))}" title="${esc(c.title)}">
-    ${icon("history", 15)}<span>${esc(c.title)}</span></a>`).join("");
-}
-function libraryChatsInSidebar() { sideChats("Conversations", libraryChats(), (id) => openLibraryChat(id)); }
-addEventListener("chats-changed", () => { if (!/^\/papers\/\d+\/(read|guide)/.test(here)) libraryChatsInSidebar(); });
-document.addEventListener("click", (e) => {
-  const a = e.target.closest?.(".side-chat");
-  if (!a) return;
-  e.preventDefault();
-  pickChat?.(/^\d+$/.test(a.dataset.chat) ? Number(a.dataset.chat) : a.dataset.chat);
-});

@@ -13,7 +13,7 @@ export const readerHtml = (p, id, language) => `
         <button type="button" class="tool-btn side-show" data-side-show title="Show the sidebar" aria-label="Show the sidebar">${icon("panel-left", 18)}</button>
         <a href="/" class="tool-btn reader-back" id="reader-back" title="Back" aria-label="Back">${icon("back", 17)}</a>
         <nav class="open-tabs" data-open-tabs aria-label="Open papers"></nav>
-        <a href="/" class="reader-tab-add" title="Open another paper" aria-label="Open another paper">${icon("plus", 16)}</a>
+        <button type="button" class="reader-tab-add" title="Open another paper" aria-label="Open another paper" aria-haspopup="dialog">${icon("plus", 16)}</button>
         <button class="tool-btn reader-notes-btn" id="toggle-notes-page" title="Your notes (a page beside the paper)" aria-label="Your notes">${icon("note", 17)}</button>
         <button class="tool-btn reader-panel-btn" id="toggle-notes" title="Ask, words and notes (n)" aria-label="Ask, words and notes">${icon("panel", 18)}</button></div>
       <button type="button" class="tools-handle" id="tools-handle" title="Point here for the tools; click to keep them shown"
@@ -73,6 +73,7 @@ export const readerHtml = (p, id, language) => `
       <div class="pane pane-notes" data-pane="notes" hidden><div id="notes-list"></div></div>
     </aside>
     <section class="notes-page" id="notes-page" aria-label="Your notes on this paper" hidden>
+      <div class="notes-page-resize" id="notes-page-resize" title="Drag to resize" aria-hidden="true"></div>
       <header class="notes-page-head">${icon("note", 16)}<span>Notes</span>
         <button type="button" class="tool-btn" id="close-notes-page" title="Close the notes" aria-label="Close the notes">${icon("close", 16)}</button></header>
       <div class="notes-page-body" id="notes-page-doc"></div>

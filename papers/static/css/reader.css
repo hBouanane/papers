@@ -7,17 +7,17 @@ body.reading #toast { bottom: 64px; }
 /* ---------- The bar ---------- */
 /* One row: a back arrow, the tools, and a ⋯ menu for those that don't fit (reader/bar.js). Every control keeps
    its natural size (the Original/Text switch stays on one line). */
-.reader-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 15; background: var(--header); border-bottom: 1px solid var(--line); transition: right .2s ease; }
-.reader-bar-inner { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px 10px; height: 56px; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.reader-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 15; background: var(--desk); border-bottom: 1px solid var(--line-soft); transition: right .2s ease; }
+.reader-bar-inner { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; height: 44px; max-width: none; margin: 0 auto; padding: 0 10px; position: relative; }
 .reader-bar-inner > * { flex-shrink: 0; }
 /* The back arrow (base.css) as a pill that names where it goes. */
 .reader-bar-inner > .reader-back { flex: 0 0 auto; min-width: 0; justify-content: center; gap: 2px; height: 34px; padding: 0 10px 0 6px; border-radius: 999px; }
 .reader-bar-inner > .reader-back:hover { background: var(--raised); }
 .reader-back-label { font-size: 14px; }
-.reader-bar-inner > #views { margin-right: auto; }
+.reader-bar-inner > #views { margin-right: 6px; }
 .reader-bar .segmented { flex-wrap: nowrap; }
 .reader-bar .segmented button { white-space: nowrap; }
-.reader-pct { font-size: 14px; color: var(--pencil); white-space: nowrap; }
+.reader-pct { font-size: 14px; color: var(--pencil); white-space: nowrap; font: 500 12.5px var(--ui); margin-right: 4px; }
 .jump { width: auto; max-width: 180px; height: 34px; font-size: 14px; font-weight: 600; }
 @media (max-width: 1240px) { .page-tone-label { display: none; } .reader-bar .jump { max-width: 130px; } }
 /* Switch labels stay: two bare switches side by side would be guesswork. Tools that no longer fit go into the ⋯ menu. */
@@ -30,14 +30,14 @@ body.reading #toast { bottom: 64px; }
 @media (max-width: 560px) { .reader-bar-inner { column-gap: 6px; } .reader-pct { display: none; } .reader-bar .segmented { margin-right: auto; } }
 /* The ⋯ menu */
 .bar-more > summary { min-width: 34px; font-size: 18px; line-height: 1; }
-.bar-more-list { left: auto; right: 0; min-width: 240px; padding: 10px; gap: 10px; display: grid; justify-items: start; }
-.bar-more-list > * { flex-shrink: 0; }
+.bar-more-list { left: auto; right: 0; min-width: 230px; padding: 6px; gap: 2px; display: grid; justify-items: start; }
+.bar-more-list > * { flex-shrink: 0; justify-content: flex-start; }
 .bar-more-list .jump { max-width: none; width: 100%; font-size: 15px; font-weight: 400; } /* like the other menu items */
 .bar-more-list .page-tone-label, .bar-more-list .switch-label { display: inline; }
 
 /* Under the bar, the parts you've read: click to jump. */
-.strip { position: relative; height: 6px; background: var(--line); cursor: pointer; }
-.strip-view { position: absolute; top: -2px; height: 10px; border: 2px solid var(--graphite); border-radius: 2px; pointer-events: none; }
+.strip { position: relative; height: 3px; background: var(--line-soft); cursor: pointer; }
+.strip-view { position: absolute; top: 0; height: 3px; background: color-mix(in srgb, var(--heading) 22%, transparent); border-radius: 2px; pointer-events: none; }
 body.skimming .strip { opacity: .35; }
 .skim-note { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 6px 16px;
   font-size: 14px; color: var(--pencil); background: var(--desk); border-top: 1px solid var(--line); }
@@ -54,9 +54,9 @@ body.skimming .strip { opacity: .35; }
 .switch[aria-checked=true] .switch-track::after { transform: translateX(12px); background: var(--on-selected); }
 
 /* Zoom and the reading settings (Aa) */
-.zoom { display: flex; align-items: center; }
+.zoom { display: inline-flex; align-items: center; gap: 0; }
 .zoom .button { min-width: 34px; padding: 0 8px; }
-.zoom .zoom-value { min-width: 56px; color: var(--pencil); font-weight: 600; }
+.zoom .zoom-value { min-width: 48px; color: var(--pencil); font-weight: 600; }
 .prefs-menu .menu-list { left: auto; right: 0; min-width: 270px; padding: 14px; gap: 6px; }
 .prefs .pref-label { font-size: 13px; font-weight: 600; color: var(--pencil); margin-top: 6px; }
 .prefs .segmented { display: flex; }
@@ -80,11 +80,11 @@ body.skimming .strip { opacity: .35; }
 @media (prefers-reduced-motion: reduce) { .tone-thumb, .tone-pill button { transition: none; } }
 
 /* The highlighter tool. Its colours open as a small panel under it, so the bar never changes width. */
-.hl-tool { position: relative; display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.hl-tool { position: relative; display: inline-flex; align-items: center; gap: 2px; border-radius: var(--r-pill); }
 .hl-tool-btn { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 8px 0 7px; border: 0; border-radius: 999px;
   background: transparent; color: var(--pencil); cursor: pointer; }
 .hl-tool-btn:hover { color: var(--graphite); }
-.hl-tool-btn .hl-dot { width: 10px; height: 10px; }
+.hl-tool-btn .hl-dot { width: 10px; height: 10px; flex: none; }
 .hl-tool.on .hl-tool-btn { background: var(--selected); color: var(--on-selected); }
 .hl-tool-colors { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 30;
   display: inline-flex; gap: 8px; max-width: none; padding: 8px 10px;
@@ -129,15 +129,23 @@ body.skimming .strip { opacity: .35; }
 /* Hard words (reader/vocab.js): marked only while the Words switch is on; otherwise plain text. In the PDF the
    text layer is transparent over the drawn page, so the underline gets its own colour and the tint shows through. */
 abbr.term { text-decoration: none; cursor: inherit; }
-body.vocab-on abbr.term { --term-tint: 17%; text-decoration: underline solid; text-decoration-color: color-mix(in srgb, var(--ink) 75%, transparent);
-  text-underline-offset: 3px; text-decoration-thickness: 2px; background: color-mix(in srgb, var(--ink) var(--term-tint), transparent);
-  border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); cursor: pointer; transition: background .15s; }
-body.vocab-on abbr.term:hover, body.vocab-on abbr.term.open { --term-tint: 32%; }
-body.vocab-on .textLayer abbr.term { text-decoration-thickness: 2.5px; text-underline-offset: 2px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) body.vocab-on abbr.term { --term-tint: 26%; } }
-:root[data-theme="dark"] body.vocab-on abbr.term, :root[data-theme="dim"] body.vocab-on abbr.term { --term-tint: 26%; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) body.vocab-on abbr.term:hover, :root:not([data-theme]) body.vocab-on abbr.term.open { --term-tint: 42%; } }
-:root[data-theme="dark"] body.vocab-on abbr.term:is(:hover, .open), :root[data-theme="dim"] body.vocab-on abbr.term:is(:hover, .open) { --term-tint: 42%; }
+/* A hard word: a soft ink underline, with a faint tint in the Text view (where the words sit exactly under it). The
+   sizes are in em: in the PDF the text layer is set in huge type and scaled down, so a size in px would vanish. */
+body.vocab-on abbr.term { --term-tint: 8%; text-decoration: underline solid; text-decoration-color: color-mix(in srgb, var(--ink) 55%, transparent);
+  text-decoration-thickness: .09em; text-underline-offset: .22em; text-decoration-skip-ink: none;
+  background: color-mix(in srgb, var(--ink) var(--term-tint), transparent); border-radius: 3px; box-shadow: none; cursor: pointer; transition: background .15s; }
+body.vocab-on abbr.term:hover, body.vocab-on abbr.term.open { --term-tint: 16%; text-decoration-color: var(--ink); }
+/* In the PDF the selectable text lies over the drawn page in a stand-in font, so a mark can sit a little off the printed
+   word; an underline alone hides that, and the tint only comes when you point at the word. */
+body.vocab-on .textLayer abbr.term { --term-tint: 0%; text-decoration-thickness: .14em; text-underline-offset: .12em;
+  text-decoration-color: color-mix(in srgb, var(--ink) 70%, transparent); }
+body.vocab-on .textLayer abbr.term:hover, body.vocab-on .textLayer abbr.term.open { --term-tint: 18%; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) body.vocab-on abbr.term { --term-tint: 13%; } }
+:root[data-theme="dark"] body.vocab-on abbr.term, :root[data-theme="dim"] body.vocab-on abbr.term { --term-tint: 13%; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) body.vocab-on .textLayer abbr.term { --term-tint: 0%; } }
+:root[data-theme="dark"] body.vocab-on .textLayer abbr.term, :root[data-theme="dim"] body.vocab-on .textLayer abbr.term { --term-tint: 0%; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) body.vocab-on abbr.term:is(:hover, .open) { --term-tint: 24%; } }
+:root[data-theme="dark"] body.vocab-on abbr.term:is(:hover, .open), :root[data-theme="dim"] body.vocab-on abbr.term:is(:hover, .open) { --term-tint: 24%; }
 .word-card { position: fixed; z-index: 40; width: min(340px, calc(100vw - 16px)); padding: 14px 16px 12px; display: grid; gap: 8px;
   box-shadow: 0 18px 40px -16px rgb(0 0 0 / .4); font: 15px/1.5 var(--ui); color: var(--graphite); }
 .word-card-head { display: flex; align-items: center; gap: 8px; }
@@ -221,11 +229,16 @@ body.notes-open .notes { transform: none; visibility: visible; box-shadow: var(-
 @media (min-width: 1100px) { body.notes-open .reader-scroll, body.notes-open .reader-bar { right: var(--panel-w, 420px); }
   body.notes-open .reader-route { left: calc((100% - var(--panel-w, 420px)) / 2); } }
 /* Drag the panel's left edge to resize it (reader/panel.js). */
-.panel-resize { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 2; }
-.panel-resize::after { content: ""; position: absolute; left: 3px; top: 50%; width: 2px; height: 40px; margin-top: -20px; border-radius: 2px;
-  background: var(--line); opacity: 0; transition: opacity .2s; }
-.panel-resize:hover::after, body.panel-resizing .panel-resize::after { opacity: 1; background: var(--ink); }
-body.panel-resizing { cursor: col-resize; user-select: none; }
+/* Resizing a pane by its left edge (the panel: reader/panel.js; the notes page: the same; the library's panel:
+   components/library-ask.js). One grip for all: a 16px zone along the inside of the edge (so you don't have to hit
+   the line exactly), where a soft pill shows when you come near and turns ink while you drag. */
+:is(.panel-resize, .notes-page-resize, .lib-ask-resize) { position: absolute; left: 0; top: 0; bottom: 0; width: 16px; cursor: col-resize; z-index: 6; background: none; }
+:is(.panel-resize, .notes-page-resize, .lib-ask-resize)::after { content: ""; position: absolute; left: 5px; top: 50%; width: 4px; height: 44px; margin-top: -22px;
+  border-radius: var(--r-pill); background: color-mix(in srgb, var(--pencil) 45%, transparent); opacity: 0; transition: opacity .15s, background .15s, height .15s; }
+:is(.panel-resize, .notes-page-resize, .lib-ask-resize):hover::after { opacity: 1; height: 56px; margin-top: -28px; }
+:is(body.panel-resizing .panel-resize, body.notes-resizing .notes-page-resize, body.lib-ask-resizing .lib-ask-resize)::after { opacity: 1; background: var(--ink); }
+body:is(.panel-resizing, .notes-resizing, .lib-ask-resizing) { cursor: col-resize; user-select: none; }
+body.notes-resizing :is(.notes-page, .reader-scroll, .reader-bar) { transition: none; }
 body.panel-resizing .notes, body.panel-resizing .reader-scroll, body.panel-resizing .reader-bar { transition: none; }
 .panel-head-tools { display: flex; gap: 2px; padding-bottom: 6px; }
 .notes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -234,8 +247,7 @@ body.panel-resizing .notes, body.panel-resizing .reader-scroll, body.panel-resiz
 .notes .note-item { background: var(--raised); }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 0 16px; border-bottom: 1px solid var(--line); }
 .panel-tabs { display: flex; gap: 2px; }
-.panel-tabs [role=tab] { border: 0; background: none; padding: 10px 12px; font: 600 15px var(--ui); color: var(--pencil); cursor: pointer;
-  border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.panel-tabs [role=tab] { border: 0; background: none; padding: 10px 12px; font: 500 13.5px var(--ui); color: var(--pencil); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .panel-tabs [role=tab][aria-selected=true] { color: var(--graphite); border-bottom-color: var(--ink); }
 .pane { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px; }
 .reader-vocab .vocab .term-name { font-size: 16px; }
@@ -276,3 +288,81 @@ body.panel-resizing .notes, body.panel-resizing .reader-scroll, body.panel-resiz
 .reader-route a.route-paper { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--graphite); font-weight: 600; }
 @media (max-width: 1240px) { .reader-route { display: none; } } /* no margin to float in: the back arrow in the bar is there */
 body.notes-open .reader-route { display: none; }
+.reader-tabs { display: flex; align-items: center; gap: 4px; height: 42px; padding: 6px 10px 0; }
+.reader-tab-add { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: var(--pencil); flex: none; }
+.reader-tab-add:hover { background: var(--raised); color: var(--heading); }
+.bar-gap { flex: 1 1 auto !important; }
+.page-nav:not([hidden]) ~ .bar-gap { display: none; }
+.tool-btn:hover, .bar-more[open] > .tool-btn { background: var(--raised); color: var(--heading); }
+.jump-wrap { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 8px; border-radius: 7px; color: var(--graphite); cursor: pointer; }
+.jump-wrap:hover { background: var(--raised); }
+.reader-bar .jump-wrap .jump { width: auto; max-width: 140px; height: 30px; padding: 0 4px; border: 0; background: none; font: 500 13px var(--ui); color: var(--graphite); cursor: pointer; }
+.page-nav { margin: 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 500 13px var(--ui); color: var(--pencil); }
+.page-at { width: 40px !important; height: 26px; padding: 0 4px; border: 0; border-radius: 6px; background: var(--raised); text-align: center; font: 500 13px var(--ui); color: var(--heading); }
+.page-at:focus { box-shadow: 0 0 0 2px var(--ink-tint); }
+.bar-more-link { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 6px; color: var(--graphite); font: 500 13.5px var(--ui); text-decoration: none; }
+.bar-more-link:hover { background: var(--raised); }
+.bar-more-list .switch { width: 100%; padding: 7px 8px; border-radius: 6px; }
+.bar-more-list .switch:hover { background: var(--raised); }
+.nd { position: relative; display: flex; flex-direction: column; }
+.nd-bar { position: fixed; z-index: 60; display: flex; align-items: center; gap: 1px; padding: 4px; border-radius: 12px;
+  background: var(--pop); color: var(--on-pop); box-shadow: var(--shadow-pop); animation: pane-in .12s ease-out; }
+.nd-bar .nd-tool { color: var(--on-pop) !important; width: 30px; min-width: 30px; height: 30px; }
+.nd-bar .nd-tool:hover { background: color-mix(in srgb, var(--on-pop) 16%, transparent) !important; color: var(--on-pop) !important; }
+.nd-style { width: auto; height: 30px; padding: 0 6px; border: 0 !important; border-radius: 8px; background: none; font: 500 13px var(--ui); color: var(--on-pop); cursor: pointer; box-shadow: none !important; }
+.nd-style option { color: initial; }
+.nd-sep { width: 1px; height: 18px; margin: 0 3px; background: color-mix(in srgb, var(--on-pop) 25%, transparent); }
+.nd-saved { position: absolute; top: 0; right: 0; font: 12px var(--ui); }
+.nd-page { min-height: 260px; padding: 8px 2px 32px; outline: none; font-size: 16px; line-height: 1.7; }
+.nd-page:empty::before { content: attr(data-placeholder); color: var(--pencil); }
+.nd-page h2 { font: 600 22px/1.3 var(--ui); margin: 20px 0 6px; letter-spacing: -.015em; }
+.nd-page h3 { font: 600 17px/1.35 var(--ui); margin: 16px 0 4px; }
+.nd-page blockquote { margin: 8px 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--line); color: var(--graphite); }
+.nd-page pre { padding: 10px 12px; border-radius: 8px; background: var(--raised); font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+.notes-list-head { margin: 22px 0 8px; font: 500 12.5px var(--ui); color: var(--pencil); letter-spacing: 0; }
+#today-ring { display: inline-flex; align-items: center; height: 30px; }
+.bar-today svg { display: block; }
+.tools-handle { display: none; }
+.reader-bar.is-auto .tools-handle { display: flex; justify-content: center; align-items: center; width: 100%; height: 12px; padding: 0; border: 0;
+  background: none; cursor: pointer; }
+.tools-handle span { width: 44px; height: 4px; border-radius: 999px; background: var(--line); transition: width .15s, background .15s; }
+.tools-handle:hover span { width: 72px; background: var(--pencil); }
+.reader-bar.is-auto #tools-hide { display: none; }
+.reader-bar.is-auto .reader-bar-inner { position: absolute; top: 54px; left: 0; right: 0; z-index: 2; background: var(--desk);
+  border-bottom: 1px solid var(--line-soft); box-shadow: 0 8px 18px -14px rgb(0 0 0 / .3); opacity: 0; transform: translateY(-6px);
+  pointer-events: none; transition: opacity .16s ease .15s, transform .16s ease .15s; }
+.reader-bar.is-auto .tools-handle:hover + .reader-bar-inner, .reader-bar.is-auto .reader-bar-inner:hover,
+.reader-bar.is-auto .reader-bar-inner:focus-within, .reader-bar.is-auto .reader-bar-inner:has(details[open]),
+.reader-bar.is-auto .reader-bar-inner:has([aria-pressed="true"].hl-tool-btn) { opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
+.tool-btn.zoom-value { height: var(--icon-btn); padding: 0 8px; border: 0; border-radius: var(--r-pill); background: none; color: var(--graphite);
+  font: 500 var(--t-sm) var(--ui); cursor: pointer; }
+.tool-btn.zoom-value:hover { background: var(--raised); color: var(--heading); }
+.hl-tool-btn.hl-tool-btn { display: inline-flex; align-items: center; gap: 5px; width: auto; min-width: 0; padding: 0 10px; border-radius: 999px !important; }
+.notes-page { position: fixed; z-index: 14; top: var(--ry, 8px); bottom: 0; right: var(--ry, 8px); width: var(--notes-w, 400px);
+  display: flex; flex-direction: column; background: var(--desk); border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }
+.notes-page-head { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 8px 0 16px; font: 500 14px var(--ui); color: var(--heading);
+  border-bottom: 1px solid var(--line-soft); }
+.notes-page-head svg { color: var(--pencil); }
+.notes-page-head .tool-btn { margin-left: auto; }
+.notes-page-body { flex: 1; overflow-y: auto; padding: 18px 26px 0; }
+.notes-page-body .nd { min-height: 100%; }
+.notes-page-body .nd-page { flex: 1; font: 400 15.5px/1.7 var(--ui); }
+.reader-notes-btn.is-on { background: var(--selected); color: var(--heading); }
+.nd-bar.is-docked { position: sticky; bottom: 14px; align-self: center; margin: 8px 0 14px; background: var(--desk); color: var(--graphite);
+  border: 1px solid var(--line); box-shadow: 0 6px 20px -10px rgb(0 0 0 / .3); animation: none; }
+.nd-bar.is-docked .nd-tool { color: var(--graphite) !important; }
+.nd-bar.is-docked .nd-tool:hover { background: var(--raised) !important; color: var(--heading) !important; }
+.nd-bar.is-docked .nd-style { color: var(--graphite); }
+.nd-bar.is-docked .nd-sep { background: var(--line); }
+body.reading .notes-page-head { cursor: default; }
+.nd-bar.is-docked { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 8px); }
+.nd-bar.is-docked .nd-tool { width: 28px; min-width: 28px; height: 28px; }
+.nd-bar .nd-tool { border: 0; }
+.nd-bar .nd-style { width: auto; max-width: 110px; }
+@media (max-width: 1099px) { .notes-page { left: auto; width: min(420px, calc(100% - 16px)); z-index: 41; box-shadow: var(--shadow-pop); } }
+/* A narrow paper pane (the notes page and the panel open beside it): the bar measures itself and drops what it can
+   spare, the reading figure first, then the goal ring (bar.js moves the zoom and "Go to…" into the ⋯ menu). */
+.reader-bar-inner { container-type: inline-size; }
+@container (max-width: 520px) { #pct { display: none; } }
+@container (max-width: 480px) { .page-of { display: none; } .reader-bar-inner > #views { margin-right: 0; } }
+@container (max-width: 440px) { #today-ring, #tools-hide { display: none; } }

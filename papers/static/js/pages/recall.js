@@ -93,4 +93,10 @@ export async function recallPage() {
       finally { app.querySelector("#backdrop")?.classList.remove("searching"); }
     });
   };
+  // Asked from the search (components/command-search.js): search it right away.
+  try {
+    const asked = sessionStorage.getItem("papers.recall.q");
+    sessionStorage.removeItem("papers.recall.q");
+    if (asked) { input.value = asked; app.querySelector("#recall").requestSubmit(); }
+  } catch { /* nothing asked */ }
 }

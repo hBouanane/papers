@@ -3,7 +3,7 @@ import { addPaperControl, api, app, bindAddPaper, bindRows, cite, esc, loading, 
 import { cover, drawCovers } from "../covers.js";
 import { coverFan, goalNames, greeting, paperCard, plural, shorten } from "./shared.js";
 import { bindWelcome, welcome } from "./welcome.js";
-import { bindToday, todayCard } from "../components/streak.js";
+import { animateToday, bindToday, todayCard } from "../components/streak.js";
 
 // ---------- Library ----------
 export async function libraryPage(stale) {
@@ -153,7 +153,8 @@ export async function libraryPage(stale) {
     app.querySelector("#rows").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   const todayBox = app.querySelector("#today");
-  bindToday(todayBox, (s) => { todayBox.innerHTML = todayCard(s); });
+  animateToday(todayBox);
+  bindToday(todayBox, (s) => { todayBox.innerHTML = todayCard(s); animateToday(todayBox); });
   app.querySelector(".segmented").onclick = async (e) => {
     const b = e.target.closest("[data-filter]");
     if (!b) return;

@@ -11,12 +11,12 @@
 .choice > span { display: grid; gap: 4px; }
 .choice .hint { font-size: 14px; }
 .other-model { display: grid; gap: 8px; padding: 4px 0 0 30px; }
-.other-model select { width: 100%; font: 16px var(--ui); color: var(--graphite); background: var(--field); border: 1px solid var(--line);
-  border-radius: var(--r-control); padding: 9px 10px; }
+.other-model select { width: 100%; font: var(--t-md) var(--ui); color: var(--graphite); background: var(--field); border: 1px solid var(--line);
+  border-radius: var(--r-control); padding: 7px 10px; }
 .other-model .advanced { margin-top: 4px; display: grid; gap: 8px; }
 .other-model .advanced[open] { padding-bottom: 4px; }
 @media (max-width: 560px) { .other-model { padding-left: 0; } }
-#ai-form select { width: 100%; font: 16px var(--ui); color: var(--graphite); background: var(--field); border: 1px solid var(--line);
+#ai-form select { width: 100%; font: var(--t-md) var(--ui); color: var(--graphite); background: var(--field); border: 1px solid var(--line);
   border-radius: var(--r-control); padding: 9px 10px; }
 #ai-form .advanced { display: grid; gap: 8px; margin-top: 4px; }
 .ai-field { display: grid; gap: 8px; }
@@ -45,7 +45,7 @@ label.check input { width: auto; margin: 0; }
 
 /* AI model: whether it's ready, at the top; one "Check it works" at the bottom with its answer beside it. */
 .ai-state { padding: 10px 12px; border-radius: var(--r-control); font-size: 15px; border: 1px solid var(--line); }
-.ai-state.ready { background: var(--ink-tint); border-color: transparent; }
+.ai-state.ready { background: none; border-color: transparent; padding-inline: 0; }
 .ai-state.todo { border-style: dashed; }
 .check-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
 .check-row .button { flex-shrink: 0; }
@@ -96,7 +96,7 @@ input.secret:not(:placeholder-shown) { -webkit-text-security: disc; font-family:
 .spinner-inline { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink-tint); border-top-color: var(--ink);
   animation: ready-turn .8s linear infinite; vertical-align: -2px; }
 .ls-stored { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-soft); display: grid; gap: 6px; }
-.ls-stored .label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--pencil); }
+.ls-stored .label { font-size: 12px; font-weight: 600; color: var(--pencil); }
 .ls-stored-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 14px; }
 .ls-stored-row .tag { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--ink-tint); color: var(--ink); font-size: 11px; font-weight: 600; }
 .ls-stored-row .link-button { margin-left: auto; font-size: 13px; }

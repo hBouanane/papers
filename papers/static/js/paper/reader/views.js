@@ -182,7 +182,17 @@ export function createViews(r, { notes, vocab, fitBar }) {
     });
     const onDarkPages = () => { if (r.view === "pdf") reopen("pdf"); };
     document.addEventListener("dark-pages-changed", onDarkPages);
-    return () => document.removeEventListener("dark-pages-changed", onDarkPages);
+    // The paper's pane gets narrower or wider (the panel or the notes page opens, the window is resized): the pages
+    // follow its width, keeping your zoom relative to it (100% always means "as wide as the pane").
+    let lastWidth = scroller.clientWidth, refitTimer = 0;
+    const refit = new ResizeObserver(() => {
+      if (Math.abs(scroller.clientWidth - lastWidth) < 8) return;
+      lastWidth = scroller.clientWidth;
+      clearTimeout(refitTimer);
+      refitTimer = setTimeout(() => r.pdf?.refit(), 200);
+    });
+    refit.observe(scroller);
+    return () => { document.removeEventListener("dark-pages-changed", onDarkPages); refit.disconnect(); clearTimeout(refitTimer); };
   };
 
   // The guide over the paper, and back to the paper (in the view asked for, or the one it was in).
