@@ -24,13 +24,36 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   };
   // The notes page: its own pane between the paper and this panel (the button on the tabs row opens and closes it).
   let doc = null;
+  // A quote or a figure in the notes leads to its page in the paper.
+  const jumpTo = (n) => {
+    if (!n) return;
+    if (r.pdf) r.pdf.goToPage(n);
+    else toast(`On page ${n} of the original PDF (switch to Original to see it).`);
+  };
+  const notesDocument = () => (doc ??= import("../../components/notes-doc.js")
+    .then(({ notesDoc }) => notesDoc($("#notes-page-doc"), id, { mode: "pane", onJump: jumpTo, onClose: () => setNotesPage(false) })));
   const setNotesPage = (open) => {
     document.body.classList.toggle("notesdoc-open", open);
     $("#notes-page").hidden = !open;
     $("#toggle-notes-page").classList.toggle("is-on", open);
     try { localStorage.setItem("papers.notesPage", open ? "open" : ""); } catch { /* this visit */ }
-    if (open && !doc) import("../../components/notes-doc.js").then(({ notesDoc }) => { doc = doc || notesDoc($("#notes-page-doc"), id, { docked: true }); });
+    if (open) notesDocument();
   };
+  // Things sent to the notes: a passage of the paper ("To notes" on a selection), an answer from the chat.
+  const toNotes = async (e) => {
+    setNotesPage(true);
+    const d = await notesDocument();
+    if (e.type === "notes-add-quote") await d.addQuote(e.detail.text, e.detail.page);
+    else await d.addMarkdown(e.detail.md, e.detail.label);
+    toast("Added to your notes.");
+  };
+  addEventListener("notes-add-quote", toNotes);
+  addEventListener("notes-add-md", toNotes);
+  addEventListener("route", function stopNotes() {
+    removeEventListener("notes-add-quote", toNotes); removeEventListener("notes-add-md", toNotes);
+    doc?.then((d) => d.destroy());
+    removeEventListener("route", stopNotes);
+  });
   $("#toggle-notes-page").onclick = () => setNotesPage($("#notes-page").hidden);
   // The notes page is as wide as you drag its left edge (remembered); shell.css still keeps the paper readable beside it.
   const NOTES_W = "papers.notesPageWidth";
@@ -50,7 +73,6 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
       try { localStorage.setItem(NOTES_W, String(Math.round($("#notes-page").offsetWidth))); } catch { /* this visit */ }
     }, { once: true });
   });
-  $("#close-notes-page").onclick = () => setNotesPage(false);
   try { if (localStorage.getItem("papers.notesPage") === "open") setNotesPage(true); } catch { /* closed */ }
   addEventListener("route", function closeNotesPage() { document.body.classList.remove("notesdoc-open"); removeEventListener("route", closeNotesPage); });
 
@@ -87,9 +109,10 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
     onScreen,
     // the paper's figures (cut out of the PDF the first time) for visuals; citations go where they point
     visuals: { figures: () => (figures ??= api(`/papers/${id}/figures`).catch(() => [])), onCite: cite, allowPages },
+    // "Save as a note" on an answer: it goes into the notes page, under where it came from.
     onSaveNote: async (body, quote) => {
-      await notes.add({ kind: "note", body: body.slice(0, 6000), quote: quote.slice(0, 2000), position: r.positionNow?.() || 0 });
-      toast("Saved to your notes.");
+      const md = (quote ? `> ${quote.slice(0, 600).replace(/\n+/g, " ")}\n\n` : "") + body.slice(0, 12000);
+      dispatchEvent(new CustomEvent("notes-add-md", { detail: { md, label: "From a conversation" } }));
     },
   });
 

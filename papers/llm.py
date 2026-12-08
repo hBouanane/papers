@@ -237,6 +237,60 @@ def explain_stream(paper: dict, passage: str, question: str = "", mode: str = "e
     return ai.stream(system, content)
 
 
+# ---------- The notes page (papers/routes/notes.py): the AI writes or changes a part of the reader's notes ----------
+NOTES = r"""You help a researcher keep their own notes on a scientific paper. You have the whole paper below and the notes as
+they are now. You write a part of the notes: what you write goes straight into the page, so write only that part,
+with no greeting, no preamble ("Here is…"), no closing remark, and nothing about yourself.
+
+Be correct: take facts from the paper and never invent a number. Plain, short sentences; define a technical term the
+first time. Cite where things come from in the paper as [p. 4], [§3.2], [Fig. 2] or [Table 1].
+
+Format: Markdown. "##" or "###" headings only when the part has several sections; lists for parallel items; a
+Markdown table (| a | b |) for items compared on several attributes; $...$ for inline math and $$...$$ for a formula on
+its own line. When a picture says it better, add at most one fenced block:
+```chart
+{"title": "…", "mark": "bar", "data": {"values": [{"x": "A", "y": 1}]}, "encoding": {"x": {"field": "x", "type": "nominal", "title": "…"}, "y": {"field": "y", "type": "quantitative", "title": "…"}}}
+```
+(a Vega-Lite v5 spec with its data inline, numbers from the paper only), or
+```diagram
+flowchart LR
+  A["Input"] --> B["Step"] --> C["Output"]
+```
+(a small Mermaid diagram, short quoted labels, about 12 boxes at most)."""
+
+NOTES_TASKS = {
+    "write": "Write what the reader asks for, to go into their notes: {instruction}",
+    "improve": ("Rewrite this part of the notes so it reads clearly and correctly, keeping its meaning, its facts and its "
+                "length about the same. Fix anything the paper contradicts. Return only the new version.\n<part>\n{selection}\n</part>"),
+    "shorten": ("Make this part of the notes about half as long, keeping what matters. Return only the new version."
+                "\n<part>\n{selection}\n</part>"),
+    "explain": ("Explain this part of the notes in a few plain sentences, with the paper in mind, to be placed under it."
+                "\n<part>\n{selection}\n</part>"),
+    "table": ("Turn this part of the notes into a Markdown table (rows of items, columns of their attributes; units in the "
+              "header). Keep every fact; add nothing that isn't in the notes or the paper. Return only the table."
+              "\n<part>\n{selection}\n</part>"),
+    "chart": ("Draw this as a ```chart block (Vega-Lite, data inline, numbers only from this part or the paper). Return only "
+              "the block.\n<part>\n{selection}\n</part>"),
+    "diagram": "Draw a ```diagram block (Mermaid) of: {instruction}. Return only the block.",
+    "fill": ("Fill this table from the paper: keep its columns, add the rows the paper supports, leave a cell as \"–\" when "
+             "the paper doesn't say. Return only the Markdown table.\n<table>\n{selection}\n</table>"),
+    "comment": ("The reader left this comment on a part of their notes. Answer it in two or three short sentences, as a reply "
+                "in a comment thread (no headings, no lists).\n<part>\n{selection}\n</part>\n<comment>\n{instruction}\n</comment>"),
+}
+
+
+def notes_stream(paper: dict, action: str, instruction: str = "", notes: str = "", selection: str = "", language: str = ""):
+    """A part of the reader's notes, as it is written (an iterator of text pieces; Thinking pieces may come too)."""
+    system = [{"type": "text", "text": NOTES}, {"type": "text", "text": _paper_context(paper), "cache_control": {"type": "ephemeral"}}]
+    task = NOTES_TASKS.get(action, NOTES_TASKS["write"]).format(instruction=instruction.strip(), selection=selection.strip())
+    if instruction.strip() and action in ("improve", "shorten", "explain", "table", "chart"):
+        task += f"\n\nAlso: {instruction.strip()}"
+    content = f"<notes>\n{notes.strip() or '(empty so far)'}\n</notes>\n\n{task}"
+    if language:
+        content += f"\n\nWrite in the language the notes are written in (or {language} if the notes are empty and the reader asks for it)."
+    return ai.stream(system, content)
+
+
 # ---------- Conversations (papers/chat) ----------
 # The tutor: what every conversation's answers follow. Explain, Simplify and Translate add their own job (TASKS).
 TUTOR = r"""You are a patient expert tutor helping a researcher read a scientific paper. You have the whole paper below.

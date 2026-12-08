@@ -99,6 +99,11 @@ export function setupSelection(r, { highlighter, notesUi, panel, vocab }) {
       return;
     }
     const label = whereFrom(range);
+    if (action === "tonotes") {
+      const pageNo = Number((range.startContainer.nodeType === 3 ? range.startContainer.parentNode : range.startContainer).closest?.(".page")?.dataset.pageNumber) || null;
+      dispatchEvent(new CustomEvent("notes-add-quote", { detail: { text, page: pageNo } }));
+      return;
+    }
     if (action === "attach") return panel.attach(text, label);
     if (action === "translate" && !language) return toast("Set your language in Settings first, then Translate works.");
     markExplained(range);

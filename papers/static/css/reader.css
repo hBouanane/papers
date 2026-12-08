@@ -304,21 +304,6 @@ body.notes-open .reader-route { display: none; }
 .bar-more-link:hover { background: var(--raised); }
 .bar-more-list .switch { width: 100%; padding: 7px 8px; border-radius: 6px; }
 .bar-more-list .switch:hover { background: var(--raised); }
-.nd { position: relative; display: flex; flex-direction: column; }
-.nd-bar { position: fixed; z-index: 60; display: flex; align-items: center; gap: 1px; padding: 4px; border-radius: 12px;
-  background: var(--pop); color: var(--on-pop); box-shadow: var(--shadow-pop); animation: pane-in .12s ease-out; }
-.nd-bar .nd-tool { color: var(--on-pop) !important; width: 30px; min-width: 30px; height: 30px; }
-.nd-bar .nd-tool:hover { background: color-mix(in srgb, var(--on-pop) 16%, transparent) !important; color: var(--on-pop) !important; }
-.nd-style { width: auto; height: 30px; padding: 0 6px; border: 0 !important; border-radius: 8px; background: none; font: 500 13px var(--ui); color: var(--on-pop); cursor: pointer; box-shadow: none !important; }
-.nd-style option { color: initial; }
-.nd-sep { width: 1px; height: 18px; margin: 0 3px; background: color-mix(in srgb, var(--on-pop) 25%, transparent); }
-.nd-saved { position: absolute; top: 0; right: 0; font: 12px var(--ui); }
-.nd-page { min-height: 260px; padding: 8px 2px 32px; outline: none; font-size: 16px; line-height: 1.7; }
-.nd-page:empty::before { content: attr(data-placeholder); color: var(--pencil); }
-.nd-page h2 { font: 600 22px/1.3 var(--ui); margin: 20px 0 6px; letter-spacing: -.015em; }
-.nd-page h3 { font: 600 17px/1.35 var(--ui); margin: 16px 0 4px; }
-.nd-page blockquote { margin: 8px 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--line); color: var(--graphite); }
-.nd-page pre { padding: 10px 12px; border-radius: 8px; background: var(--raised); font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
 .notes-list-head { margin: 22px 0 8px; font: 500 12.5px var(--ui); color: var(--pencil); letter-spacing: 0; }
 #today-ring { display: inline-flex; align-items: center; height: 30px; }
 .bar-today svg { display: block; }
@@ -340,25 +325,7 @@ body.notes-open .reader-route { display: none; }
 .hl-tool-btn.hl-tool-btn { display: inline-flex; align-items: center; gap: 5px; width: auto; min-width: 0; padding: 0 10px; border-radius: 999px !important; }
 .notes-page { position: fixed; z-index: 14; top: var(--ry, 8px); bottom: 0; right: var(--ry, 8px); width: var(--notes-w, 400px);
   display: flex; flex-direction: column; background: var(--desk); border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }
-.notes-page-head { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 8px 0 16px; font: 500 14px var(--ui); color: var(--heading);
-  border-bottom: 1px solid var(--line-soft); }
-.notes-page-head svg { color: var(--pencil); }
-.notes-page-head .tool-btn { margin-left: auto; }
-.notes-page-body { flex: 1; overflow-y: auto; padding: 18px 26px 0; }
-.notes-page-body .nd { min-height: 100%; }
-.notes-page-body .nd-page { flex: 1; font: 400 15.5px/1.7 var(--ui); }
 .reader-notes-btn.is-on { background: var(--selected); color: var(--heading); }
-.nd-bar.is-docked { position: sticky; bottom: 14px; align-self: center; margin: 8px 0 14px; background: var(--desk); color: var(--graphite);
-  border: 1px solid var(--line); box-shadow: 0 6px 20px -10px rgb(0 0 0 / .3); animation: none; }
-.nd-bar.is-docked .nd-tool { color: var(--graphite) !important; }
-.nd-bar.is-docked .nd-tool:hover { background: var(--raised) !important; color: var(--heading) !important; }
-.nd-bar.is-docked .nd-style { color: var(--graphite); }
-.nd-bar.is-docked .nd-sep { background: var(--line); }
-body.reading .notes-page-head { cursor: default; }
-.nd-bar.is-docked { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 8px); }
-.nd-bar.is-docked .nd-tool { width: 28px; min-width: 28px; height: 28px; }
-.nd-bar .nd-tool { border: 0; }
-.nd-bar .nd-style { width: auto; max-width: 110px; }
 @media (max-width: 1099px) { .notes-page { left: auto; width: min(420px, calc(100% - 16px)); z-index: 41; box-shadow: var(--shadow-pop); } }
 /* A narrow paper pane (the notes page and the panel open beside it): the bar measures itself and drops what it can
    spare, the reading figure first, then the goal ring (bar.js moves the zoom and "Go to…" into the ⋯ menu). */

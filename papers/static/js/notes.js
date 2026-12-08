@@ -74,7 +74,7 @@ export function bindNotesList(root, store, { here = () => ({ position: 0 }), jum
   const item = (n) => {
     const isEditing = editing === n.id;
     const goes = jump ? ` data-act="jump" role="button" tabindex="0" title="Go to this place"` : "";
-    return `<article class="note-item ${n.kind === "highlight" ? `is-highlight hl-${n.color}` : ""}" data-id="${n.id}">
+    return `<article class="note-item ${n.kind === "highlight" ? `is-highlight hl-${n.color}` : ""}" data-id="${n.id}"${n.quote ? ` draggable="true" title="Drag into your notes to quote it"` : ""}>
       ${n.source === "ai" ? `<span class="ai-mark" title="Added by the AI (Deep mode)">AI</span>` : ""}
       ${n.quote ? `<blockquote class="note-quote"${goes}>${n.kind === "highlight" ? `<span class="note-hl">${esc(n.quote)}</span>` : esc(n.quote)}</blockquote>` : ""}
       ${isEditing ? `<textarea class="note-edit" rows="3" placeholder="${n.kind === "highlight" ? "Add a note to this highlight…" : ""}">${esc(n.body)}</textarea>
@@ -142,6 +142,14 @@ export function bindNotesList(root, store, { here = () => ({ position: 0 }), jum
     }
   };
   list.addEventListener("click", act);
+  // A highlight dragged into the notes page lands there as a quote with its page (components/notes-doc.js).
+  list.addEventListener("dragstart", (e) => {
+    const n = store.items.find((x) => String(x.id) === e.target.closest?.(".note-item")?.dataset.id);
+    if (!n?.quote) return;
+    e.dataTransfer.setData("application/x-papers-quote", JSON.stringify({ text: n.quote, page: n.page || null }));
+    e.dataTransfer.setData("text/plain", n.quote);
+    e.dataTransfer.effectAllowed = "copy";
+  });
   list.addEventListener("click", (e) => { if (e.target.closest("[data-more]")) { limit += PAGE; draw(); } });
   list.addEventListener("keydown", (e) => {
     if (e.target.matches("textarea.note-edit")) {

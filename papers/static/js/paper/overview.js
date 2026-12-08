@@ -111,7 +111,8 @@ export async function paperPage(id, stale, tab = "overview") {
       else renderVocab(box, p);
     } else if (key === "notes") {
       box.innerHTML = `<div id="overview-doc"></div><h2 class="notes-list-head">Highlights</h2><div id="overview-notes"></div>`;
-      import("../components/notes-doc.js").then(({ notesDoc }) => notesDoc(box.querySelector("#overview-doc"), id));
+      import("../components/notes-doc.js").then(({ notesDoc }) => notesDoc(box.querySelector("#overview-doc"), id, {
+        onJump: (n) => { try { sessionStorage.setItem(`papers.page.${id}`, String(n)); } catch { /* where you stopped */ } go(`/papers/${id}/read`); } }));
       const store = noteStore(id);
       bindNotesList(box.querySelector("#overview-notes"), store, {
         here: () => ({ position: p.position || 0 }),

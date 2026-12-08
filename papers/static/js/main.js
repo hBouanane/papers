@@ -7,6 +7,7 @@ import { mapPage } from "./pages/map.js";
 import { recallPage } from "./pages/recall.js";
 import { settingsPage } from "./pages/settings.js";
 import { paperPage } from "./paper/overview.js";
+import { notesPage } from "./pages/notes.js";
 import { guidePage, latestGuidePage, readerPage } from "./paper/reader.js";
 import { quizPage } from "./paper/review.js";
 import "./theme.js";
@@ -19,6 +20,7 @@ const routes = [
   [/^\/goals\/(\d+)\/compare$/, comparePage, "goals"],
   [/^\/papers\/(\d+)$/, paperPage, "library"],
   [/^\/papers\/(\d+)\/read$/, readerPage, "library"],
+  [/^\/papers\/(\d+)\/notes$/, notesPage, "library"],
   [/^\/papers\/(\d+)\/quiz$/, quizPage, "library"],
   [/^\/papers\/(\d+)\/guide\/(\d+|new)$/, guidePage, "library"],
   [/^\/papers\/(\d+)\/guide$/, latestGuidePage, "library"],

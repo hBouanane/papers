@@ -74,8 +74,6 @@ export const readerHtml = (p, id, language) => `
     </aside>
     <section class="notes-page" id="notes-page" aria-label="Your notes on this paper" hidden>
       <div class="notes-page-resize" id="notes-page-resize" title="Drag to resize" aria-hidden="true"></div>
-      <header class="notes-page-head">${icon("note", 16)}<span>Notes</span>
-        <button type="button" class="tool-btn" id="close-notes-page" title="Close the notes" aria-label="Close the notes">${icon("close", 16)}</button></header>
       <div class="notes-page-body" id="notes-page-doc"></div>
     </section>
     <div class="finish-card sheet" id="finish-card" role="dialog" aria-live="polite" hidden></div>
@@ -93,6 +91,7 @@ export const readerHtml = (p, id, language) => `
       <button data-sel="simplify" title="Rewrite it in simple English">Simplify</button>
       <button data-sel="translate" title="${language ? `Translate into ${esc(language)}` : "Set your language in Settings to translate"}">Translate</button>
       <button data-sel="attach" title="Add it to the conversation, then ask about it">Add to chat</button>
+      <button data-sel="tonotes" title="Quote it in your notes, with its page">To notes</button>
       ${canSpeak() ? `<button data-sel="listen" title="Hear it read aloud (l)">Listen</button>` : ""}
       <button data-sel="word" title="Add this word to the paper's vocabulary">Save word</button>
     </div>`;
