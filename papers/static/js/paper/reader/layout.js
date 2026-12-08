@@ -7,6 +7,8 @@ import { canSpeak } from "../../speech.js";
 
 const named = (c) => c[0].toUpperCase() + c.slice(1);
 
+// The Text view is offered when it's switched on in Settings (or when there's no PDF to show).
+const textViewOn = () => { try { return localStorage.getItem("papers.textView") === "on"; } catch { return false; } };
 export const readerHtml = (p, id, language) => `
     <div class="reader-bar" id="bar">
       <div class="reader-tabs">
@@ -20,7 +22,7 @@ export const readerHtml = (p, id, language) => `
         aria-label="Keep the tools shown"><span aria-hidden="true"></span></button>
       <div class="reader-bar-inner">
         <div class="segmented small" role="group" aria-label="View" id="views">
-          ${p.has_pdf ? `<button data-view="pdf">Original</button>` : ""}${p.text ? `<button data-view="text">Text</button>` : ""}<button data-view="guide" title="The in-depth guide: the whole paper explained">Guide</button></div>
+          ${p.has_pdf ? `<button data-view="pdf">Original</button>` : ""}${p.text && (!p.has_pdf || textViewOn()) ? `<button data-view="text">Text</button>` : ""}<button data-view="guide" title="The in-depth guide: the whole paper explained">Guide</button></div>
         <label class="jump-wrap" title="Go to a section or page">${icon("list", 16)}<select id="jump" class="jump" aria-label="Go to a section or page"><option value="">Go to…</option></select></label>
         <div class="hl-tool" id="hl-tool" role="group" aria-label="Highlighter">
           <button class="hl-tool-btn" id="hl-toggle" aria-pressed="false" title="Highlighter: select text to highlight it at once (h, Esc to stop)">${icon("highlighter", 17)}<span class="hl-dot" id="hl-tool-dot"></span></button>
@@ -51,6 +53,7 @@ export const readerHtml = (p, id, language) => `
       <div class="strip" id="strip" title="Parts you've read. Click to jump."><span class="strip-view" id="strip-view"></span></div>
     </div>
     <div class="reader-scroll" id="scroller"></div>
+    <nav class="paper-rail" id="paper-rail" aria-label="The paper's sections"></nav>
     <div class="reader-scroll guide-scroll" id="guide-scroll" hidden>
       <div class="guide-wrap"><header class="guide-head" id="guide-head"></header><article class="guide-doc answer answer-body" id="guide-doc"></article></div></div>
     <nav class="guide-rail" id="guide-rail" aria-label="The guide's sections" hidden></nav>

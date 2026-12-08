@@ -343,7 +343,7 @@ function heatmap(stage, spec) {
   const r = spec.rows || {}, c = spec.cols || {};
   const rows = Math.min(Math.max(1, (+r.to || 10) - (+r.from || 0) + 1), 200), cols = Math.min(Math.max(1, (+c.to || 10) - (+c.from || 0) + 1), 200);
   stage.innerHTML = `<div class="widget-heat"><canvas width="${cols}" height="${rows}"></canvas>
-      <div class="widget-heat-axes"><span>${esc(c.label || c.name || "column")} →</span><span>↓ ${esc(r.label || r.name || "row")}</span></div>
+      <div class="widget-heat-axes"><span>${esc(c.label || c.name || "column")} ${icon("arrow", 12)}</span><span>${icon("down", 12)} ${esc(r.label || r.name || "row")}</span></div>
       <p class="widget-readout faint">Point at a cell to read its value.</p></div>`;
   const canvas = stage.querySelector("canvas");
   const ctx = canvas.getContext("2d");

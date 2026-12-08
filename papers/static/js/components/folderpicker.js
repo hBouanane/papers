@@ -3,6 +3,7 @@
 //
 //   const path = await chooseFolder(startPath);   // full path, or null if cancelled
 import { api, esc } from "../core.js";
+import { icon as lucide } from "../icons.js";
 
 const ICONS = {
   Home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -21,7 +22,7 @@ export function chooseFolder(start = "") {
     dialog.innerHTML = `<form method="dialog">
       <h2>Choose a folder</h2>
       <div class="fb-places" role="group" aria-label="Places"></div>
-      <div class="fb-path"><button type="button" class="button secondary small" data-up title="Up one folder">↑ Up</button>
+      <div class="fb-path"><button type="button" class="button secondary small" data-up title="Up one folder">${lucide("up", 14)} Up</button>
         <input class="fb-where" aria-label="Folder path" spellcheck="false"></div>
       <ul class="fb-list" role="listbox" aria-label="Folders"></ul>
       <div class="fb-foot"><button type="button" class="button secondary" data-new>+ New folder</button>

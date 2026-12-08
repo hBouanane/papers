@@ -5,6 +5,7 @@ import { esc, loading, pct, toast } from "../../core.js";
 import { drawPdf, drawPdfPage, drawPdfQuotes, drawText } from "../../highlights.js";
 import { markPdfPassage, markTextPassage, takePassage } from "../../passage.js";
 import { openPdf } from "../../pdfview.js";
+import { createRail } from "../../rail.js";
 import { pdfPagesDark } from "../../readprefs.js";
 import { renderPaperText } from "../../textview.js";
 import { paintView } from "./progress.js";
@@ -32,6 +33,45 @@ export function createViews(r, { notes, vocab, fitBar }) {
   // Your notes and highlights, drawn on the paper.
   const drawMarks = () => (r.view === "text" ? drawText(scroller.querySelector("#article"), notes.items) : drawPdf(scroller, notes.items));
   notes.on(drawMarks);
+
+  // The rail beside the paper, in place of its scrollbar (rail.js, as in the chat): a mark for each section (the
+  // Text view's headings; in the PDF, its own table of contents, each at the page it starts on), the part on screen,
+  // and the sections' names when you point at it.
+  let rail = null, railParts = [];
+  const drawRail = async () => {
+    rail?.destroy();
+    rail = null;
+    railParts = [];
+    const el = $("#paper-rail");
+    if (!el) return;
+    if (r.view === "text") {
+      railParts = [...scroller.querySelectorAll("#article h2, #article h3")].map((h) => ({ el: h, label: h.textContent.trim(), kind: "section" }));
+    } else if (r.pdf?.sections) {
+      const pdf = r.pdf;
+      const list = await pdf.sections().catch(() => []);
+      if (pdf !== r.pdf) return; // another view opened meanwhile
+      railParts = list.filter((s) => s.depth === 0 || list.length < 40).map((s) => ({ page: s.page, label: s.title, kind: "section" }));
+      // No table of contents in this PDF: the paper's numbered headings ("3.1 Residual Learning"), placed by where they
+      // fall in its text (near enough to find the section).
+      if (!railParts.length && p.text) {
+        const seen = new Set();
+        for (const m of p.text.matchAll(/(?:^|\n)\s*((?:\d+\.){0,2}\d+)\.?\s+([A-Z][A-Za-z][^\n.]{2,70})(?=\n)/g)) {
+          const num = m[1];
+          if (seen.has(num) || Number(num.split(".")[0]) > 15 || num.split(".").length > 2) continue;
+          seen.add(num);
+          railParts.push({ at: m.index / p.text.length, label: `${num} ${m[2].trim()}`, kind: "section" });
+        }
+      }
+    }
+    el.hidden = !railParts.length;
+    scroller.classList.toggle("has-rail", railParts.length > 0);
+    if (!railParts.length) { el.innerHTML = ""; return; }
+    rail = createRail(el, scroller, {
+      items: () => railParts.map((p) => ({ ...p, el: p.el || scroller.querySelector(`.page[data-page-number="${p.page}"]`) })),
+    });
+    rail.refresh();
+    setTimeout(() => rail?.refresh(), 1500); // again once the pages have their sizes
+  };
 
   const show = async (next) => {
     r.settling = true;
@@ -67,6 +107,7 @@ export function createViews(r, { notes, vocab, fitBar }) {
       }
     }
     if (!r.guideOn) fillJump(targets);
+    drawRail();
     $("#zoom").hidden = !r.pdf;
     $("#page-nav").hidden = !r.pdf;
     if (r.pdf) { $("#page-of").textContent = `of ${r.pdf.pageCount}`; showPageAt(); }
@@ -192,7 +233,7 @@ export function createViews(r, { notes, vocab, fitBar }) {
       refitTimer = setTimeout(() => r.pdf?.refit(), 200);
     });
     refit.observe(scroller);
-    return () => { document.removeEventListener("dark-pages-changed", onDarkPages); refit.disconnect(); clearTimeout(refitTimer); };
+    return () => { document.removeEventListener("dark-pages-changed", onDarkPages); refit.disconnect(); clearTimeout(refitTimer); rail?.destroy(); };
   };
 
   // The guide over the paper, and back to the paper (in the view asked for, or the one it was in).

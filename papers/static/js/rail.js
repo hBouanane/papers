@@ -3,6 +3,7 @@
 // move. Hover it and every part's name floats out beside its own mark, where it really is in the text, so you see how
 // the parts are spread; the one you're in stands out. Click a name or a mark, or anywhere on the rail (and drag).
 //   createRail(railEl, scroller, { items: () => [{ el, label, kind?: "question" | "section" }] })
+//   (an item can give `at`, a share of the whole scroll from 0 to 1, in place of `el`: a place known only roughly)
 import { esc } from "./core.js";
 
 const GAP = 24; // the least room between two names, in px
@@ -16,21 +17,23 @@ export function createRail(rail, scroller, { items }) {
   const label = rail.querySelector(".rail-label"), tags = rail.querySelector(".rail-tags"), leaders = rail.querySelector(".rail-leaders");
   let parts = [];
 
-  const topOf = (el) => el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+  const topOf = (el) => (el?.nodeType ? el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
+    : (el?.at ?? 0) * Math.max(1, scroller.scrollHeight));
   const current = (kind) => {
     let at = -1;
     const line = scroller.scrollTop + scroller.clientHeight / 3;
-    parts.forEach((p, i) => { if ((!kind || (p.kind || "section") === kind) && topOf(p.el) < line) at = i; });
+    parts.forEach((p, i) => { if ((!kind || (p.kind || "section") === kind) && topOf(p.el || p) < line) at = i; });
     return at;
   };
   const go = (i) => {
     const p = parts[Math.max(0, Math.min(parts.length - 1, i))];
-    if (p) scroller.scrollTo({ top: topOf(p.el) - 20, behavior: "smooth" });
+    if (p) scroller.scrollTo({ top: topOf(p.el || p) - 20, behavior: "smooth" });
   };
 
   let hideLabel = 0;
   const paint = (moving = false) => {
-    const show = parts.length > 0 && scroller.offsetParent !== null && scroller.scrollHeight > scroller.clientHeight + 4;
+    // (on screen: it has a box; a scroller fixed to the window has no offsetParent, so that can't be the test)
+    const show = parts.length > 0 && scroller.getClientRects().length > 0 && scroller.scrollHeight > scroller.clientHeight + 4;
     rail.hidden = !show;
     if (!show) return;
     const total = Math.max(1, scroller.scrollHeight);
@@ -59,7 +62,7 @@ export function createRail(rail, scroller, { items }) {
     const H = rail.clientHeight;
     if (!H || !parts.length) return;
     const total = Math.max(1, scroller.scrollHeight);
-    const at = parts.map((p) => (topOf(p.el) / total) * H);
+    const at = parts.map((p) => (topOf(p.el || p) / total) * H);
     const gap = Math.max(15, Math.min(GAP, H / parts.length));
     const y = [...at];
     for (let i = 1; i < y.length; i++) y[i] = Math.max(y[i], y[i - 1] + gap);
@@ -72,10 +75,10 @@ export function createRail(rail, scroller, { items }) {
   };
 
   const refresh = () => {
-    parts = items().filter((p) => p.el?.isConnected);
+    parts = items().filter((p) => p.el?.isConnected || (!p.el && typeof p.at === "number"));
     const total = Math.max(1, scroller.scrollHeight);
     marks.innerHTML = parts.map((p, i) => `<button type="button" class="rail-mark is-${p.kind || "section"}" data-rail="${i}"
-      style="top:${(topOf(p.el) / total) * 100}%" aria-label="${esc(p.label)}"></button>`).join("");
+      style="top:${(topOf(p.el || p) / total) * 100}%" aria-label="${esc(p.label)}"></button>`).join("");
     tags.innerHTML = parts.map((p, i) => `<button type="button" class="rail-tag is-${p.kind || "section"}" data-rail="${i}" style="--i:${Math.min(i, 30)}"
       tabindex="-1">${esc(p.label)}</button>`).join("");
     placeTags();

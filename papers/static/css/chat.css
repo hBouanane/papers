@@ -219,7 +219,7 @@ body:not(.notes-open) .chat-canvas { right: 16px; }
 .answer-steps[open] > summary::before { transform: rotate(45deg); }
 .steps-list { list-style: none; margin: 6px 0 0; padding: 0 0 0 4px; display: grid; gap: 4px; border-left: 2px solid var(--line); }
 .step { position: relative; padding-left: 20px; color: var(--graphite); line-height: 1.4; }
-.step::before { content: "✓"; position: absolute; left: 4px; top: 0; color: var(--ink); font-weight: 600; font-size: 12px; }
+.step::before { content: ""; position: absolute; left: 4px; top: .3em; width: 12px; height: 12px; background: var(--ink); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
 .step.is-running { color: var(--pencil); }
 .step.is-running::before { content: ""; top: 5px; left: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink);
   animation: status-breathe 1.2s ease-in-out infinite; }
@@ -242,10 +242,10 @@ body:not(.notes-open) .chat-canvas { right: 16px; }
 /* What the AI did (Deep mode), with Undo; and the AI's mark on its notes and words */
 .answer-actions { list-style: none; margin: 10px 0 0; padding: 8px 10px; display: grid; gap: 4px; border-radius: 8px;
   background: var(--ink-tint); font-size: 13px; }
-.answer-actions li { display: flex; align-items: baseline; gap: 10px; }
-.answer-actions li::before { content: "✓"; color: var(--ink); font-weight: 600; }
+.answer-actions li { display: flex; align-items: center; gap: 10px; }
+.answer-actions li::before { content: ""; flex: none; width: 13px; height: 13px; background: var(--ink); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
 .answer-actions li.is-undone { color: var(--pencil); }
-.answer-actions li.is-undone::before { content: "↺"; color: var(--pencil); }
+.answer-actions li.is-undone::before { background: var(--pencil); -webkit-mask-image: var(--i-undo); mask-image: var(--i-undo); }
 .answer-actions li.is-undone .action-label { text-decoration: line-through; }
 .action-label { flex: 1; }
 .ai-mark { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 4px; font: 600 10px/16px var(--ui); letter-spacing: .04em;

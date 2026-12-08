@@ -18,6 +18,7 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   const isOpen = () => document.body.classList.contains("notes-open");
   const setOpen = (open, pane) => {
     document.body.classList.toggle("notes-open", open);
+    if (!open) document.body.classList.remove("chat-full");
     if (!pane) return;
     r.$$(".panel-tabs [data-pane]").forEach((b) => b.setAttribute("aria-selected", b.dataset.pane === pane));
     r.$$(".pane").forEach((el) => (el.hidden = el.dataset.pane !== pane));
@@ -121,6 +122,14 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
     const b = e.target.closest("[data-pane]");
     if (b) setOpen(true, b.dataset.pane);
   };
+  // Full view: the conversation takes the paper's place, read like the guide (its button is in the conversation's bar).
+  const setFull = (on) => {
+    document.body.classList.toggle("chat-full", on);
+    const b = panel.querySelector(".chat-full-btn");
+    if (b) { b.title = on ? "Back beside the paper" : "Full view: the conversation where the paper is, like the guide"; b.classList.toggle("is-on", on); }
+  };
+  panel.addEventListener("click", (e) => { if (e.target.closest(".chat-full-btn")) setFull(!document.body.classList.contains("chat-full")); });
+  addEventListener("route", function endFull() { setFull(false); removeEventListener("route", endFull); });
   const toggle = () => setOpen(!isOpen());
   $("#toggle-notes").onclick = toggle;
   $("#close-notes").onclick = () => setOpen(false);

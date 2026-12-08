@@ -527,7 +527,7 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
   tableTools.hidden = true;
   tableTools.innerHTML = `<button type="button" data-t="row" title="Add a row">${icon("plus", 13)} Row</button>
     <button type="button" data-t="col" title="Add a column">${icon("plus", 13)} Column</button>
-    <button type="button" data-t="delrow" title="Delete this row">− Row</button><button type="button" data-t="delcol" title="Delete this column">− Column</button>
+    <button type="button" data-t="delrow" title="Delete this row">${icon("minus", 13)} Row</button><button type="button" data-t="delcol" title="Delete this column">${icon("minus", 13)} Column</button>
     <span class="nd-sep"></span><button type="button" data-t="chart" title="A chart of this table's numbers">${icon("columns", 13)} Chart</button>
     <button type="button" data-t="fill" title="Fill this table from the paper">${icon("sparkle", 13)} Fill from the paper</button>`;
   document.body.append(tableTools);
@@ -627,7 +627,7 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
     box.innerHTML = `<table><tbody><tr><th>${esc(spec.x || "Item")}</th>${spec.series.map((s) => `<th>${esc(s.name)}</th>`).join("")}</tr>
       ${spec.labels.map((l, i) => `<tr><td>${esc(l)}</td>${spec.series.map((s) => `<td>${esc(String(s.values[i] ?? ""))}</td>`).join("")}</tr>`).join("")}</tbody></table>
       <p class="nd-chart-hint" contenteditable="false">Tab moves between cells; a new line under the table adds a row.
-        <button type="button" data-chart="row">+ Row</button> <button type="button" data-chart="col">+ Series</button> <button type="button" data-chart="done">Done</button></p>`;
+        <button type="button" data-chart="row">${icon("plus", 12)} Row</button> <button type="button" data-chart="col">${icon("plus", 12)} Series</button> <button type="button" data-chart="done">Done</button></p>`;
     fig.append(box);
     const redraw = () => {
       const data = tableToChart(box.querySelector("table"), spec.type);

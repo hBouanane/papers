@@ -301,7 +301,7 @@ function renderStory(box, p, settings, s, redo, abstractFold) {
   if (spot && steps.length >= 2 && steps.length <= 8 && arrows === steps.length - 1 && !/subgraph/.test(code)) {
     spot.classList.add("ov-steps");
     spot.innerHTML = steps.map((t, i) => `<span class="ov-step" style="--i:${i}"><span class="num">${i + 1}</span>${esc(t)}</span>`)
-      .join(`<span class="ov-arrow" aria-hidden="true">→</span>`);
+      .join(`<span class="ov-arrow" aria-hidden="true">${icon("arrow", 14)}</span>`);
   } else if (spot) import("../chat/render.js").then(async ({ renderAnswer, drawVisuals }) => {
     spot.innerHTML = renderAnswer("```diagram\n" + code + "\n```");
     await drawVisuals(spot).catch(() => {});

@@ -177,7 +177,7 @@ export const addPaperControl = (topicId = "", goals = [], goalName = "") => `<de
     ${topicId ? `<button type="button" class="add-library" data-from-library>
       <span class="add-library-icon">${icon("library", 18)}</span>
       <span><strong>From your library</strong><span>Papers you already have: they stay in their other goals.</span></span>
-      <span class="arrow" aria-hidden="true">→</span></button>
+      <span class="arrow" aria-hidden="true">${icon("arrow", 15)}</span></button>
     <p class="add-or">or a new one</p>` : ""}
     <form class="add-link">
       <label>Paste a link

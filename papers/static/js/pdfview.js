@@ -180,10 +180,24 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
   view.currentScale = fit;
   if (zoom !== 1) view.currentScale = fit * zoom;
 
+  const outlineItems = await outline(doc);
   return {
     pageCount: doc.numPages,
-    outline: await outline(doc),
+    outline: outlineItems,
     goTo: (dest) => linkService.goToDestination(dest),
+    // The PDF's table of contents with the page each part starts on ([{ title, depth, page }]), for the rail.
+    async sections() {
+      const out = [];
+      for (const o of outlineItems) {
+        try {
+          const dest = typeof o.dest === "string" ? await doc.getDestination(o.dest) : o.dest;
+          const ref = Array.isArray(dest) ? dest[0] : null;
+          const page = ref == null ? null : typeof ref === "number" ? ref + 1 : (await doc.getPageIndex(ref)) + 1;
+          if (page) out.push({ title: o.title, depth: o.depth, page });
+        } catch { /* a broken entry: left out */ }
+      }
+      return out;
+    },
     goToPage: (pageNumber) => view.scrollPageIntoView({ pageNumber }),
     get zoom() { return view.currentScale / fit; },
     // factor > 1 zooms in; origin is the [x, y] screen point that stays put (the cursor).

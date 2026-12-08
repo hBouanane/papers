@@ -37,6 +37,7 @@ export function conversationView(root, { paperId, onSaveNote, onLibraryChanged =
       <button type="button" class="chat-title-btn" aria-expanded="false" title="All conversations about this paper">
         <span class="chat-title">New conversation</span><span class="chat-caret" aria-hidden="true"></span></button>
       ${iconButton("plus", "New conversation", { cls: "chat-new", size: 18 })}
+      ${iconButton("expand", "Full view: the conversation where the paper is, like the guide", { cls: "chat-full-btn", size: 16 })}
     </div>
     <div class="chat-history" hidden><p class="chat-history-head">Conversations about this paper</p><ul class="chat-history-list"></ul></div>
     <div class="thread-wrap"><div class="thread" aria-live="polite"></div><nav class="chat-rail" aria-label="Messages"></nav></div>
@@ -92,7 +93,7 @@ export function conversationView(root, { paperId, onSaveNote, onLibraryChanged =
       <p>The AI has the whole paper in mind. <strong>Select text</strong> in the paper to explain, simplify or translate it,
         or <strong>Add to chat</strong> to ask about it here.</p>
       <p class="thread-empty-label">Start with</p>
-      <div class="followups">${STARTERS.map((q) => `<button type="button" class="followup" data-followup="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`;
+      <div class="followups">${STARTERS.map((q) => `<button type="button" class="followup" data-followup="${esc(q)}">${icon("arrow", 14)}<span>${esc(q)}</span></button>`).join("")}</div></div>`;
   const guideEmptyHtml = `<div class="thread-empty"><p><strong>This conversation is the guide.</strong> Ask about it below: your
       questions and the answers appear here, beside it.</p></div>`;
   const attachmentsHtml = (list) => list.map((a) => `<div class="msg-attachment">${a.label ? `<span class="attachment-label">${esc(a.label)}</span>` : ""}
@@ -111,18 +112,19 @@ export function conversationView(root, { paperId, onSaveNote, onLibraryChanged =
   const thinkingHtml = (m) => (m.thinking ? `<details class="answer-thinking"><summary><span class="thinking-label">Thought it through</span></summary>
       <div class="thinking-text">${esc(m.thinking)}</div></details>` : "");
   const actionsHtml = (m, last) => `<div class="msg-actions">
-      ${iconButton("copy", "Copy", { attrs: 'data-act="copy"' })}
-      ${m.kind === "guide" || (m.content || "").length > 2500 ? iconButton("expand", "Read it in the guide view", { attrs: 'data-act="guide"' }) : ""}
-      ${last ? iconButton("retry", "Try again", { attrs: 'data-act="retry"' }) : ""}
-      ${iconButton("note", "Save as a note", { attrs: 'data-act="note"' })}
-      ${canSpeak() ? iconButton("listen", "Listen", { attrs: 'data-act="listen"' }) : ""}
+      ${iconButton("copy", "Copy the answer", { attrs: 'data-act="copy"', size: 16 })}
+      ${iconButton("note", "Save to your notes", { attrs: 'data-act="note"', size: 16 })}
+      ${canSpeak() ? iconButton("listen", "Read it aloud", { attrs: 'data-act="listen"', size: 16 }) : ""}
+      ${m.kind === "guide" || (m.content || "").length > 2500 ? iconButton("book", "Read it as a page, like the guide", { attrs: 'data-act="guide"', size: 16 }) : ""}
+      ${last ? iconButton("retry", "Try again", { attrs: 'data-act="retry"', size: 16 }) : ""}
+      <span class="msg-sep" aria-hidden="true"></span>
       <button type="button" class="msg-chip" data-act="simpler" title="Say it again more simply">Simpler</button>
       <button type="button" class="msg-chip" data-act="deeper" title="Go deeper, with the details (uses Deep mode)">Deeper</button>
       ${m.meta?.model ? `<span class="msg-model" title="The model that wrote this answer">${esc(m.meta.model.model)} · ${esc(m.meta.model.provider)}</span>` : ""}</div>
     ${m.meta?.shortened ? `<p class="msg-shortened hint">This model was sent only the beginning of the paper, so the answer may miss later
       parts. <a href="/settings">Settings › How much of a paper to send</a></p>` : ""}
     ${last && m.meta?.followups?.length ? `<div class="followups">${m.meta.followups.map((q) =>
-      `<button type="button" class="followup" data-followup="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}`;
+      `<button type="button" class="followup" data-followup="${esc(q)}">${icon("arrow", 14)}<span>${esc(q)}</span></button>`).join("")}</div>` : ""}`;
   const assistantHtml = (m, last) => {
     if (m.status === "done") {
       return `<div class="msg msg-claude answer is-done" data-message="${m.id}">${thinkingHtml(m)}${stepsHtml(m)}

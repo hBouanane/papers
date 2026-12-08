@@ -41,6 +41,8 @@ function aboutProvider(p, s) {
 
 
 const bytes = (n) => n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e9 ? `${(n / 1e6).toFixed(1)} MB` : `${(n / 1e9).toFixed(2)} GB`;
+// The reader's view switch shows Original and Guide; the Text view only when it's switched on here.
+const textViewOn = () => { try { return localStorage.getItem("papers.textView") === "on"; } catch { return false; } };
 // An on/off switch with its explanation under it.
 const toggle = (id, on, title, text) => `<label class="switch-row" for="${id}">
     <span class="switch-text"><strong>${title}</strong><span class="hint">${text}</span></span>
@@ -64,6 +66,7 @@ export async function settingsPage(stale) {
       <div class="set-row"><label for="daily-goal">Daily reading</label>
         <div><select id="daily-goal">${[0, 10, 15, 20, 30, 45, 60].map((g) => `<option value="${g}" ${g === (s.daily_goal ?? 20) ? "selected" : ""}>${g ? `${g} minutes a day` : "No goal"}</option>`).join("")}</select>
           <p class="hint">Keeps a streak of the days you reach it.</p></div></div>
+      ${toggle("text-view", textViewOn(), "The Text view in the reader", "Besides Original and Guide: the paper's text set like a book, at the size you like. A paper without its PDF always has it.")}
     </form>
     <form class="sheet form" id="ai-form">
       ${head("AI")}
@@ -177,6 +180,10 @@ export async function settingsPage(stale) {
   q("#name").onchange = async (e) => {
     await api("/settings", { method: "PUT", json: { name: e.target.value } });
     saved("#name-form");
+  };
+  q("#text-view").onchange = (e) => {
+    try { localStorage.setItem("papers.textView", e.target.checked ? "on" : ""); } catch { /* this visit */ }
+    saved("#name-form", e.target.checked ? "The Text view shows in the reader" : "Original and Guide only");
   };
   q("#daily-goal").onchange = async (e) => {
     const r = await api("/streak/goal", { method: "PUT", json: { minutes: Number(e.target.value) } });

@@ -1,5 +1,6 @@
 // Review: the paper's questions as flashcards (or typed answers), spaced over days.
 import { api, app, busy, esc, loading, pct, setBar, toast } from "../core.js";
+import { icon } from "../icons.js";
 
 // ---------- Review (flashcards) ----------
 const RATINGS = [[1, "Got it"], [0.5, "Partly"], [0, "Missed it"]];
@@ -54,11 +55,11 @@ export async function quizPage(id, stale) {
         <button type="button" class="sheet review-way" id="way-cards">
           <span class="way-name">Flashcards</span>
           <span class="way-text">Think of the answer, turn the card, and rate yourself. Quick, and needs no AI.</span>
-          <span class="way-go">Start <span class="arrow" aria-hidden="true">→</span></span></button>
+          <span class="way-go">Start <span class="arrow" aria-hidden="true">${icon("arrow", 15)}</span></span></button>
         <button type="button" class="sheet review-way" id="way-typed">
           <span class="way-name">Written answers</span>
           <span class="way-text">Type each answer in your own words. The AI grades them against the paper and says what you missed.</span>
-          <span class="way-go">Start <span class="arrow" aria-hidden="true">→</span></span></button>
+          <span class="way-go">Start <span class="arrow" aria-hidden="true">${icon("arrow", 15)}</span></span></button>
       </div>
       ${p.understanding == null ? "" : `<p class="card-alt">Last time you understood ${pct(p.understanding)} of this paper.</p>`}</div>`;
     app.querySelector("#way-cards").onclick = () => { addEventListener("keydown", onKey); card(); };

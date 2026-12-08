@@ -100,7 +100,7 @@ body.side-rail { --side-w: 56px; }
     .side-count, .side-label, .side-none, .side-fold) { opacity: 0; pointer-events: none; }
   body.side-rail:not(.side-peek) .side-papers { display: none; }
   body.side-rail:not(.side-peek) .side-search { border-color: transparent; background: none; }
-  body.side-rail .sidebar :is(.side-nav a, .side-goals-head > a, .side-item, .side-search) { width: 220px; flex: none; }
+  body.side-rail .sidebar :is(.side-nav a, .side-goals-head > a[data-nav], .side-item, .side-search) { width: 220px; flex: none; }
   body.side-rail .sidebar .side-bottom-row > .side-item { width: auto; flex: 1 1 auto; }
   body.side-rail:not(.side-peek) .side-bottom-tools, body.side-rail:not(.side-peek) .side-goals-add { display: none; }
   body.side-rail .side-toggle { color: var(--ink); }
@@ -189,6 +189,44 @@ body.reading .guide-ask { bottom: calc(var(--ry) + 16px); }
   body.reading.notes-open .chat-canvas { right: calc(var(--ry) + var(--pw-sp) + 8px); }
   body.reading.notes-open .reader-route { left: calc(var(--rx) + (var(--avail) - var(--pw-sp) - var(--nw-sp)) / 2); }
 }
+/* The paper's rail (in place of its scrollbar, as in the chat): along the paper pane's right edge */
+body.reading .paper-rail { position: fixed; z-index: 12; top: calc(var(--reader-top, 96px) + var(--ry) + 14px); bottom: calc(var(--ry) + 14px);
+  right: calc(var(--ry) + 6px); }
+@media (min-width: 1100px) { body.reading .paper-rail { right: calc(var(--ry) + var(--pw-sp) + var(--nw-sp) + 6px); } }
+body.guide-view .paper-rail { display: none; }
+body.reading .reader-scroll.has-rail { scrollbar-width: none; }
+body.reading .reader-scroll.has-rail::-webkit-scrollbar { display: none; }
+/* The panel, like the reader: its tabs (Ask, Words, Highlights) sit on the grey frame, the others soft grey blocks and
+   the one you're on white, joining the panel's sheet under it; the sheet starts below them. */
+body.reading .notes { background: none; border: 0; }
+body.reading .notes > .panel-head { height: 40px; padding: 0 0 0 2px; gap: 4px; justify-content: space-between; align-items: flex-end; border: 0; background: none; }
+body.reading .notes .panel-tabs { align-self: stretch; align-items: flex-end; gap: 4px; padding: 0 10px; background: none; border-radius: 0; }
+body.reading .notes .panel-tabs [role=tab] { position: relative; height: 32px; margin-bottom: 4px; padding: 0 14px; border-radius: var(--r-md); background: var(--tab-idle);
+  color: var(--pencil); font: 500 var(--t-sm) var(--ui); box-shadow: none; }
+body.reading .notes .panel-tabs [role=tab]:hover { background: var(--tab-hover); color: var(--graphite); }
+body.reading .notes .panel-tabs [role=tab][aria-selected=true] { height: 36px; margin-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; background: var(--pane); color: var(--heading); }
+body.reading .notes .panel-tabs [role=tab][aria-selected=true]::before, body.reading .notes .panel-tabs [role=tab][aria-selected=true]::after {
+  content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; pointer-events: none; }
+body.reading .notes .panel-tabs [role=tab][aria-selected=true]::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--pane) 10px); }
+body.reading .notes .panel-tabs [role=tab][aria-selected=true]::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--pane) 10px); }
+body.reading .notes .panel-head-tools { align-self: center; }
+body.reading .notes .panel-head-tools .icon-button:hover { background: var(--tab-idle); }
+body.reading .notes > .pane { background: var(--pane); border: 1px solid var(--pane-edge); border-radius: var(--pane-r); }
+/* The conversation's own bar, at the top of its sheet: its name (click: all conversations), +, full view */
+body.reading .pane-ask { position: relative; }
+body.reading .pane-ask .chat-head { position: static; display: flex; align-items: center; gap: 2px; flex: none; height: 46px; max-width: none; padding: 0 6px 0 8px;
+  border-bottom: 1px solid var(--line-soft); border-radius: 0; }
+body.reading .pane-ask .chat-title-btn { flex: 1; min-width: 0; }
+body.reading .pane-ask .chat-history { top: 46px; left: 8px; }
+body.reading .thread-wrap .thread { padding-top: 22px; }
+/* Full view: the conversation where the paper is, read like the guide (the button in its bar; again to go back) */
+@media (min-width: 900px) {
+  body.reading.chat-full .notes { left: var(--rx); right: var(--ry); top: calc(var(--ry) + 40px); width: auto; }
+  body.reading.chat-full .notes > .panel-head { display: none; } /* the paper's tabs stay above; its bar's button goes back */
+  body.reading.chat-full .notes .panel-resize { display: none; }
+}
+body.reading.chat-full .pane-ask .composer { left: 50%; right: auto; width: min(720px, calc(100% - 48px)); transform: translateX(-50%); }
+body.reading.chat-full .chat-rail .rail-float { width: min(380px, 40vw); }
 /* The panel has its own close button: the one in the tabs row only opens it */
 body.notes-open #toggle-notes { display: none; }
 body.reading .reader-route { left: calc(var(--rx) + 16px); top: calc(var(--reader-top, 96px) + var(--ry) + 14px); }

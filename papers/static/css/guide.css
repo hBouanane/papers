@@ -98,8 +98,8 @@
 .rail-mark.is-read::before { background: var(--ink); opacity: .5; }
 .rail-mark:is(.is-here, .is-pointed)::before { background: var(--ink); opacity: 1; transform: scaleX(1.4); }
 /* In a conversation: a dot for each question, a short thin line for each section of an answer. */
-.rail-mark.is-question::before { left: 4px; right: auto; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--graphite); opacity: .8; }
-.rail-mark.is-question:is(.is-here, .is-pointed)::before { background: var(--ink); transform: scale(1.35); }
+.rail-mark.is-question::before { left: 3px; right: auto; top: 3px; width: 12px; height: 6px; border-radius: 3px; background: var(--ink); opacity: .7; } /* a question: a small ink pill (a section: a thin grey line) */
+.rail-mark.is-question:is(.is-here, .is-pointed)::before { background: var(--ink); opacity: 1; transform: scale(1.25); }
 .rail-mark.is-section::before { left: 5px; right: 5px; }
 .rail-label { position: absolute; right: 24px; transform: translateY(-50%); margin-top: 10px; white-space: nowrap; max-width: 300px; overflow: hidden; text-overflow: ellipsis;
   padding: 5px 10px; border-radius: 8px; background: var(--raised); border: 1px solid var(--line); box-shadow: 0 4px 14px rgb(0 0 0 / .12);
@@ -149,26 +149,27 @@ body.reading:not(.notes-open) .guide-ask { display: flex; } /* in every view: th
 .thread-wrap .thread { flex: 1; scrollbar-width: none; padding: 20px 22px 150px; gap: 6px; }
 .thread-wrap .thread::-webkit-scrollbar { display: none; }
 .chat-rail { position: absolute; top: 18px; bottom: 110px; right: 6px; }
-.chat .turn { width: 100%; max-width: 720px; margin: 0 auto; }
-.chat .turn:has(.msg-you) { display: flex; flex-direction: column; align-items: flex-end; margin-top: 22px; }
-.chat :is(.chat-doc-head, .show-more) + .turn:has(.msg-you), .chat .turn:first-child:has(.msg-you) { margin-top: 0; }
-.chat .msg-you { max-width: 85%; margin: 0 0 14px; padding: 9px 14px; border: 0; border-radius: 16px 16px 6px 16px; background: var(--raised);
-  color: var(--heading); font: 400 var(--t-md)/1.5 var(--ui); letter-spacing: 0; text-align: start; overflow-wrap: anywhere; }
-.chat .msg-you.is-wordy { font-size: var(--t-md); }
-.chat .msg-you > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; margin: 0; }
+.chat .turn { width: 100%; max-width: 760px; margin: 0 auto; }
+/* A question reads as a title, on the right: up to 85% of the width, its lines starting on the left; a long one is
+   smaller, and a very long one shows four lines, fading out, until you click it. */
+.chat .turn:has(.msg-you) { display: flex; justify-content: flex-end; margin-top: 34px; padding-top: 30px; border-top: 1px solid var(--line); }
+.chat :is(.chat-doc-head, .show-more) + .turn:has(.msg-you) { margin-top: 0; padding-top: 0; border-top: 0; }
+.chat .msg-you { max-width: 85%; margin: 0 0 18px; padding: 0; border: 0; border-radius: 0; background: none; text-align: start;
+  color: var(--heading); font: 600 24px/1.3 var(--ui); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.chat .msg-you.is-wordy { font-size: 19px; line-height: 1.4; }
+.chat .msg-you > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .chat .msg-you.is-expanded > p { display: block; }
 .chat .msg-you.is-long { cursor: pointer; }
 .chat .msg-you.is-long > p { -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
-.chat .msg-you.is-long::after { content: "Show all"; display: block; margin-top: 4px; font: 500 var(--t-xs) var(--ui); color: var(--ink); }
-.chat .msg-you.is-expanded::after { content: "Show less"; display: block; margin-top: 4px; font: 500 var(--t-xs) var(--ui); color: var(--ink); cursor: pointer; }
-/* What you asked for (Explain, Simplify, Translate…) as a small label, and the passage as a quote with an ink line */
-.chat .msg-you .msg-action { display: inline-block; margin-bottom: 4px; font: 500 var(--t-xs) var(--ui); color: var(--pencil); }
-.chat .msg-you .msg-attachment { margin: 2px 0 6px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--ink) 55%, transparent);
-  -webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
-.chat .msg-you .msg-attachment .answer-quote { margin: 0; font: italic 400 var(--t-md)/1.55 var(--paper); color: var(--graphite); -webkit-mask-image: none; mask-image: none; }
-.chat .msg-you .attachment-label { display: block; font: 500 var(--t-xs) var(--ui); color: var(--pencil); }
-.chat-doc-head { width: 100%; max-width: 720px; margin: 0 auto 22px; }
-.chat-doc-head .guide-title { font-size: 24px; }
+.chat .msg-you.is-long::after { content: "Show all"; display: block; margin-top: 4px; font: 600 13px var(--ui); color: var(--ink); }
+.chat .msg-you.is-expanded::after { content: "Show less"; display: block; margin-top: 4px; font: 600 13px var(--ui); color: var(--ink); cursor: pointer; }
+.chat .msg-you .msg-attachment { -webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.chat :is(.chat-doc-head, .show-more) + .turn .msg-you { margin-top: 0; border-top: 0; padding-top: 0; }
+.chat-doc-head { width: 100%; max-width: 760px; margin: 0 auto 26px; }
+.chat-doc-head .guide-title { font-size: 28px; }
+.chat .msg-you p { margin: 0; }
+.chat .msg-you .msg-action { display: inline-block; margin-bottom: 6px; font-size: 12px; }
+.chat .msg-you .msg-attachment { margin: 8px 0 0; font: 400 15px/1.6 var(--paper); color: var(--graphite); }
 /* The answer: the paper's serif, no box, a little air */
 .chat .msg-claude { padding: 0; background: none; border-radius: 0; }
 .chat .answer-body { font-family: var(--paper); font-size: 16.5px; line-height: 1.7; color: var(--reading); }
@@ -180,7 +181,8 @@ body.reading:not(.notes-open) .guide-ask { display: flex; } /* in every view: th
 /* Its tools: quiet until you point at the answer (the newest answer keeps them) */
 .chat .msg-actions { margin: 6px 0 0 -6px; gap: 0; opacity: 0; transition: opacity .15s; }
 .chat .turn:hover .msg-actions, .chat .turn:last-child .msg-actions, .chat .msg-actions:focus-within { opacity: 1; }
-.chat .msg-actions .icon-button { width: 28px; min-width: 28px; height: 28px; color: var(--pencil); }
+.chat .msg-actions .icon-button { width: 30px; min-width: 30px; height: 30px; color: var(--graphite); }
+.chat .msg-sep { width: 1px; height: 16px; margin: 0 6px; background: var(--line); }
 .chat .msg-chip { height: 26px; margin-left: 2px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: none; color: var(--pencil);
   font: 500 var(--t-xs) var(--ui); cursor: pointer; }
 .chat .msg-chip:hover { background: var(--raised); color: var(--heading); }
@@ -189,9 +191,9 @@ body.reading:not(.notes-open) .guide-ask { display: flex; } /* in every view: th
 .chat .followups { display: grid; gap: 1px; margin: 12px 0 0 -10px; }
 .chat .followup { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; border-radius: var(--r-md); background: none;
   color: var(--graphite); font: 400 var(--t-md)/1.4 var(--ui); text-align: left; cursor: pointer; transition: background .12s, color .12s; }
-.chat .followup::before { content: "→"; flex: none; color: var(--pencil); }
 .chat .followup:hover { background: var(--raised); color: var(--heading); }
-.chat .followup:hover::before { color: var(--ink); }
+.chat .followup > svg { flex: none; color: var(--pencil); }
+.chat .followup:hover > svg { color: var(--ink); }
 /* The empty panel: what you can do, then a few questions to start with */
 .chat .thread-empty { max-width: 720px; margin: 0 auto; padding: 4px 0 0; gap: 6px; color: var(--pencil); font: 400 var(--t-md)/1.55 var(--ui); }
 .chat .thread-empty .thread-empty-title { margin: 0 0 2px; font: 600 var(--t-lg)/1.3 var(--ui); color: var(--heading); }

@@ -1,5 +1,6 @@
 // The Library (home): greeting, what you're reading, recent papers as a shelf, and the list of all papers.
 import { addPaperControl, api, app, bindAddPaper, bindRows, cite, esc, loading, moreButton, PAGE, paperRow, pct, progressBar, STATUS, tableHead } from "../core.js";
+import { icon } from "../icons.js";
 import { cover, drawCovers } from "../covers.js";
 import { coverFan, goalNames, greeting, paperCard, plural, shorten } from "./shared.js";
 import { bindWelcome, welcome } from "./welcome.js";
@@ -38,7 +39,7 @@ export async function libraryPage(stale) {
         <span class="card-cite">${cite(p)}</span>
         ${p.resume_text ? `<span class="card-quote">“${esc(p.resume_text)}”</span>` : ""}
         <span class="card-foot">${progressBar(p)}<span class="num">${pct(p.progress)} read</span></span>
-        <a class="button continue-go" href="/papers/${p.id}/read">Continue reading <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="button continue-go" href="/papers/${p.id}/read">Continue reading <span class="arrow" aria-hidden="true">${icon("arrow", 15)}</span></a>
       </div>
     </div>`;
   // Nothing in progress: put the next paper on the desk, ready to start (a goal's paper first, then the newest).
@@ -53,7 +54,7 @@ export async function libraryPage(stale) {
         <span class="card-cite">${cite(p)}</span>
         ${p.abstract ? `<span class="card-quote">${esc(shorten(p.abstract, 260))}</span>` : ""}
         <span class="start-foot">
-          <a class="button continue-go" href="/papers/${p.id}/read">Start reading <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="button continue-go" href="/papers/${p.id}/read">Start reading <span class="arrow" aria-hidden="true">${icon("arrow", 15)}</span></a>
           <a class="button quiet" href="/papers/${p.id}">Overview first</a>
         </span>
         ${waiting.length > 1 ? `<span class="start-more">Or start with

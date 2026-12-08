@@ -1,5 +1,6 @@
 // Pieces several pages share: paper cards (first page + title), the cover fan, small text helpers.
 import { empty, esc, pct, progressBar } from "../core.js";
+import { icon } from "../icons.js";
 import { cover } from "../covers.js";
 
 export const goalNames = (goals) => Object.fromEntries(goals.map((g) => [g.id, g.goal]));
@@ -14,7 +15,7 @@ export const paperCard = (p, note = "") => `<a class="shelf-card" href="/papers/
       <span class="shelf-title paper-name"><span class="ul">${esc(p.title)}</span></span>
       ${note ? `<span class="shelf-note">${note}</span>` : ""}
       <span class="shelf-foot">${progressBar(p)}<span class="foot-swap"><span class="foot-pct num">${p.status === "read" ? "Read" : `${pct(p.progress)} read`}</span>
-        <span class="foot-go" aria-hidden="true">${p.status === "new" ? "Open" : "Continue"} <span class="arrow">→</span></span></span></span>
+        <span class="foot-go" aria-hidden="true">${p.status === "new" ? "Open" : "Continue"} <span class="arrow">${icon("arrow", 14)}</span></span></span></span>
     </span>
   </a>`;
 
@@ -31,7 +32,7 @@ export const looseCard = (p, goals) => `<div class="shelf-card loose-card" data-
     <a class="loose-title shelf-title paper-name" href="/papers/${p.id}">${esc(p.title)}</a>
     <a class="shelf-foot loose-foot" href="/papers/${p.id}${p.has_pdf ? "/read" : ""}">${progressBar(p)}<span class="foot-swap">
       <span class="foot-pct num">${p.status === "read" ? "Read" : p.progress ? `${pct(p.progress)} read` : "Not started"}</span>
-      <span class="foot-go" aria-hidden="true">${p.has_pdf ? "Read" : "Open"} <span class="arrow">→</span></span></span></a>
+      <span class="foot-go" aria-hidden="true">${p.has_pdf ? "Read" : "Open"} <span class="arrow">${icon("arrow", 14)}</span></span></span></a>
   </div>`;
 
 // Up to three covers fanned out like cards in a hand; they spread a little more on hover.
