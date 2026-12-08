@@ -2,8 +2,10 @@
    A grey shell (--shell) holds the sidebar on the left and the panes: the page, and beside it the ask panel; in the
    reader the paper, the notes page and the Ask/Words/Highlights panel. Each pane is a white sheet with rounded top
    corners; the grey gap between them (--pane-gap) separates them, so light mode needs no border (--pane-edge). */
-:root { --side-w: 236px; }
-body { display: flex; min-height: 100vh; background: var(--shell); }
+:root { --side-w: 236px; --pane-r: var(--r-lg); }
+/* The window itself never scrolls: each pane scrolls inside its own rounded sheet, so every edge and corner stays in view */
+html { scrollbar-gutter: auto; }
+body { display: flex; height: 100vh; overflow: hidden; background: var(--shell); }
 body.side-hidden { --side-w: 0px; }
 
 /* ---------- The sidebar ---------- */
@@ -50,12 +52,16 @@ body.side-rail { --side-w: 56px; }
 }
 
 /* ---------- The page: a white sheet set into the shell ---------- */
-.shell-main { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: var(--pane-gap) var(--pane-gap) 0 0; min-height: calc(100vh - var(--pane-gap));
-  background: var(--pane); border: 1px solid var(--pane-edge); border-bottom: 0; border-radius: var(--r-lg) var(--r-lg) 0 0; position: relative; }
+.shell-main { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: var(--pane-gap) var(--pane-gap) var(--pane-gap) 0;
+  height: calc(100vh - 2 * var(--pane-gap)); overflow: hidden auto; scrollbar-gutter: stable; scrollbar-width: thin;
+  background: var(--pane); border: 1px solid var(--pane-edge); border-radius: var(--pane-r); position: relative; }
+/* Reading: the reader's panes are their own sheets (fixed to the window); the page sheet behind them must not show
+   through the gaps between them. */
+body.reading .shell-main { background: none; border-color: transparent; overflow: visible; }
 .shell-main .container { max-width: 1080px; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px;
   background: color-mix(in srgb, var(--pane) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  border-radius: var(--pane-r) var(--pane-r) 0 0; }
 /* No path on this page (and the sidebar is showing): no empty bar above the page */
 body:not(.side-hidden) .topbar:has(> .bar-start:empty) { height: 10px; }
 .topbar .bar-start { flex: 0 1 auto; min-width: 0; display: flex; }
@@ -89,12 +95,13 @@ body.reading { --rx: calc(var(--side-w) + var(--pane-gap)); --ry: var(--pane-gap
   --avail: calc(100vw - var(--rx) - var(--ry)); --pw: 0px; --nw: 0px; --pw-sp: 0px; --nw-sp: 0px; }
 body.reading .topbar { display: none; }
 body.reading .reader-bar { left: var(--rx); right: var(--ry); top: var(--ry); border: 1px solid var(--pane-edge); border-bottom-color: var(--line-soft);
-  border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  border-radius: var(--pane-r) var(--pane-r) 0 0; }
 /* fixed to the window like the bar (inside the page sheet, its offsets would count from the sheet, not the window) */
-body.reading .reader-scroll { position: fixed; left: var(--rx); right: var(--ry); top: calc(var(--reader-top, 96px) + var(--ry));
-  border-left: 1px solid var(--pane-edge); border-right: 1px solid var(--pane-edge); }
-body.reading .notes { top: var(--ry); right: var(--ry); border: 1px solid var(--pane-edge); border-bottom: 0; border-radius: var(--r-lg) var(--r-lg) 0 0; }
-body.reading .notes-page { top: var(--ry); right: var(--ry); border-color: var(--pane-edge); }
+body.reading .reader-scroll { position: fixed; left: var(--rx); right: var(--ry); top: calc(var(--reader-top, 96px) + var(--ry)); bottom: var(--ry);
+  border: 1px solid var(--pane-edge); border-top: 0; border-radius: 0 0 var(--pane-r) var(--pane-r); }
+body.reading .notes { top: var(--ry); right: var(--ry); bottom: var(--ry); border: 1px solid var(--pane-edge); border-radius: var(--pane-r); }
+body.reading .notes-page { top: var(--ry); right: var(--ry); bottom: var(--ry); border: 1px solid var(--pane-edge); border-radius: var(--pane-r); overflow: hidden; }
+body.reading .guide-ask { bottom: calc(var(--ry) + 16px); }
 @media (min-width: 1100px) {
   body.reading.notes-open { --pw: min(var(--panel-w, 420px), max(320px, var(--avail) - var(--paper-min) - var(--pane-gap))); --pw-sp: calc(var(--pw) + var(--pane-gap)); }
   body.reading.notesdoc-open { --nw: min(var(--notes-page-w, 400px), max(280px, var(--avail) - var(--paper-min) - var(--pane-gap))); --nw-sp: calc(var(--nw) + var(--pane-gap)); }
@@ -113,15 +120,16 @@ body.reading .notes-page { top: var(--ry); right: var(--ry); border-color: var(-
 body.notes-open #toggle-notes { display: none; }
 body.reading .reader-route { left: calc(var(--rx) + 16px); top: calc(var(--reader-top, 96px) + var(--ry) + 14px); }
 body.reading .guide-ask, body.reading .finish-card { margin-left: calc(var(--side-w) / 2); }
-@media (max-width: 899px) { body.reading { --rx: 0px; --ry: 0px; } }
+@media (max-width: 899px) { body.reading { --rx: 0px; --ry: 0px; --pane-r: 0px; } }
 
 /* ---------- Ask your library: the bar centres on the page; the panel is a sheet beside it ---------- */
 .lib-ask:not(.is-over) { left: calc(50% + var(--side-w) / 2); }
 .lib-ask.is-over .lib-ask-panel { display: none; }
-.lib-ask.is-over:not(.is-wide-bar) { right: calc(var(--pane-gap) + 12px); }
+.lib-ask.is-over:not(.is-wide-bar) { right: calc(var(--pane-gap) + 12px); bottom: calc(var(--pane-gap) + 12px); }
+.lib-ask:not(.is-over) { bottom: calc(var(--pane-gap) + 16px); }
 body.lib-ask-docked .shell-main { margin-right: calc(var(--lib-ask-w) + 2 * var(--pane-gap)); transition: margin-right .25s ease; }
-.lib-ask-view:not(.is-wide) { top: var(--pane-gap); right: var(--pane-gap); bottom: 0; overflow: hidden; background: var(--pane); box-shadow: none;
-  border: 1px solid var(--pane-edge); border-bottom: 0; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.lib-ask-view:not(.is-wide) { top: var(--pane-gap); right: var(--pane-gap); bottom: var(--pane-gap); overflow: hidden; background: var(--pane); box-shadow: none;
+  border: 1px solid var(--pane-edge); border-radius: var(--pane-r); }
 
 /* ---------- Narrow: the sidebar slides over the page, the page fills the window ---------- */
 @media (max-width: 899px) {
@@ -129,7 +137,8 @@ body.lib-ask-docked .shell-main { margin-right: calc(var(--lib-ask-w) + 2 * var(
   .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; box-shadow: var(--shadow-pop); transition: transform .2s ease; }
   body.side-hidden .sidebar { transform: translateX(-100%); padding-inline: 8px; }
   .lib-ask:not(.is-over) { left: 50%; }
-  .shell-main { margin: 0; border-radius: 0; border: 0; }
+  :root { --pane-r: 0px; }
+  .shell-main { margin: 0; height: 100vh; border: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar, .tab { transition: none; } }
 

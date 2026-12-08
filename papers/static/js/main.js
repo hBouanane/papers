@@ -36,9 +36,11 @@ async function render() {
   const id = ++renderId;
   cleanup?.();
   cleanup = null;
-  document.body.classList.remove("reading");
-  setBar();
   const match = routes.find(([re]) => re.test(path));
+  // From one open paper to another the reader's frame stays (paper/reader.js swaps the paper in): no flash of the page.
+  const readerToReader = document.body.classList.contains("reading") && [readerPage, guidePage, latestGuidePage].includes(match?.[1]);
+  if (!readerToReader) document.body.classList.remove("reading");
+  setBar();
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === match?.[2]));
   shellFor(path);
   if (!match) {
@@ -50,12 +52,14 @@ async function render() {
   // A page can bail out if the user navigated away while it was loading.
   const stale = () => id !== renderId;
   window.scrollTo(0, 0);
+  document.querySelector(".shell-main")?.scrollTo(0, 0); // pages scroll inside the page sheet (shell.css)
   // The ask bar goes everywhere (not in the reader, which has its own); each page tells it what it's about.
   askContext(null);
   askBarFor(path);
   try {
     cleanup = (await page(...params, stale)) || null;
   } catch (e) {
+    if (!stale()) document.body.classList.remove("reading");
     if (!stale()) app.innerHTML = `<div class="container page"><h1>Something went wrong</h1><p class="muted">${esc(e.message)}</p></div>`;
   }
 }
