@@ -113,6 +113,9 @@ body.side-rail { --side-w: 56px; }
 /* Reading: the reader's panes are their own sheets (fixed to the window); the page sheet behind them must not show
    through the gaps between them. */
 body.reading .shell-main { background: none; border-color: transparent; overflow: visible; }
+/* The page is a size container: its layouts follow the page's own width (narrower when the ask panel is open beside
+   it), not the window's (@container page in library.css, goals.css, paper.css). */
+.shell-main { container: page / inline-size; }
 .shell-main .container { max-width: 1080px; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px;
   background: color-mix(in srgb, var(--pane) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);

@@ -6,7 +6,7 @@
 .greeting { font: 600 28px/1.2 var(--ui); letter-spacing: -.02em; }
 .library-head .lede { max-width: 60ch; margin-top: 10px; }
 .lede-paper { font-family: var(--ui); font-style: normal; color: var(--graphite); font-weight: 500; }
-@media (max-width: 640px) { .greeting { font-size: 36px; } .library-head { margin-bottom: 24px; } }
+@container page (max-width: 520px) { .greeting { font-size: 36px; } .library-head { margin-bottom: 24px; } }
 
 /* The heading sits above both columns, so the first card and the side boxes start on the same line.
    Long titles in the side boxes shorten with "…" instead of widening them. */
@@ -14,7 +14,7 @@
 .desk-heading { grid-column: 1; }
 .desk-main { grid-column: 1; min-width: 0; }
 .desk-side { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-@media (max-width: 900px) { .desk { grid-template-columns: minmax(0, 1fr); } .desk-side { grid-column: 1; grid-row: auto; margin-top: 20px; } }
+@container page (max-width: 720px) { .desk { grid-template-columns: minmax(0, 1fr); } .desk-side { grid-column: 1; grid-row: auto; margin-top: 20px; } }
 .desk-main h2, .desk-box h2 { font-size: 17px; }
 .desk-box { padding: 16px 18px; }
 .desk-box h2 { margin-bottom: 12px; }
@@ -34,7 +34,7 @@
 .start-more a:hover { color: var(--ink); }
 .desk-done { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: center; padding: 24px; }
 .desk-done h3 { font-size: 17px; margin-bottom: 4px; }
-@media (max-width: 600px) { .desk-done { grid-template-columns: 1fr; } }
+@container page (max-width: 480px) { .desk-done { grid-template-columns: 1fr; } }
 .card-goal { font-size: 12px; font-weight: 600; color: var(--pencil); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-cite { font-size: 14px; color: var(--pencil); }
 .card-quote { font-family: var(--paper); font-style: italic; color: var(--pencil); font-size: 15px; line-height: 1.55; margin-top: 8px;
@@ -53,7 +53,7 @@
 .continue:hover .continue-title { color: var(--ink); }
 .continue:hover .cover-wrap .cover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 3px 6px rgb(0 0 0 / .2), 0 24px 40px -10px rgb(0 0 0 / .5); }
 .continue:hover .cover-wrap .cover-sheet { transform: rotate(9deg) translate(12px, 0); }
-@media (max-width: 560px) {
+@container page (max-width: 460px) {
   .continue { grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: 16px; }
   .continue-title { font-size: 20px; }
   .continue .card-quote { -webkit-line-clamp: 2; }
@@ -64,7 +64,7 @@
 /* Also reading: a row of covers on the desk, title underneath. */
 .shelf-heading { margin: 32px 0 14px; }
 .shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 22px; }
-@media (max-width: 560px) { .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; } }
+@container page (max-width: 460px) { .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; } }
 .shelf-item { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; min-width: 0; }
 .shelf-item .cover { margin-bottom: 8px; }
 .shelf-title { font-size: 15px; line-height: 1.3; color: var(--heading);
@@ -122,7 +122,7 @@
 .row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; opacity: .55; transition: opacity .1s; }
 .row-actions .danger { color: var(--miss); }
 @media (hover: none) { .row-actions { opacity: 1; } .row-open { display: none; } }
-@media (max-width: 760px) {
+@container page (max-width: 620px) {
   .row-head { display: none; }
   .row { grid-template-columns: 36px minmax(0, 1fr); gap: 8px 14px; }
   .row-thumb { grid-row: span 2; }
@@ -151,7 +151,7 @@
 .add-goal { display: grid; gap: 6px; font-size: 14px; }
 .add-hint { font-size: 13px; color: var(--pencil); }
 .empty .add-panel { left: 50%; right: auto; transform: translateX(-50%); text-align: left; }
-@media (max-width: 560px) { .add-link { flex-direction: column; align-items: stretch; } }
+@container page (max-width: 460px) { .add-link { flex-direction: column; align-items: stretch; } }
 
 /* Today: the daily reading goal and the streak (components/streak.js). All in ink: a ring that fills as you read today,
    the days in a row, and the last seven days as small bars (how far each got toward the goal; full ones in ink).

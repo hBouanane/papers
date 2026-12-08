@@ -6,7 +6,7 @@
 .goal-count { font-size: 14px; color: var(--pencil); }
 .goal-title { font-size: 30px; max-width: 30ch; }
 .page-title.goal-title { font-size: 38px; max-width: 26ch; }
-@media (max-width: 640px) { .page-title.goal-title { font-size: 28px; } }
+@container page (max-width: 520px) { .page-title.goal-title { font-size: 28px; } }
 /* Start a goal: the box to describe it, and beside it what comes back (a roadmap in three stages). */
 .goal-finder { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); border-radius: 14px; overflow: hidden; }
 .gf-form { display: grid; gap: 10px; padding: 24px; align-content: start; }
@@ -31,7 +31,7 @@
 .gf-covers .cover-wrap + .cover-wrap { animation-delay: calc(var(--i) * -1.3s - 2s); }
 .gf-covers .cover-sheet { display: none; }
 @keyframes gf-bob { from { translate: 0 1px; } to { translate: 0 -3px; } }
-@media (max-width: 860px) {
+@container page (max-width: 700px) {
   .goal-finder { grid-template-columns: 1fr; }
   .gf-show { border-left: 0; border-top: 1px solid var(--line); }
   .gf-stage { margin-left: 0; }
@@ -66,7 +66,7 @@
 .goal-card-go { color: var(--ink); font-weight: 600; opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .35s; }
 .goal-card:hover .goal-card-go { opacity: 1; transform: none; }
 .goal-card:hover .arrow { transform: translateX(3px); }
-@media (max-width: 560px) { .goal-card { grid-template-columns: 110px minmax(0, 1fr); padding: 16px; } .cover-fan { height: 120px; } .cover-fan .cover-wrap { width: 64px; } }
+@container page (max-width: 460px) { .goal-card { grid-template-columns: 110px minmax(0, 1fr); padding: 16px; } .cover-fan { height: 120px; } .cover-fan .cover-wrap { width: 64px; } }
 @media (prefers-reduced-motion: reduce) { .goal-card, .cover-fan .cover-wrap, .goal-card-go { transition: none; } }
 
 /* A goal's page: its papers as a shelf; the list with archive and delete folds away. */
@@ -180,7 +180,7 @@ label.rm-row { cursor: pointer; }
 @keyframes rm-pop { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
 @keyframes rm-road { from { scale: 1 0; } to { scale: 1 1; } }
 @keyframes rm-slide { from { opacity: 0; translate: 24px 0; } to { opacity: 1; translate: 0 0; } }
-@media (max-width: 560px) {
+@container page (max-width: 460px) {
   .rm-stage { grid-template-columns: 1fr; gap: 6px; }
   .rm-stage::before { display: none; }
   .rm-step { width: 30px; height: 30px; font-size: 14px; margin: 0; }
@@ -197,7 +197,7 @@ label.rm-row { cursor: pointer; }
 .rm-start-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 2px; }
 .rm-start-show { padding: 20px 24px 24px; background: none; }
 .rm-start-show .gf-stages { margin-top: 0; }
-@media (max-width: 860px) { .rm-start { grid-template-columns: 1fr; } .rm-start-show { padding-top: 0; } }
+@container page (max-width: 700px) { .rm-start { grid-template-columns: 1fr; } .rm-start-show { padding-top: 0; } }
 
 /* While papers are being found: stand-in papers dealt out one after another under a magnifying glass that sweeps
    across them, and the steps of the search ticking by. At rest (reduced motion) it is a row of papers. */
@@ -228,14 +228,14 @@ label.rm-row { cursor: pointer; }
 .fd-steps .is-now { opacity: 1; color: var(--heading); font-weight: 600; }
 .fd-steps .is-now::before { border-color: var(--ink); animation: fd-pulse 1.1s ease-in-out infinite; }
 @keyframes fd-pulse { from, to { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 55%, transparent); } 50% { box-shadow: 0 0 0 7px transparent; } }
-@media (max-width: 560px) { .fd-paper:nth-child(n + 5) { display: none; } }
+@container page (max-width: 460px) { .fd-paper:nth-child(n + 5) { display: none; } }
 
 /* What a search found, with each paper's cover. */
 .found-title { font-size: 15px; color: var(--pencil); font-weight: 600; margin: 18px 0 8px; }
 .found .result { justify-content: flex-start; gap: 16px; }
 .found .result-body { flex: 1; }
 .found .result-cite { align-items: center; }
-@media (max-width: 560px) { .found .rm-cover { display: none; } }
+@container page (max-width: 460px) { .found .rm-cover { display: none; } }
 
 /* The Goals page once you have goals: the box sits to the left, your papers fanned out behind on the right. */
 .gf-solo { grid-template-columns: 1fr; max-width: min(100%, 760px); } /* Recall's box */
@@ -243,7 +243,7 @@ label.rm-row { cursor: pointer; }
 .gf-foot .gf-buttons .button { margin-left: 0; }
 .goals-page .page-head .lede { max-width: 46ch; }
 .goals-page .page-section { position: relative; }
-@media (max-width: 900px) { .gf-solo { max-width: none; } }
+@container page (max-width: 720px) { .gf-solo { max-width: none; } }
 #rm-section { scroll-margin-top: 72px; }
 
 /* The road behind the Goals page: a floor seen from above and to the side, papers lying on it along a dashed
@@ -275,7 +275,7 @@ label.rm-row { cursor: pointer; }
 .road-backdrop.searching .road-dash { animation-duration: .5s; }
 .road-backdrop.searching .road-paper { animation-duration: 1.2s; }
 .road-backdrop.searching .road-paper .cover { box-shadow: 26px 30px 34px -6px rgb(0 0 0 / .42), 0 0 34px color-mix(in srgb, var(--ink) 60%, transparent); }
-@media (max-width: 900px) { .road-plane { width: 90vw; right: -30vw; top: 60px; opacity: .22; } .road-backdrop { -webkit-mask-image: none; mask-image: none; } }
+@container page (max-width: 720px) { .road-plane { width: 90vw; right: -30vw; top: 60px; opacity: .22; } .road-backdrop { -webkit-mask-image: none; mask-image: none; } }
 
 /* Search results on a goal: the abstract reads like the paper. */
 .result details p { font-family: var(--paper); font-size: 16px; line-height: 1.6; color: var(--graphite); max-width: 72ch; margin-top: 6px; }
@@ -333,7 +333,7 @@ label.rm-row { cursor: pointer; }
 .rme-error { flex-basis: 100%; margin: 0 0 4px; font-size: 13.5px; }
 .rme-add-stage { justify-self: start; }
 .rme-add-stage .icon { color: var(--ink); }
-@media (max-width: 640px) {
+@container page (max-width: 520px) {
   .rme-item { flex-wrap: wrap; }
   .rme-item-main { flex-basis: 100%; }
 }

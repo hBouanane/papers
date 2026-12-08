@@ -188,28 +188,39 @@ a:hover .cover-wrap .cover-sheet { transform: rotate(9deg) translate(12px, 0); }
 .notes-list { display: grid; gap: 12px; }
 .note-composer { display: none !important; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
 .note-composer textarea { font-size: 15px; min-height: 44px; }
-.note-filter { display: flex; flex-wrap: wrap; gap: 4px; }
-.note-filter button { border: 1px solid var(--line); background: transparent; color: var(--pencil); border-radius: 999px;
-  font: 600 13px var(--ui); height: 28px; min-width: 28px; padding: 0 10px; cursor: pointer; display: inline-grid; place-items: center; }
+.note-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+/* Your highlights and notes (notes.js), in the panel's Highlights tab and on the paper's page: each a soft card; a
+   highlight's quote is shown in its own colour, as it looks in the paper; its colours and tools show when you point at it. */
+.note-filter button { display: inline-grid; place-items: center; height: 28px; min-width: 28px; padding: 0 10px; border: 0; border-radius: var(--r-sm);
+  background: none; color: var(--pencil); font: 500 var(--t-sm) var(--ui); cursor: pointer; transition: background .12s, color .12s; }
+.note-filter button:hover { color: var(--heading); }
 .note-filter button:has(.hl-dot) { padding: 0; width: 28px; }
-.note-filter button.active { background: var(--selected); border-color: var(--selected); color: var(--on-selected); }
-.note-items { display: grid; gap: 10px; }
-.note-item { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 12px 14px; display: grid; gap: 8px; }
-.note-item.is-highlight { border-left: 4px solid var(--dot); }
-.note-quote { margin: 0; font-family: var(--paper); font-size: 16px; line-height: 1.5; color: var(--graphite); cursor: pointer;
+.note-filter button .hl-dot { width: 10px; height: 10px; }
+.note-filter button.active { background: var(--raised); color: var(--heading); }
+.note-items { display: grid; gap: 8px; margin-top: 4px; }
+.note-item { position: relative; display: grid; gap: 6px; padding: 12px 14px 8px; border: 0; border-radius: var(--r-lg); background: var(--well); }
+.note-quote { margin: 0; font: 400 var(--t-lg)/1.6 var(--paper); color: var(--reading); cursor: pointer;
   display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.note-hl { background: var(--hl); border-radius: 3px; padding: 1px 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .note-quote:hover { color: var(--heading); }
-.note-body { white-space: pre-wrap; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
-.note-edit { font-size: 15px; }
+.note-body { white-space: pre-wrap; font: 400 var(--t-md)/1.55 var(--ui); color: var(--graphite); overflow-wrap: anywhere; }
+.note-edit { font-size: var(--t-md); }
 .note-actions { display: flex; gap: 6px; }
-.note-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--pencil); }
-.note-place[data-act] { cursor: pointer; font-weight: 600; }
-.note-place[data-act]:hover { color: var(--ink); text-decoration: underline; }
-.note-colors { display: inline-flex; gap: 4px; }
-.note-colors .hl-dot { width: 12px; height: 12px; border: 0; padding: 0; cursor: pointer; opacity: .45; }
-.note-colors .hl-dot.active, .note-colors .hl-dot:hover { opacity: 1; box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3px var(--dot); }
-.note-tools { margin-left: auto; display: inline-flex; gap: 10px; }
-.note-add-body { justify-self: start; font-size: 14px; }
+.note-foot { display: flex; align-items: center; gap: 10px; min-height: 26px; font-size: var(--t-xs); color: var(--pencil); }
+.note-place[data-act] { cursor: pointer; font-weight: 500; }
+.note-place[data-act]:hover { color: var(--ink); }
+.note-colors { display: inline-flex; align-items: center; gap: 6px; }
+.note-colors .hl-dot { width: 10px; height: 10px; border: 0; padding: 0; cursor: pointer; opacity: 0; transition: opacity .12s, box-shadow .12s; }
+.note-colors .hl-dot.active { opacity: 1; }
+.note-item:hover .note-colors .hl-dot, .note-colors:focus-within .hl-dot { opacity: .5; }
+.note-item:hover .note-colors .hl-dot.active, .note-colors .hl-dot:hover { opacity: 1; box-shadow: 0 0 0 2px var(--well), 0 0 0 3.5px var(--dot); }
+.note-tools { margin-left: auto; display: inline-flex; gap: 0; opacity: 0; transition: opacity .12s; }
+.note-item:hover .note-tools, .note-tools:focus-within { opacity: 1; }
+.note-tools .note-delete:hover { color: var(--miss); }
+@media (hover: none) { .note-tools, .note-colors .hl-dot { opacity: 1; } }
+.note-add-body { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 2px; margin-left: -2px; border: 0; border-radius: var(--r-sm);
+  background: none; color: var(--pencil); font: 500 var(--t-xs) var(--ui); cursor: pointer; }
+.note-add-body:hover { background: var(--raised); color: var(--heading); }
 .note-undo { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--pencil); padding: 6px 2px; }
 .note-empty { padding: 8px 2px; }
 

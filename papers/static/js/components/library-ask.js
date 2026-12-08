@@ -166,7 +166,7 @@ export function initAskBar() {
 
   const drawThread = () => {
     thread.innerHTML = turns.length ? turns.map(turnHtml).join("")
-      : `<div class="lib-ask-empty"><p>Ask anything about your papers.</p><p class="faint">Every answer cites the passages it comes from; one click opens the paper with the passage marked.</p></div>`;
+      : `<div class="lib-ask-empty"><p class="lib-ask-empty-title">Ask your library</p><p>Every answer cites the passages it comes from; one click opens the paper with the passage marked.</p></div>`;
     const items = [...thread.querySelectorAll(".lib-q")].map((el) => ({ el, label: el.firstChild.textContent, kind: "question" }));
     rail?.destroy?.();
     rail = wide && items.length > 1 ? createRail(view.querySelector(".lib-ask-rail"), scroller, { items }) : null;

@@ -32,6 +32,24 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
     if (open && !doc) import("../../components/notes-doc.js").then(({ notesDoc }) => { doc = doc || notesDoc($("#notes-page-doc"), id, { docked: true }); });
   };
   $("#toggle-notes-page").onclick = () => setNotesPage($("#notes-page").hidden);
+  // The notes page is as wide as you drag its left edge (remembered); shell.css still keeps the paper readable beside it.
+  const NOTES_W = "papers.notesPageWidth";
+  const setNotesWidth = (w) => document.body.style.setProperty("--notes-page-w", `${Math.round(Math.min(760, Math.max(280, w)))}px`);
+  try { const w = Number(localStorage.getItem(NOTES_W)); if (w) setNotesWidth(w); } catch { /* the usual width */ }
+  const notesGrip = $("#notes-page-resize");
+  notesGrip.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    notesGrip.setPointerCapture(e.pointerId);
+    document.body.classList.add("notes-resizing");
+    const right = $("#notes-page").getBoundingClientRect().right;
+    const move = (m) => setNotesWidth(right - m.clientX);
+    notesGrip.addEventListener("pointermove", move);
+    notesGrip.addEventListener("pointerup", () => {
+      notesGrip.removeEventListener("pointermove", move);
+      document.body.classList.remove("notes-resizing");
+      try { localStorage.setItem(NOTES_W, String(Math.round($("#notes-page").offsetWidth))); } catch { /* this visit */ }
+    }, { once: true });
+  });
   $("#close-notes-page").onclick = () => setNotesPage(false);
   try { if (localStorage.getItem("papers.notesPage") === "open") setNotesPage(true); } catch { /* closed */ }
   addEventListener("route", function closeNotesPage() { document.body.classList.remove("notesdoc-open"); removeEventListener("route", closeNotesPage); });
@@ -113,6 +131,7 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
     cleanup() {
       document.body.classList.remove("notes-open");
       document.body.style.removeProperty("--panel-w");
+      document.body.style.removeProperty("--notes-page-w");
       removeEventListener("resize", onResize);
     },
   };

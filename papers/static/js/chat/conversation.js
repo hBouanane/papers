@@ -290,6 +290,11 @@ export function conversationView(root, { paperId, onSaveNote, onLibraryChanged =
     if (i != null) { pending.splice(+i, 1); drawChips(); }
   });
   $(".chat-title-btn").onclick = () => showHistory();
+  // The list closes when you click anywhere else, or press Escape (not only by clicking the title again).
+  document.addEventListener("pointerdown", (e) => {
+    if (!historyEl.hidden && !historyEl.contains(e.target) && !e.target.closest?.(".chat-title-btn")) showHistory(false);
+  }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !historyEl.hidden) showHistory(false); });
   $(".chat-new").onclick = () => newChat();
   $(".chat-title").addEventListener("dblclick", (e) => { // rename
     if (!current) return;

@@ -73,6 +73,7 @@ export const readerHtml = (p, id, language) => `
       <div class="pane pane-notes" data-pane="notes" hidden><div id="notes-list"></div></div>
     </aside>
     <section class="notes-page" id="notes-page" aria-label="Your notes on this paper" hidden>
+      <div class="notes-page-resize" id="notes-page-resize" title="Drag to resize" aria-hidden="true"></div>
       <header class="notes-page-head">${icon("note", 16)}<span>Notes</span>
         <button type="button" class="tool-btn" id="close-notes-page" title="Close the notes" aria-label="Close the notes">${icon("close", 16)}</button></header>
       <div class="notes-page-body" id="notes-page-doc"></div>

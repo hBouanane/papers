@@ -10,7 +10,7 @@
 .actions .menu { display: flex; } .actions .menu > summary { height: var(--control-h); }
 .paper-header .hint { margin-top: 12px; }
 .bar-actions { display: flex; gap: 8px; align-items: center; }
-@media (max-width: 640px) {
+@container page (max-width: 520px) {
   .paper-header:has(> .cover-link, > .cover-wrap) { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
   .paper-header .cover-large .cover-title { font-size: 10px; }
   .paper-header .cover-large .cover-cite { display: none; }
@@ -21,8 +21,8 @@
 .paper-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
 .paper-side { display: grid; gap: 16px; position: sticky; top: 84px; }
 /* the side boxes go above the tabs once the page (beside the sidebar) is too narrow for two columns */
-@media (max-width: 1180px) { .paper-layout { grid-template-columns: minmax(0, 1fr); } .paper-side { order: -1; position: static; } }
-@media (max-width: 900px) { .paper-h1 { font-size: 26px; } }
+@container page (max-width: 900px) { .paper-layout { grid-template-columns: minmax(0, 1fr); } .paper-side { order: -1; position: static; } }
+@container page (max-width: 720px) { .paper-h1 { font-size: 26px; } }
 .facts { padding: 6px 18px; }
 .facts > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; font-size: var(--t-md); }
 .facts > div + div { border-top: 1px solid var(--line-soft); }
@@ -38,14 +38,14 @@
 .edit-form label { margin-top: 6px; font-size: 14px; }
 .edit-row { display: grid; grid-template-columns: 140px 1fr; gap: 12px; }
 .edit-row > div { display: grid; gap: 6px; }
-@media (max-width: 560px) { .edit-row { grid-template-columns: 1fr; } }
+@container page (max-width: 460px) { .edit-row { grid-template-columns: 1fr; } }
 
 /* ---------- Tabs ---------- */
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line-soft); margin-bottom: 0; position: relative; z-index: 1; overflow-x: auto; scrollbar-width: none; }
 .tabs [role=tab] { border: 0; border-bottom: 0; background: none; padding: 9px 12px; border-radius: 0; font: 500 14px var(--ui); color: var(--pencil); cursor: pointer; white-space: nowrap; }
 .tabs [role=tab]:hover { color: var(--graphite); }
 .tabs [role=tab][aria-selected=true] { background: none; border-color: var(--line); color: var(--heading); box-shadow: inset 0 -2px 0 var(--heading); }
-@media (max-width: 640px) { .tabs { overflow-x: auto; scrollbar-width: none; } .tabs [role=tab] { padding: 9px 11px; font-size: 14px; flex-shrink: 0; } }
+@container page (max-width: 520px) { .tabs { overflow-x: auto; scrollbar-width: none; } .tabs [role=tab] { padding: 9px 11px; font-size: 14px; flex-shrink: 0; } }
 .tab-panel { border-top-left-radius: 0; min-height: 240px; }
 .tab-panel .ref { padding: 12px 0; }
 .tab-panel .list > * + * { border-top: 1px solid var(--line-soft); }
@@ -136,7 +136,7 @@
 .due { padding: 18px 22px; margin-bottom: 24px; display: grid; gap: 8px; max-width: 760px; }
 .due-item { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; text-decoration: none; color: inherit; border-top: 1px solid var(--line-soft); }
 .due-item:hover .paper-name { color: var(--ink); }
-@media (max-width: 560px) { .flashcard { padding: 24px 20px; } .card-question { font-size: 20px; } }
+@container page (max-width: 460px) { .flashcard { padding: 24px 20px; } .card-question { font-size: 20px; } }
 
 .lightbox-inner { position: relative; }
 .lightbox-close { position: absolute; top: 8px; right: 8px; background: var(--sheet); }
@@ -158,7 +158,7 @@
 .question[hidden] { display: none; }
 .fact-understood { flex-wrap: wrap; }
 .fact-note { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.45; color: var(--pencil); }
-@media (max-width: 640px) { .review-ways { grid-template-columns: 1fr; } }
+@container page (max-width: 520px) { .review-ways { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .review-way { transition: none; } }
 
 /* Getting a paper ready (paper/ready.js): a column of bubbles, one per part, joined by a line that fills as they're

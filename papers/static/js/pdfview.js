@@ -93,6 +93,77 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
   });
   linkService.setViewer(view);
   const doc = await cachedDoc(pdfjs, url);
+
+  // The text you can select (and that the word marks and highlights are drawn on) lies invisibly over the drawn page.
+  // PDF.js sets it in a stand-in font, sans-serif for most papers, and only stretches each run of text to the right
+  // total width, so inside a line the words drift off the printed ones (a mark on a word sits a little beside it).
+  // Here each run gets a font close to the real one (serif, sans or mono, bold, italic, from the PDF font's own name),
+  // is stretched again to the run's true width, and moved to the baseline that font sits on. Again after every redraw
+  // (zooming makes PDF.js lay the text out afresh).
+  const measure = document.createElement("canvas").getContext("2d");
+  const ascents = new Map();
+  const ascent = (font) => {
+    if (!ascents.has(font)) { measure.font = font; ascents.set(font, measure.measureText("").fontBoundingBoxAscent / 100 || 0.8); }
+    return ascents.get(font);
+  };
+  const looks = new Map(); // font id -> { family, weight, style } or null (leave it as it is: symbols, unknown)
+  const lookOf = (page, id) => {
+    if (looks.has(id)) return looks.get(id);
+    if (!page.commonObjs.has(id)) return null; // not loaded yet: try again at the next redraw
+    const name = String(page.commonObjs.get(id)?.name || "").replace(/^[A-Z]{6}\+/, "").toLowerCase();
+    const family = /mono|courier|cmtt|consol|typewriter/.test(name) ? "monospace"
+      : /sans|helvet|arial|cmss|calibri|verdana|segoe|frutiger|myriad|gill|futura|tahoma/.test(name) ? "sans-serif"
+      : /cmsy|cmmi|cmex|msbm|msam|symbol|zapf|dingbat|wingding|math/.test(name) ? "" : name ? "serif" : "";
+    const look = family ? {
+      family,
+      weight: /black|heavy|bold|medi|semi|demi|[-,]bd\b|cmbx/.test(name) ? "700" : "400",
+      style: /ital|oblique|cmti|slant|[-,]it\b/.test(name) ? "italic" : "normal",
+    } : null;
+    looks.set(id, look);
+    return look;
+  };
+  const fitText = async (pageNumber, layer) => {
+    if (!layer) return;
+    const page = await doc.getPage(pageNumber);
+    const runs = (await page.getTextContent()).items.filter((item) => item.str);
+    const spans = [...layer.querySelectorAll("span")].filter((s) => !s.classList.contains("markedContent"));
+    if (spans.length !== runs.length || spans.some((s, i) => i < 5 && s.textContent !== runs[i].str)) return; // not the layout we know
+    const toCss = view.currentScale * CSS_PER_PDF_UNIT;
+    const todo = spans.map((span, i) => {
+      const run = runs[i], look = lookOf(page, run.fontName), [a, b] = run.transform;
+      if (!look || b || a <= 0 || !run.width) return null; // turned or vertical text: leave it
+      const was = span.dataset.font || span.style.fontFamily;
+      span.dataset.font = was;
+      span.style.fontFamily = look.family;
+      span.style.fontWeight = look.weight;
+      span.style.fontStyle = look.style;
+      return { span, run, look, was };
+    }).filter(Boolean);
+    const factor = parseFloat(getComputedStyle(layer).getPropertyValue("--scale-factor")) || 1;
+    for (const { span, run, look, was } of todo) {
+      const scale = Number(span.dataset.scale || (/ scale\(([\d.e-]+)\)/.exec(span.style.transform) || [])[1]) || 1;
+      span.dataset.scale = scale;
+      // Big type (a title) can ask for more than the browser draws (it caps font sizes, at 8000px in Chrome): the
+      // text then comes out smaller than the printed line and sits too high. Scale it up by what was cut off.
+      const asked = factor * (parseFloat((/\*\s*([\d.]+)px/.exec(span.style.fontSize) || [])[1]) || 0);
+      const got = parseFloat(getComputedStyle(span).fontSize) || asked;
+      const s2 = scale * (asked && got ? asked / got : 1);
+      const natural = span.offsetWidth * s2;
+      if (!natural) continue;
+      const shift = ascent(`100px ${was}`) - ascent(`${look.style} ${look.weight} 100px ${look.family}`);
+      span.style.transform = `scaleX(${(run.width * toCss / natural).toFixed(5)}) scale(${s2.toPrecision(6)}) translateY(${shift.toFixed(4)}em)`;
+    }
+  };
+  const textListeners = [];
+  eventBus.on("textlayerrendered", ({ pageNumber, source }) => {
+    const layer = source.div.querySelector(".textLayer");
+    fitText(pageNumber, layer).catch(() => {}).finally(() => textListeners.forEach((listener) => listener(pageNumber, layer)));
+  });
+  // Zooming lays the text out again without a new "textlayerrendered": fit it again once the page is redrawn.
+  eventBus.on("pagerendered", ({ pageNumber, source }) => {
+    const layer = source.div.querySelector(".textLayer");
+    if (layer?.childElementCount) fitText(pageNumber, layer).catch(() => {});
+  });
   const ready = new Promise((resolve) => eventBus.on("pagesinit", resolve, { once: true }));
   view.setDocument(doc);
   linkService.setDocument(doc, null);
@@ -138,9 +209,8 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     // Called each time a page is drawn (first time, after zooming, ...) with its number and element.
     onPageRendered(listener) { eventBus.on("pagerendered", ({ pageNumber, source }) => listener(pageNumber, source.div)); },
     // Called when a page's selectable text is ready (it can come after the page is drawn), with its text layer.
-    onTextLayerRendered(listener) {
-      eventBus.on("textlayerrendered", ({ pageNumber, source }) => listener(pageNumber, source.div.querySelector(".textLayer")));
-    },
+    // (After fitText: marks and highlights are measured on the text where it will stay.)
+    onTextLayerRendered(listener) { textListeners.push(listener); },
     get page() { return view.currentPageNumber; },
     // Scroll so that a point on a page (y as a fraction of its height) is near the top of the screen.
     showPoint(pageNumber, y = 0) {

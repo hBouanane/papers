@@ -229,11 +229,16 @@ body.notes-open .notes { transform: none; visibility: visible; box-shadow: var(-
 @media (min-width: 1100px) { body.notes-open .reader-scroll, body.notes-open .reader-bar { right: var(--panel-w, 420px); }
   body.notes-open .reader-route { left: calc((100% - var(--panel-w, 420px)) / 2); } }
 /* Drag the panel's left edge to resize it (reader/panel.js). */
-.panel-resize { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 2; }
-.panel-resize::after { content: ""; position: absolute; left: 3px; top: 50%; width: 2px; height: 40px; margin-top: -20px; border-radius: 2px;
-  background: var(--line); opacity: 0; transition: opacity .2s; }
-.panel-resize:hover::after, body.panel-resizing .panel-resize::after { opacity: 1; background: var(--ink); }
-body.panel-resizing { cursor: col-resize; user-select: none; }
+/* Resizing a pane by its left edge (the panel: reader/panel.js; the notes page: the same; the library's panel:
+   components/library-ask.js). One grip for all: a 16px zone along the inside of the edge (so you don't have to hit
+   the line exactly), where a soft pill shows when you come near and turns ink while you drag. */
+:is(.panel-resize, .notes-page-resize, .lib-ask-resize) { position: absolute; left: 0; top: 0; bottom: 0; width: 16px; cursor: col-resize; z-index: 6; background: none; }
+:is(.panel-resize, .notes-page-resize, .lib-ask-resize)::after { content: ""; position: absolute; left: 5px; top: 50%; width: 4px; height: 44px; margin-top: -22px;
+  border-radius: var(--r-pill); background: color-mix(in srgb, var(--pencil) 45%, transparent); opacity: 0; transition: opacity .15s, background .15s, height .15s; }
+:is(.panel-resize, .notes-page-resize, .lib-ask-resize):hover::after { opacity: 1; height: 56px; margin-top: -28px; }
+:is(body.panel-resizing .panel-resize, body.notes-resizing .notes-page-resize, body.lib-ask-resizing .lib-ask-resize)::after { opacity: 1; background: var(--ink); }
+body:is(.panel-resizing, .notes-resizing, .lib-ask-resizing) { cursor: col-resize; user-select: none; }
+body.notes-resizing :is(.notes-page, .reader-scroll, .reader-bar) { transition: none; }
 body.panel-resizing .notes, body.panel-resizing .reader-scroll, body.panel-resizing .reader-bar { transition: none; }
 .panel-head-tools { display: flex; gap: 2px; padding-bottom: 6px; }
 .notes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }

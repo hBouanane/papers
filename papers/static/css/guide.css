@@ -219,8 +219,6 @@ body.guide-view #pop .sel-colors, body.guide-view #pop [data-sel="note"], body.g
   transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .22s ease, visibility 0s .32s; }
 body.notes-open .notes { transform: none; opacity: 1; box-shadow: none; transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .22s ease; }
 .reader-scroll, .reader-bar, .guide-rail { transition: right .32s cubic-bezier(.2, .8, .2, 1); }
-.panel-resize::after { opacity: 0; width: 4px; left: 2px; height: 40px; margin-top: -20px; border-radius: 2px; background: var(--line); transition: opacity .15s; }
-.panel-resize:hover::after, body.panel-resizing .panel-resize::after { opacity: 1; }
 .panel-head { position: relative; flex: 0 0 auto; height: 48px; padding: 0 8px; gap: 4px; justify-content: flex-end; align-items: center;
   border-bottom: 1px solid var(--line-soft); background: var(--pane); }
 .panel-tabs { display: flex; gap: 2px; padding: 0; border-radius: 0; background: none; }
@@ -236,10 +234,10 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: none; transiti
 .pane-ask { position: static; padding-top: 0; }
 .chat-rail { top: 20px; }
 /* in the bar, on the left: the conversation's name and + for a new one */
-.pane-ask .chat-head { position: absolute; z-index: 5; top: 8px; left: 8px; max-width: calc(100% - 290px); min-width: 0; padding: 0; gap: 0;
+.pane-ask .chat-head { position: absolute; z-index: 5; top: 8px; left: 12px; max-width: calc(100% - 290px); min-width: 0; padding: 0; gap: 0;
   border: 0; border-radius: var(--r-sm); background: none; }
-.pane-ask .chat-title-btn { height: 32px; padding: 0 8px; border-radius: var(--r-sm); font: 500 var(--t-md) var(--ui); color: var(--heading); }
-.pane-ask .chat-history { position: absolute; z-index: 7; top: 52px; left: 8px; width: min(360px, calc(100% - 16px)); max-height: 60%; border: 0;
+.pane-ask .chat-title-btn { height: 32px; margin-left: 0; padding: 0 10px; border-radius: var(--r-sm); font: 500 var(--t-md) var(--ui); color: var(--heading); }
+.pane-ask .chat-history { position: absolute; z-index: 7; top: 50px; left: 12px; width: min(360px, calc(100% - 24px)); max-height: 60%; border: 0;
   border-radius: var(--r-lg); box-shadow: var(--shadow-pop); animation: pane-in .15s ease-out; }
 /* The box to ask, docked at the panel's foot (the shared ask box: components.css). The answers fade out just above it. */
 .pane-ask .composer { position: absolute; left: 12px; right: 12px; bottom: 12px; width: auto; transform: none; padding: 0; background: none; z-index: 3; }
