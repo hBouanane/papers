@@ -28,13 +28,21 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   // A quote or a figure in the notes leads to its page in the paper.
   const jumpTo = (n) => {
     if (!n) return;
+    setNotesFull(false); // the paper comes back to show it
     if (r.pdf) r.pdf.goToPage(n);
     else toast(`On page ${n} of the original PDF (switch to Original to see it).`);
   };
   const notesDocument = () => (doc ??= import("../../components/notes-doc.js")
-    .then(({ notesDoc }) => notesDoc($("#notes-page-doc"), id, { mode: "pane", onJump: jumpTo, onClose: () => setNotesPage(false) })));
+    .then(({ notesDoc }) => notesDoc($("#notes-page-doc"), id, { mode: "pane", onJump: jumpTo, onClose: () => setNotesPage(false), onFull: (on) => setNotesFull(on) })));
+  // Full view of the notes: they widen in place over the paper and the panel (notes-doc's button; again to come back).
+  const setNotesFull = (on) => {
+    document.body.classList.toggle("notes-full", on);
+    if (on) document.body.classList.remove("chat-full");
+    doc?.then((d) => d.setFull(on));
+  };
   const setNotesPage = (open) => {
     document.body.classList.toggle("notesdoc-open", open);
+    if (!open) setNotesFull(false);
     $("#notes-page").hidden = !open;
     $("#toggle-notes-page").classList.toggle("is-on", open);
     try { localStorage.setItem("papers.notesPage", open ? "open" : ""); } catch { /* this visit */ }
@@ -128,11 +136,12 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   // Full view: the conversation takes the paper's place, read like the guide (its button is in the conversation's bar).
   const setFull = (on) => {
     document.body.classList.toggle("chat-full", on);
+    if (on) setNotesFull(false);
     const b = panel.querySelector(".chat-full-btn");
     if (b) { b.title = on ? "Back beside the paper" : "Full view: the conversation where the paper is, like the guide"; b.classList.toggle("is-on", on); }
   };
   panel.addEventListener("click", (e) => { if (e.target.closest(".chat-full-btn")) setFull(!document.body.classList.contains("chat-full")); });
-  addEventListener("route", function endFull() { setFull(false); removeEventListener("route", endFull); });
+  addEventListener("route", function endFull() { setFull(false); setNotesFull(false); removeEventListener("route", endFull); });
   const toggle = () => setOpen(!isOpen());
   $("#toggle-notes").onclick = toggle;
   $("#close-notes").onclick = () => setOpen(false);

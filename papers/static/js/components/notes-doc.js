@@ -29,16 +29,16 @@ const TOP = (page, node) => { // the block (a child of the page) a node is in
   return el && el.parentNode === page ? el : null;
 };
 
-export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClose = null } = {}) {
+export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClose = null, onFull = null } = {}) {
   box.innerHTML = `<div class="nd is-${mode}">
     <div class="nd-top">
       <nav class="nd-tabs" role="tablist" aria-label="Pages of your notes"></nav>
       <span class="nd-status" role="status"></span>
-      ${mode === "pane" ? `<button type="button" class="icon-button" data-more="page" title="Open as a full page" aria-label="Open as a full page">${icon("expand", 16)}</button>` : ""}
+      ${onFull ? `<button type="button" class="icon-button nd-full-btn" title="Full view: the notes over the paper and the chat (again to bring them back)" aria-label="Full view" aria-pressed="false">${icon("expand", 16)}</button>` : ""}
       <button type="button" class="icon-button nd-comments-btn" title="Ask Papers: your requests" aria-label="Your requests to Papers">${icon("sparkle", 16)}<span class="nd-count"></span></button>
       <details class="menu nd-more"><summary class="icon-button" title="More" aria-label="More">${icon("more", 16)}</summary>
         <div class="menu-list sheet nd-more-list">
-          ${mode === "pane" ? `<button type="button" data-more="page">${icon("expand", 15)} Open as a page</button>` : `<button type="button" data-more="reader">${icon("document", 15)} Read beside the paper</button>`}
+          ${mode === "pane" ? `<button type="button" data-more="page">${icon("external", 15)} Open on a page of its own</button>` : `<button type="button" data-more="reader">${icon("document", 15)} Read beside the paper</button>`}
           <button type="button" data-more="md">${icon("download", 15)} Export as Markdown</button>
           <button type="button" data-more="print">${icon("download", 15)} Print or save as PDF</button>
         </div></details>
@@ -779,9 +779,20 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
   const comments = notesComments({ paperId, page, root, mode, changed, ai, insert: insertMarkdown });
   root.querySelector(".nd-comments-btn").addEventListener("click", () => comments.toggle());
   root.querySelector(".nd-close")?.addEventListener("click", () => onClose?.());
+  // Full view (beside the paper): the notes widen in place over the paper and the chat; the same button brings them back.
+  const fullBtn = root.querySelector(".nd-full-btn");
+  fullBtn?.addEventListener("click", () => onFull(fullBtn.getAttribute("aria-pressed") !== "true"));
 
   const api_ = {
     ready,
+    // the reader says whether the notes are in full view (the button shows it)
+    setFull(on) {
+      if (!fullBtn) return;
+      fullBtn.setAttribute("aria-pressed", String(on));
+      fullBtn.innerHTML = icon(on ? "narrower" : "expand", 16);
+      fullBtn.title = on ? "Back beside the paper and the chat" : "Full view: the notes over the paper and the chat (again to bring them back)";
+      requestAnimationFrame(() => rail?.refresh?.());
+    },
     async addQuote(text, pageNo) {
       await ready;
       const last = page.lastElementChild;

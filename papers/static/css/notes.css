@@ -262,3 +262,14 @@ body.reading .nd.is-pane .nd-body { background: var(--pane); border: 1px solid v
   .notes-full { display: block; padding: 0; }
   .nd-page span[data-c] { background: none; border: 0; }
 }
+
+/* ---------- Full view beside the paper (the expand button in the notes' bar; again to come back) ----------
+   The notes widen in place over the paper and the panel: the same bar, the same tabs, the same rail; the writing
+   keeps a document's width in the middle. */
+body.reading.notes-full .notes-page { left: var(--rx); right: var(--ry); width: auto; z-index: 30; }
+body.reading.notes-full .notes-page-resize { display: none; }
+body.reading.notes-full :is(.reader-bar, .reader-scroll, .paper-rail, .guide-rail, .guide-ask, .notes, .reader-route) { visibility: hidden; }
+body.reading.notes-full .nd.is-pane .nd-scroll { padding: 28px 40px 48px; }
+body.reading.notes-full .nd.is-pane :is(.nd-page, .nd-start) { max-width: 860px; margin-inline: auto; }
+body.reading.notes-full .nd.is-pane .nd-page { font-size: 16.5px; line-height: 1.75; }
+body.reading.notes-full .nd-full-btn { background: var(--tab-idle); color: var(--heading); }
