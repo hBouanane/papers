@@ -123,18 +123,25 @@ body:not(.side-hidden) .topbar:has(> .bar-start:empty) { height: 10px; }
 @media (max-width: 899px) { body.side-hidden :is(.topbar, .reader-tabs) .side-show.side-show { display: inline-grid; } }
 
 /* ---------- The open papers, as tabs (the reader's top row) ---------- */
-.open-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-left: 6px; }
+/* They sit on the grey frame, above the paper, like a browser's tabs: the others are soft grey blocks, the one you're
+   reading is white and flows into the paper under it, its foot curving out into the page on both sides. */
+.open-tabs { flex: 1; min-width: 0; display: flex; align-items: flex-end; align-self: stretch; gap: 4px; overflow: auto hidden; scrollbar-width: none;
+  padding: 0 10px; } /* the padding leaves room for the active tab's curved foot */
 .open-tabs::-webkit-scrollbar { display: none; }
-.open-tabs .tab { position: relative; display: inline-flex; align-items: center; gap: 7px; flex: 0 1 200px; min-width: 96px; max-width: 220px; height: 30px;
-  padding: 0 4px 0 10px; border-radius: var(--r-sm); color: var(--pencil); font: 500 var(--t-sm) var(--ui); text-decoration: none; }
+.open-tabs .tab { position: relative; display: inline-flex; align-items: center; gap: 8px; flex: 0 1 210px; min-width: 104px; max-width: 230px; height: 32px;
+  margin-bottom: 4px; padding: 0 4px 0 12px; border-radius: var(--r-md); background: var(--tab-idle); color: var(--pencil);
+  font: 500 var(--t-sm) var(--ui); text-decoration: none; transition: background .15s ease, color .15s ease; }
 .tab span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab svg { flex: none; }
-.tab:hover { background: var(--raised); color: var(--graphite); }
-.tab.active { background: var(--selected); color: var(--heading); }
+.tab:hover { background: var(--tab-hover); color: var(--graphite); }
+.open-tabs .tab.active { height: 36px; margin-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; background: var(--pane); color: var(--heading); }
+.open-tabs .tab.active::before, .open-tabs .tab.active::after { content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; pointer-events: none; }
+.open-tabs .tab.active::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--pane) 10px); }
+.open-tabs .tab.active::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--pane) 10px); }
 .tab-x { color: inherit; opacity: 0; }
 .tab:hover .tab-x, .tab.active .tab-x { opacity: .7; }
 .tab-x:hover { opacity: 1; }
-.reader-tabs .open-tabs { flex: 0 1 auto; margin: 0; }
+.reader-tabs .open-tabs { flex: 0 1 auto; margin: 0 -4px; }
 .reader-tabs .reader-panel-btn { margin-left: auto; }
 .reader-tabs .reader-back { flex: none; color: var(--pencil); }
 
@@ -144,8 +151,16 @@ body:not(.side-hidden) .topbar:has(> .bar-start:empty) { height: 10px; }
 body.reading { --rx: calc(var(--side-w) + var(--pane-gap)); --ry: var(--pane-gap); --paper-min: 440px;
   --avail: calc(100vw - var(--rx) - var(--ry)); --pw: 0px; --nw: 0px; --pw-sp: 0px; --nw-sp: 0px; }
 body.reading .topbar { display: none; }
-body.reading .reader-bar { left: var(--rx); right: var(--ry); top: var(--ry); border: 1px solid var(--pane-edge); border-bottom-color: var(--line-soft);
-  border-radius: var(--pane-r) var(--pane-r) 0 0; }
+body.reading .reader-bar { left: var(--rx); right: var(--ry); top: var(--ry); background: none; border: 0; border-radius: 0; }
+/* the tab strip is the frame itself; the paper's white sheet starts with the tools row (or the handle, when they hide) */
+body.reading .reader-tabs { height: 40px; padding: 0 0 0 2px; background: none; }
+body.reading .reader-bar-inner, body.reading .reader-bar.is-auto .tools-handle { background: var(--pane); border: 1px solid var(--pane-edge);
+  border-width: 0 1px; border-radius: var(--pane-r) var(--pane-r) 0 0; }
+body.reading .reader-bar:not(.is-auto) .reader-bar-inner { border-bottom: 1px solid var(--line-soft); }
+body.reading .reader-bar.is-auto .tools-handle { height: 12px; border-bottom: 1px solid var(--line-soft); }
+body.reading .reader-bar.is-auto .reader-bar-inner { top: 52px; border-radius: 0; }
+/* the buttons on the strip (back, +, notes, panel) light up in the tabs' grey, not the page's */
+body.reading .reader-tabs :is(.tool-btn, .reader-tab-add):is(:hover, .is-on) { background: var(--tab-idle); color: var(--heading); }
 /* fixed to the window like the bar (inside the page sheet, its offsets would count from the sheet, not the window) */
 body.reading .reader-scroll { position: fixed; left: var(--rx); right: var(--ry); top: calc(var(--reader-top, 96px) + var(--ry)); bottom: var(--ry);
   border: 1px solid var(--pane-edge); border-top: 0; border-radius: 0 0 var(--pane-r) var(--pane-r); }

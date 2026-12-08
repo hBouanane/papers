@@ -321,7 +321,9 @@ body.notes-open .reader-route { display: none; }
 .reader-bar.is-auto .tools-handle:hover + .reader-bar-inner, .reader-bar.is-auto .reader-bar-inner:hover,
 .reader-bar.is-auto .reader-bar-inner:focus-within, .reader-bar.is-auto .reader-bar-inner:has(details[open]),
 .reader-bar.is-auto .reader-bar-inner:has([aria-pressed="true"].hl-tool-btn) { opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
-.tool-btn.zoom-value { border-radius: 999px; padding: 0 8px; }
+.tool-btn.zoom-value { height: var(--icon-btn); padding: 0 8px; border: 0; border-radius: var(--r-pill); background: none; color: var(--graphite);
+  font: 500 var(--t-sm) var(--ui); cursor: pointer; }
+.tool-btn.zoom-value:hover { background: var(--raised); color: var(--heading); }
 .hl-tool-btn.hl-tool-btn { display: inline-flex; align-items: center; gap: 5px; width: auto; min-width: 0; padding: 0 10px; border-radius: 999px !important; }
 .notes-page { position: fixed; z-index: 14; top: var(--ry, 8px); bottom: 0; right: var(--ry, 8px); width: var(--notes-w, 400px);
   display: flex; flex-direction: column; background: var(--desk); border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }

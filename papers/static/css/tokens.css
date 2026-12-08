@@ -42,6 +42,8 @@
   --line: #e6e6e4;
   --line-soft: #efefed;
   --pane-edge: transparent; /* the grey gap separates panes in light mode */
+  --tab-idle: #e9e9e7; /* an open paper's tab you're not on: a soft block on the frame */
+  --tab-hover: #e2e2e0;
   --ink: #1d3fbb;
   --ink-hover: #15308f;
   --ink-fill: #1d3fbb;
@@ -80,7 +82,7 @@
   :root:not([data-theme]) {
     color-scheme: dark;
     --shell: #0e0e0f; --pane: #171718; --sheet: #171718; --well: #1e1e20; --raised: #252527; --field: #131314;
-    --dark-page: #1c1c1e; --pane-edge: rgb(255 255 255 / .05);
+    --dark-page: #1c1c1e; --pane-edge: rgb(255 255 255 / .05); --tab-idle: #141415; --tab-hover: #1d1d1f;
     --pop: #2a2a2d; --on-pop: #f4f4f5;
     --selected: #2a2a2d; --on-selected: #ffffff;
     --graphite: #d9d9dc; --heading: #f4f4f5; --reading: #d6d6d9; --pencil: #8f8f96;
@@ -99,7 +101,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --shell: #0e0e0f; --pane: #171718; --sheet: #171718; --well: #1e1e20; --raised: #252527; --field: #131314;
-  --dark-page: #1c1c1e; --pane-edge: rgb(255 255 255 / .05);
+  --dark-page: #1c1c1e; --pane-edge: rgb(255 255 255 / .05); --tab-idle: #141415; --tab-hover: #1d1d1f;
   --pop: #2a2a2d; --on-pop: #f4f4f5;
   --selected: #2a2a2d; --on-selected: #ffffff;
   --graphite: #d9d9dc; --heading: #f4f4f5; --reading: #d6d6d9; --pencil: #8f8f96;
@@ -119,7 +121,7 @@
 :root[data-theme="dim"] {
   color-scheme: dark;
   --shell: #0b1322; --pane: #121d31; --sheet: #121d31; --well: #17243c; --raised: #1d2c47; --field: #0f192b;
-  --dark-page: #152238; --pane-edge: rgb(255 255 255 / .05);
+  --dark-page: #152238; --pane-edge: rgb(255 255 255 / .05); --tab-idle: #0f182a; --tab-hover: #152036;
   --pop: #f2f5fa; --on-pop: #0e1726;
   --selected: #223352; --on-selected: #ffffff;
   --graphite: #e1e8f2; --heading: #ffffff; --reading: #d6dfeb; --pencil: #93a5bf;
