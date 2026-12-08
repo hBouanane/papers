@@ -16,7 +16,7 @@ const ring = (today, goal, size, stroke) => {
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${stroke}" class="ring-track"/>
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${stroke}" class="ring-fill" stroke-linecap="round"
-      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - part)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - part)}" style="--c:${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
 };
 
 export function todayCard(s) {
@@ -29,19 +29,35 @@ export function todayCard(s) {
   const left = Math.max(0, s.goal - s.today);
   return `<div class="sheet desk-box today${s.met_today ? " is-met" : ""}">
     <div class="today-top">
-      <span class="today-ring">${ring(s.today, s.goal, 64, 6)}<span class="today-num"><strong class="num">${s.today}</strong><span>/${s.goal} min</span></span></span>
+      <span class="today-ring">${ring(s.today, s.goal, 64, 6)}<span class="today-num"><strong class="num" data-count="${s.today}">${s.today}</strong><span>/${s.goal} min</span></span></span>
       <div class="today-text">
-        <span class="today-streak${s.streak ? "" : " is-zero"}">${FLAME}<strong class="num">${s.streak}</strong> day${s.streak === 1 ? "" : "s"} in a row</span>
+        <span class="today-streak${s.streak ? "" : " is-zero"}">${FLAME}<strong class="num" data-count="${s.streak}">${s.streak}</strong> day${s.streak === 1 ? "" : "s"} in a row</span>
         <span class="hint">${s.met_today ? "Today's goal reached. See you tomorrow." : s.today ? `${left} min to go today` : s.streak ? "Read today to keep it going" : "Read today to start a streak"}</span>
         ${s.best > s.streak ? `<span class="today-best">Best: ${s.best} days</span>` : ""}
       </div>
     </div>
     <div class="today-week" aria-label="The last seven days">${s.week.map((d, i) => {
-      const day = new Date(`${d.day}T12:00`);
-      return `<span class="today-day${d.met ? " is-met" : ""}${i === 6 ? " is-today" : ""}" title="${esc(day.toLocaleDateString(undefined, { weekday: "long" }))}: ${d.minutes} min">
-        <i></i><span>${DAY[day.getDay()]}</span></span>`;
+      // each day a small bar: how far it got toward the goal (full and in ink when the goal was reached)
+      const day = new Date(`${d.day}T12:00`), part = s.goal ? Math.min(1, d.minutes / s.goal) : 0;
+      return `<span class="today-day${d.met ? " is-met" : ""}${i === 6 ? " is-today" : ""}" style="--h:${part.toFixed(3)};--i:${i}"
+        title="${esc(day.toLocaleDateString(undefined, { weekday: "long" }))}: ${d.minutes} min"><i><b></b></i><span>${DAY[day.getDay()]}</span></span>`;
     }).join("")}</div>
     ${goalPicker}</div>`;
+}
+
+// The card coming in: its numbers count up while the ring fills and the week's bars grow (the CSS does those).
+export function animateToday(box) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  box.querySelectorAll("[data-count]").forEach((el) => {
+    const to = Number(el.dataset.count), start = performance.now(), ms = 900;
+    if (!to) return;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / ms), eased = 1 - (1 - t) ** 3;
+      el.textContent = Math.round(to * eased);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
 }
 
 export function bindToday(box, redraw) {

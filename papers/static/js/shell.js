@@ -52,13 +52,15 @@ export function initShell() {
       `<a href="${href}" data-nav="${key}" title="${label}">${icon(ico, 18)}<span>${label}</span></a>`).join("")}</nav>
     <section class="side-group" id="side-reading-group" hidden><h2 class="side-label"><span>Reading now</span></h2>
       <div class="side-list" id="side-reading"></div></section>
-    <section class="side-group"><h2 class="side-label"><a href="/goals" data-nav="goals" class="side-label-link">Goals</a>
-      <a href="/goals" class="side-btn small" title="New goal" aria-label="New goal">${icon("plus", 15)}</a></h2>
+    <section class="side-group side-goals-group">
+      <div class="side-goals-head"><a href="/goals" data-nav="goals" title="Goals">${icon("goal", 18)}<span>Goals</span></a>
+        <a href="/goals" class="side-btn small side-goals-add" title="New goal" aria-label="New goal">${icon("plus", 15)}</a></div>
       <div class="side-list" id="side-goals"></div></section>
     <div class="side-bottom">
-      <a href="/" class="side-today" id="side-today" hidden></a>
-      <span class="side-bottom-tools">
-        <a href="/settings" data-nav="settings" class="side-btn" title="Settings" aria-label="Settings">${icon("settings", 18)}</a></span></div>`;
+      <a href="/" class="side-item side-today" id="side-today" hidden></a>
+      <div class="side-bottom-row">
+        <a href="/settings" data-nav="settings" class="side-item" title="Settings">${icon("settings", 18)}<span>Settings</span></a>
+        <span class="side-bottom-tools"></span></div></div>`;
   const theme = document.querySelector(".theme-switch");
   if (theme) side.querySelector(".side-bottom-tools").append(theme);
   const top = document.getElementById("topbar");
@@ -162,8 +164,8 @@ function drawGoals() {
     return `<div class="side-goal${open ? " is-open" : ""}">
         <div class="side-goal-row">
           <button type="button" class="side-fold" data-fold="${g.id}" aria-expanded="${open}" aria-label="${open ? "Close" : "Open"} ${esc(g.goal)}">${icon("right", 14)}</button>
-          <a href="/goals/${g.id}" class="side-item${goalHere() === g.id ? " active" : ""}" title="${esc(g.goal)}">${icon(open ? "folder-open" : "folder", 16)}
-            <span>${esc(g.goal)}</span><small class="side-count num">${read}/${mine.length}</small></a></div>
+          <a href="/goals/${g.id}" class="side-item${goalHere() === g.id ? " active" : ""}" title="${esc(g.goal)}: ${read} of ${mine.length} read">
+            ${ring(mine.length ? read / mine.length : 0)}<span>${esc(g.goal)}</span><small class="side-count num">${read}/${mine.length}</small></a></div>
         ${open ? `<div class="side-papers">${rows || `<p class="side-none">No papers yet.</p>`}</div>` : ""}</div>`;
   }).join("") + (loose.length ? `<a href="/goals" class="side-item side-loose" title="Papers in no goal">${icon("document", 16)}
       <span>Not in a goal</span><small class="side-count num">${loose.length}</small></a>` : "")
@@ -187,7 +189,7 @@ async function drawToday() {
   if (!s?.goal) return;
   box.classList.toggle("is-met", !!s.met_today);
   box.title = `${s.met_today ? "Today's goal reached" : `${Math.max(0, s.goal - s.today)} min to go today`}${s.streak ? ` · ${s.streak} day${s.streak === 1 ? "" : "s"} in a row` : ""}`;
-  box.innerHTML = `${ring(s.today / s.goal, 18)}<span><span class="num">${s.today}/${s.goal}</span> min today</span>`;
+  box.innerHTML = `${ring(s.today / s.goal)}<span><span class="num">${s.today}/${s.goal}</span> min today</span>`;
 }
 
 // The open papers, as tabs in the reader's top row ([data-open-tabs]); a page with the reader calls this after drawing.

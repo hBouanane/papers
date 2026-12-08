@@ -54,7 +54,7 @@
   --done: #1d7a4e;
   --partial: #8a6100;
   --miss: #b42318;
-  --streak: #d29a00;
+  --streak: var(--ink); /* the reading goal and streak: ink, like every other progress */
   --shadow-pop: 0 0 0 1px rgb(0 0 0 / .06), 0 10px 28px -6px rgb(0 0 0 / .16);
   --shadow-float: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -10px rgb(0 0 0 / .18);
   --shadow-panel: none;
@@ -88,7 +88,7 @@
     --graphite: #d9d9dc; --heading: #f4f4f5; --reading: #d6d6d9; --pencil: #8f8f96;
     --line: #2a2a2d; --line-soft: #212123;
     --ink: #9db2fa; --ink-hover: #bccbfc; --ink-fill: #3f62de; --ink-fill-hover: #4d6fe6; --on-ink: #ffffff;
-    --ink-tint: #1c2338; --done: #5cc48e; --partial: #e0b54f; --miss: #f28b82; --streak: #e8b84a;
+    --ink-tint: #1c2338; --done: #5cc48e; --partial: #e0b54f; --miss: #f28b82;
     --shadow-pop: 0 0 0 1px rgb(255 255 255 / .07), 0 12px 32px rgb(0 0 0 / .6);
     --shadow-float: 0 0 0 1px rgb(255 255 255 / .05), 0 10px 28px -10px rgb(0 0 0 / .7);
     --shadow-cover: 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -6px rgb(0 0 0 / .7);
@@ -107,7 +107,7 @@
   --graphite: #d9d9dc; --heading: #f4f4f5; --reading: #d6d6d9; --pencil: #8f8f96;
   --line: #2a2a2d; --line-soft: #212123;
   --ink: #9db2fa; --ink-hover: #bccbfc; --ink-fill: #3f62de; --ink-fill-hover: #4d6fe6; --on-ink: #ffffff;
-  --ink-tint: #1c2338; --done: #5cc48e; --partial: #e0b54f; --miss: #f28b82; --streak: #e8b84a;
+  --ink-tint: #1c2338; --done: #5cc48e; --partial: #e0b54f; --miss: #f28b82;
   --shadow-pop: 0 0 0 1px rgb(255 255 255 / .07), 0 12px 32px rgb(0 0 0 / .6);
   --shadow-float: 0 0 0 1px rgb(255 255 255 / .05), 0 10px 28px -10px rgb(0 0 0 / .7);
   --shadow-cover: 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -6px rgb(0 0 0 / .7);
@@ -127,7 +127,7 @@
   --graphite: #e1e8f2; --heading: #ffffff; --reading: #d6dfeb; --pencil: #93a5bf;
   --line: #24354f; --line-soft: #1b2a42;
   --ink: #9cb8ff; --ink-hover: #bfd0ff; --ink-fill: #3f6ce4; --ink-fill-hover: #4d79ec; --on-ink: #ffffff;
-  --ink-tint: #223a66; --done: #6acb98; --partial: #e6bd5c; --miss: #f59a92; --streak: #e6bd5c;
+  --ink-tint: #223a66; --done: #6acb98; --partial: #e6bd5c; --miss: #f59a92;
   --shadow-pop: 0 16px 40px rgb(2 8 20 / .5), 0 0 0 1px rgb(255 255 255 / .08);
   --shadow-float: 0 0 0 1px rgb(255 255 255 / .06), 0 10px 28px -10px rgb(2 8 20 / .7);
   --shadow-cover: 0 1px 2px rgb(0 0 0 / .5), 0 8px 22px -6px rgb(0 0 0 / .7);

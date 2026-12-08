@@ -153,32 +153,45 @@
 .empty .add-panel { left: 50%; right: auto; transform: translateX(-50%); text-align: left; }
 @media (max-width: 560px) { .add-link { flex-direction: column; align-items: stretch; } }
 
-/* Today: the daily reading goal and the streak (components/streak.js) */
-.today { display: grid; gap: 14px; }
+/* Today: the daily reading goal and the streak (components/streak.js). All in ink: a ring that fills as you read today,
+   the days in a row, and the last seven days as small bars (how far each got toward the goal; full ones in ink).
+   Coming in, the ring fills, the numbers count up (animateToday) and the bars grow one after another. */
+.today { display: grid; gap: 16px; }
 .today-top { display: flex; align-items: center; gap: 14px; }
 .today-ring { position: relative; display: grid; place-items: center; flex-shrink: 0; }
-.ring-track { stroke: var(--line); }
+.ring-track { stroke: color-mix(in srgb, var(--pencil) 18%, transparent); }
 .ring-fill { stroke: var(--ink); transition: stroke-dashoffset .8s cubic-bezier(.2, .8, .2, 1); }
-.today.is-met .ring-fill { stroke: var(--streak); }
+.today .ring-fill { animation: ring-in 1.1s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ring-in { from { stroke-dashoffset: var(--c); } }
+.today.is-met .ring-fill { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ink) 45%, transparent)); }
 .today-num { position: absolute; display: grid; justify-items: center; line-height: 1; }
-.today-num strong { font-size: 17px; color: var(--heading); }
-.today-num span { font-size: 10px; color: var(--pencil); margin-top: 2px; }
+.today-num strong { font-size: 18px; font-weight: 600; color: var(--heading); }
+.today-num span { font-size: 10px; color: var(--pencil); margin-top: 3px; }
 .today-text { display: grid; gap: 3px; min-width: 0; }
-.today-streak { display: inline-flex; align-items: center; gap: 5px; color: var(--heading); font-weight: 600; font-size: 15px; }
-.today-streak svg { color: var(--streak); }
+.today-streak { display: inline-flex; align-items: center; gap: 6px; color: var(--heading); font-weight: 600; font-size: var(--t-md); }
+.today-streak svg { color: var(--ink); }
+.today-streak:not(.is-zero) svg { animation: flicker 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.06, .96) rotate(-3deg); } 60% { transform: scale(.97, 1.04) rotate(2deg); } }
 .today-streak.is-zero svg { color: var(--pencil); opacity: .6; }
-.today-streak strong { font-size: 20px; }
-.today-best { font-size: 12px; color: var(--pencil); }
-.today-week { display: flex; justify-content: space-between; }
-.today-day { display: grid; justify-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: var(--pencil); }
-.today-day i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); }
-.today-day.is-met i { border-color: var(--streak); background: var(--streak); box-shadow: 0 0 0 3px color-mix(in srgb, var(--streak) 20%, transparent); }
-.today-day.is-today span { color: var(--heading); }
-.today-day.is-today:not(.is-met) i { border-color: var(--ink); border-style: dashed; }
-.today-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--pencil); }
-.today-goal select { width: auto; padding: 3px 8px; font-size: 12.5px; }
+.today-streak strong { font-size: 18px; }
+.today-best { font-size: var(--t-xs); color: var(--pencil); }
+.today-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; }
+.today-day { display: grid; justify-items: center; gap: 5px; font-size: 10.5px; font-weight: 500; color: var(--pencil); }
+.today-day i { position: relative; display: block; width: 10px; height: 30px; border-radius: var(--r-pill); overflow: hidden;
+  background: color-mix(in srgb, var(--pencil) 12%, transparent); }
+.today-day b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--h) * 100%); min-height: 0; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 38%, transparent); transform-origin: bottom;
+  animation: bar-grow .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.15s + var(--i) * 70ms); }
+.today-day.is-met b { background: var(--ink); }
+@keyframes bar-grow { from { transform: scaleY(0); } }
+.today-day.is-today span { color: var(--heading); font-weight: 600; }
+.today-day.is-today i { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 55%, transparent); }
+.today-day:hover b { filter: brightness(1.1); }
+.today-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--t-xs); font-weight: 500; color: var(--pencil); }
+.today-goal select { width: auto; height: 28px; padding: 0 8px; font-size: var(--t-xs); }
+@media (prefers-reduced-motion: reduce) { .today .ring-fill, .today-day b, .today-streak svg { animation: none; } }
 /* In the reader's bar: a small ring, and the streak */
-.bar-today { display: inline-flex; align-items: center; gap: 3px; font: 600 12px var(--ui); color: var(--streak); line-height: 1; }
+.bar-today { display: inline-flex; align-items: center; gap: 3px; font: 600 12px var(--ui); color: var(--ink); line-height: 1; }
 .bar-today .ring-track { stroke: var(--line); }
 .bar-today.is-met .ring-fill { stroke: var(--streak); }
 .continue-title, .resume-title { font: 600 19px/1.3 var(--ui); letter-spacing: -.01em; }
