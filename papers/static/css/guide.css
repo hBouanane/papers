@@ -98,8 +98,8 @@
 .rail-mark.is-read::before { background: var(--ink); opacity: .5; }
 .rail-mark:is(.is-here, .is-pointed)::before { background: var(--ink); opacity: 1; transform: scaleX(1.4); }
 /* In a conversation: a dot for each question, a short thin line for each section of an answer. */
-.rail-mark.is-question::before { left: 3px; right: auto; top: 3px; width: 12px; height: 6px; border-radius: 3px; background: var(--ink); opacity: .7; } /* a question: a small ink pill (a section: a thin grey line) */
-.rail-mark.is-question:is(.is-here, .is-pointed)::before { background: var(--ink); opacity: 1; transform: scale(1.25); }
+.rail-mark.is-question::before { left: 4px; right: auto; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--graphite); opacity: .8; }
+.rail-mark.is-question:is(.is-here, .is-pointed)::before { background: var(--ink); transform: scale(1.35); }
 .rail-mark.is-section::before { left: 5px; right: 5px; }
 .rail-label { position: absolute; right: 24px; transform: translateY(-50%); margin-top: 10px; white-space: nowrap; max-width: 300px; overflow: hidden; text-overflow: ellipsis;
   padding: 5px 10px; border-radius: 8px; background: var(--raised); border: 1px solid var(--line); box-shadow: 0 4px 14px rgb(0 0 0 / .12);
@@ -108,7 +108,7 @@
 
 /* The names, floating beside their marks: no box, just the names where the parts are, over a soft fade of the page. */
 .rail-float { position: absolute; top: 0; bottom: 0; right: 18px; width: min(380px, 60vw); pointer-events: none; }
-.rail-float::before { content: ""; position: absolute; inset: -40px -18px -40px -60px; background: linear-gradient(to right, transparent, var(--rail-bg, var(--desk)) 30%);
+.rail-float::before { content: ""; position: absolute; inset: -40px 0 -40px -60px; background: linear-gradient(to right, transparent, var(--rail-bg, var(--desk)) 30%);
   opacity: 0; transition: opacity .25s ease; }
 /* only the names themselves hold the list open: move off them and it goes */
 .rail.is-open .rail-tag { pointer-events: auto; }

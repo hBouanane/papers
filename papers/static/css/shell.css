@@ -201,7 +201,8 @@ body.reading .reader-scroll.has-rail::-webkit-scrollbar { display: none; }
 body.reading .notes { background: none; border: 0; }
 body.reading .notes > .panel-head { height: 40px; padding: 0 0 0 2px; gap: 4px; justify-content: space-between; align-items: flex-end; border: 0; background: none; }
 body.reading .notes .panel-tabs { align-self: stretch; align-items: flex-end; gap: 4px; padding: 0 10px; background: none; border-radius: 0; }
-body.reading .notes .panel-tabs [role=tab] { position: relative; height: 32px; margin-bottom: 4px; padding: 0 14px; border-radius: var(--r-md); background: var(--tab-idle);
+body.reading .notes .panel-tabs [role=tab] { position: relative; flex: none; width: 112px; min-width: 0; height: 32px; margin-bottom: 4px; padding: 0 10px; border-radius: var(--r-md); background: var(--tab-idle);
+  text-align: center; white-space: nowrap;
   color: var(--pencil); font: 500 var(--t-sm) var(--ui); box-shadow: none; }
 body.reading .notes .panel-tabs [role=tab]:hover { background: var(--tab-hover); color: var(--graphite); }
 body.reading .notes .panel-tabs [role=tab][aria-selected=true] { height: 36px; margin-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; background: var(--pane); color: var(--heading); }
@@ -215,7 +216,9 @@ body.reading .notes > .pane { background: var(--pane); border: 1px solid var(--p
 /* The conversation's own bar, at the top of its sheet: its name (click: all conversations), +, full view */
 body.reading .pane-ask { position: relative; }
 body.reading .pane-ask .chat-head { position: static; display: flex; align-items: center; gap: 2px; flex: none; height: 46px; max-width: none; padding: 0 6px 0 8px;
-  border-bottom: 1px solid var(--line-soft); border-radius: 0; }
+  border-radius: 0; }
+/* no line under it, as under the paper's bar; in full view a line keeps it apart from the paper's tabs above */
+body.reading.chat-full .pane-ask .chat-head { border-bottom: 1px solid var(--line-soft); }
 body.reading .pane-ask .chat-title-btn { flex: 1; min-width: 0; }
 body.reading .pane-ask .chat-history { top: 46px; left: 8px; }
 body.reading .thread-wrap .thread { padding-top: 22px; }
