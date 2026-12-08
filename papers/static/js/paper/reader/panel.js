@@ -50,8 +50,11 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   };
   addEventListener("notes-add-quote", toNotes);
   addEventListener("notes-add-md", toNotes);
+  // Words from your notes to ask about ("Ask in chat" in the notes): attached to your next message in the chat.
+  const toChat = (e) => { setOpen(true, "ask"); chat.attach(e.detail.text, "From your notes"); };
+  addEventListener("notes-ask-chat", toChat);
   addEventListener("route", function stopNotes() {
-    removeEventListener("notes-add-quote", toNotes); removeEventListener("notes-add-md", toNotes);
+    removeEventListener("notes-add-quote", toNotes); removeEventListener("notes-add-md", toNotes); removeEventListener("notes-ask-chat", toChat);
     doc?.then((d) => d.destroy());
     removeEventListener("route", stopNotes);
   });

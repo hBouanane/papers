@@ -2,12 +2,12 @@
 // (the notes page, /papers/:id/notes).
 //
 // Writing: select text and a small bar floats above it (style, bold, italic, underline, strikethrough, highlight, link,
-// comment, and Ask Papers: improve, shorten, explain, make a table, make a chart). Type / for any block (headings,
+// Ask Papers, Ask in chat). Type / for any block (headings,
 // lists, a checklist, quote, callout, code, divider, table, chart, diagram, formula, a figure or a quote from the paper,
 // a link to another paper, a word from the paper's vocabulary). Markdown works as you type (# , - , 1. , [] , > , ```).
 // Point at a block for its grip: drag it to move it, click it for its menu, + to add a block under it.
-// Tabs split the notes into pages (Summary, Method…). The box at the foot asks Papers to write or change the notes
-// (components/notes-ai.js); comments sit beside the words they're about (components/notes-comments.js).
+// Tabs split the notes into pages (Summary, Method…). Ask Papers opens a card beside the words: Papers changes them or
+// answers there (components/notes-comments.js, notes-ai.js). Ask in chat takes the words to the conversation.
 // Saved as you type; its text is searched by Recall and Ask too (papers/routes/notes.py).
 //
 //   notesDoc(box, paperId, { mode: "pane" | "page", onJump(page) })
@@ -35,7 +35,7 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
       <nav class="nd-tabs" role="tablist" aria-label="Pages of your notes"></nav>
       <span class="nd-status" role="status"></span>
       ${mode === "pane" ? `<button type="button" class="icon-button" data-more="page" title="Open as a full page" aria-label="Open as a full page">${icon("expand", 16)}</button>` : ""}
-      <button type="button" class="icon-button nd-comments-btn" title="Comments" aria-label="Comments">${icon("compose", 16)}<span class="nd-count"></span></button>
+      <button type="button" class="icon-button nd-comments-btn" title="Ask Papers: your requests" aria-label="Your requests to Papers">${icon("sparkle", 16)}<span class="nd-count"></span></button>
       <details class="menu nd-more"><summary class="icon-button" title="More" aria-label="More">${icon("more", 16)}</summary>
         <div class="menu-list sheet nd-more-list">
           ${mode === "pane" ? `<button type="button" data-more="page">${icon("expand", 15)} Open as a page</button>` : `<button type="button" data-more="reader">${icon("document", 15)} Read beside the paper</button>`}
@@ -53,13 +53,8 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
           data-placeholder="Write, or type / for headings, tables, charts, figures…"></div>
       </div>
       ${mode === "pane" ? `<nav class="nd-rail" aria-label="Your headings"></nav>` : ""}
-      <aside class="nd-comments" aria-label="Comments" hidden></aside>
+      <aside class="nd-comments" aria-label="Ask Papers" hidden></aside>
     </div>
-    <form class="nd-ask composer-box">
-      <button type="button" class="icon-button nd-ask-add" title="Add a block" aria-label="Add a block">${icon("plus", 17)}</button>
-      <input class="nd-ask-input" autocomplete="off" placeholder="Ask Papers to write or change these notes…" aria-label="Ask Papers to write or change these notes">
-      <button class="composer-send" title="Ask (Enter)" aria-label="Ask">${icon("send", 16)}</button>
-    </form>
   </div>`;
   const root = box.querySelector(".nd"), page = root.querySelector(".nd-page"), status = root.querySelector(".nd-status");
   const tabsEl = root.querySelector(".nd-tabs"), start = root.querySelector(".nd-start"), scroll = root.querySelector(".nd-scroll");
@@ -229,14 +224,10 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
     <button type="button" class="nd-tool" data-cmd="mark" title="Highlight" aria-label="Highlight">${icon("highlighter", 15)}</button>
     <button type="button" class="nd-tool" data-cmd="link" title="Link" aria-label="Link">${icon("link", 15)}</button>
     <span class="nd-sep"></span>
-    <button type="button" class="nd-tool nd-tool-text" data-cmd="comment" title="Comment on this">${icon("compose", 15)}<span>Comment</span></button>
-    <button type="button" class="nd-tool nd-tool-text nd-tool-ai" data-cmd="ai" title="Ask Papers about this" aria-haspopup="true">${icon("sparkle", 15)}<span>Ask</span></button>
-    <div class="nd-bar-ai" hidden>
-      <button type="button" data-ai="improve">Improve the writing</button><button type="button" data-ai="shorten">Make it shorter</button>
-      <button type="button" data-ai="explain">Explain it</button><button type="button" data-ai="table">Make a table</button>
-      <button type="button" data-ai="chart">Make a chart</button></div>`;
+    <button type="button" class="nd-tool nd-tool-text nd-tool-ai" data-cmd="papers" title="Ask Papers to change this, or about it">${icon("sparkle", 15)}<span>Ask Papers</span></button>
+    <button type="button" class="nd-tool" data-cmd="chat" title="Ask in the chat about this" aria-label="Ask in the chat about this">${icon("question", 15)}</button>`;
   document.body.append(bar);
-  const styleSel = bar.querySelector(".nd-style"), aiMenu = bar.querySelector(".nd-bar-ai");
+  const styleSel = bar.querySelector(".nd-style");
   let kept = null; // the selection while a control of the bar has the focus
   const keepSel = () => { const s = getSelection(); kept = s.rangeCount ? s.getRangeAt(0).cloneRange() : kept; };
   const restoreSel = () => { if (!kept) return; page.focus(); const s = getSelection(); s.removeAllRanges(); s.addRange(kept); };
@@ -244,17 +235,21 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
   styleSel.addEventListener("change", () => { restoreSel(); exec("formatBlock", styleSel.value); changed(); });
   bar.addEventListener("click", (e) => {
     const b = e.target.closest("[data-cmd]");
-    const a = e.target.closest("[data-ai]");
-    if (a) { aiMenu.hidden = true; bar.hidden = true; restoreSel(); ai.onSelection(a.dataset.ai, getSelection().getRangeAt(0)); return; }
     if (!b) return;
     const cmd = b.dataset.cmd;
-    if (cmd === "ai") { aiMenu.hidden = !aiMenu.hidden; return; }
     restoreSel();
     if (cmd === "mark") exec("hiliteColor", "rgba(255, 208, 0, .42)");
     else if (cmd === "link") {
       const url = prompt("Link to (https://…)");
       if (url && /^https?:\/\//i.test(url.trim())) exec("createLink", url.trim());
-    } else if (cmd === "comment") { bar.hidden = true; comments.add(getSelection().getRangeAt(0)); return; }
+    } else if (cmd === "papers") { bar.hidden = true; comments.add(getSelection().getRangeAt(0)); return; }
+    else if (cmd === "chat") {
+      bar.hidden = true;
+      const text = getSelection().toString().trim();
+      getSelection().removeAllRanges();
+      dispatchEvent(new CustomEvent("notes-ask-chat", { detail: { text } }));
+      return;
+    }
     else exec(cmd);
     changed();
     placeBar();
@@ -263,7 +258,7 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
     if (!page.isConnected) return api_.destroy();
     if (bar.contains(document.activeElement)) return;
     const sel = getSelection();
-    if (!sel.rangeCount || sel.isCollapsed || !page.contains(sel.anchorNode)) { bar.hidden = true; aiMenu.hidden = true; return; }
+    if (!sel.rangeCount || sel.isCollapsed || !page.contains(sel.anchorNode)) { bar.hidden = true; return; }
     const r = sel.getRangeAt(0).getBoundingClientRect();
     if (!r.width && !r.height) { bar.hidden = true; return; }
     bar.hidden = false;
@@ -274,7 +269,7 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
     styleSel.value = ["H2", "H3"].includes(v) ? v : "P";
   };
   document.addEventListener("selectionchange", placeBar);
-  const hideFloating = () => { bar.hidden = true; aiMenu.hidden = true; grip.hidden = true; tableTools.hidden = true; figureTools.hidden = true; };
+  const hideFloating = () => { bar.hidden = true; grip.hidden = true; tableTools.hidden = true; figureTools.hidden = true; };
   addEventListener("scroll", hideFloating, true);
 
   // ---------- Pickers and the block menu (a floating list, like the app's menus) ----------
@@ -359,7 +354,7 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
     { group: "From the paper", label: "Word from the paper", icon: "words", keys: "vocabulary term glossary", run: () => pickWord() },
     { group: "From the paper", label: "Link to another paper", icon: "link", keys: "paper [[", run: () => pickPaper() },
     { heading: "Papers" },
-    { group: "Papers", label: "Ask Papers to write…", icon: "sparkle", keys: "ai write summary", run: () => askInput.focus() },
+    { group: "Papers", label: "Ask Papers to write…", icon: "sparkle", keys: "ai write summary", run: () => comments.write(currentBlock()) },
   ];
   const openBlocks = (rect, filter = null) => openMenu(rect, BLOCKS, (it) => it.run(), { filter });
 
@@ -776,24 +771,12 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
   };
 
   // ---------- Papers in the notes (components/notes-ai.js) and comments (components/notes-comments.js) ----------
-  const askForm = root.querySelector(".nd-ask"), askInput = root.querySelector(".nd-ask-input");
   const ai = notesAI({ paperId, page, markdown: markdownOf, changed, prepare, currentBlock, status: showStatus });
-  askForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const text = askInput.value.trim();
-    if (!text) return askInput.focus();
-    askInput.value = "";
-    ai.write(text, currentBlock());
-  });
-  root.querySelector(".nd-ask-add").addEventListener("click", (e) => {
-    const p = document.createElement("p");
-    p.innerHTML = "<br>";
-    page.append(p);
-    page.focus();
-    placeCaret(p, 0);
-    openBlocks(e.currentTarget.getBoundingClientRect());
-  });
-  const comments = notesComments({ paperId, page, root, mode, changed, ai, markdown: markdownOf });
+  const insertMarkdown = async (md, after) => {
+    const { fromMarkdown } = await import("./notes-blocks.js");
+    insertBlocks(await fromMarkdown(md), after || page.lastElementChild);
+  };
+  const comments = notesComments({ paperId, page, root, mode, changed, ai, insert: insertMarkdown });
   root.querySelector(".nd-comments-btn").addEventListener("click", () => comments.toggle());
   root.querySelector(".nd-close")?.addEventListener("click", () => onClose?.());
 
@@ -811,7 +794,6 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
       const html = (label ? `<p><span data-cite="${esc(label)}">${esc(label)}</span></p>` : "") + await fromMarkdown(md);
       insertBlocks(html, page.lastElementChild);
     },
-    focusAsk: () => askInput.focus(),
     destroy() {
       clearTimeout(timer); save();
       document.removeEventListener("selectionchange", placeBar);

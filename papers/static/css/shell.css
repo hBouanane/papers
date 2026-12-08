@@ -150,7 +150,9 @@ body:not(.side-hidden) .topbar:has(> .bar-start:empty) { height: 10px; }
 .tab:hover .tab-x, .tab.active .tab-x { opacity: .7; }
 .tab-x:hover { opacity: 1; }
 .reader-tabs .open-tabs { flex: 0 1 auto; margin: 0 -4px; }
-.reader-tabs .reader-panel-btn { margin-left: auto; }
+/* your notes and the panel: the two things that open beside the paper, together at the strip's right end (not by the +) */
+.reader-tabs .reader-notes-btn { margin-left: auto; }
+.reader-tabs .reader-panel-btn { margin-left: 2px; }
 .reader-tabs .reader-back { flex: none; color: var(--pencil); }
 
 /* ---------- Reading: the paper, the notes page and the panel side by side, each its own sheet ----------
@@ -173,7 +175,8 @@ body.reading .reader-tabs :is(.tool-btn, .reader-tab-add):is(:hover, .is-on) { b
 body.reading .reader-scroll { position: fixed; left: var(--rx); right: var(--ry); top: calc(var(--reader-top, 96px) + var(--ry)); bottom: var(--ry);
   border: 1px solid var(--pane-edge); border-top: 0; border-radius: 0 0 var(--pane-r) var(--pane-r); }
 body.reading .notes { top: var(--ry); right: var(--ry); bottom: var(--ry); border: 1px solid var(--pane-edge); border-radius: var(--pane-r); }
-body.reading .notes-page { top: var(--ry); right: var(--ry); bottom: var(--ry); border: 1px solid var(--pane-edge); border-radius: var(--pane-r); overflow: hidden; }
+/* the notes beside the paper are built like the panel: their pages' tabs on the frame, the sheet under them (notes.css) */
+body.reading .notes-page { top: var(--ry); right: var(--ry); bottom: var(--ry); background: none; border: 0; border-radius: 0; overflow: visible; }
 body.reading .guide-ask { bottom: calc(var(--ry) + 16px); }
 @media (min-width: 1100px) {
   body.reading.notes-open { --pw: min(var(--panel-w, 420px), max(320px, var(--avail) - var(--paper-min) - var(--pane-gap))); --pw-sp: calc(var(--pw) + var(--pane-gap)); }
@@ -212,7 +215,8 @@ body.reading .notes .panel-tabs [role=tab][aria-selected=true]::before { left: -
 body.reading .notes .panel-tabs [role=tab][aria-selected=true]::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--pane) 10px); }
 body.reading .notes .panel-head-tools { align-self: center; }
 body.reading .notes .panel-head-tools .icon-button:hover { background: var(--tab-idle); }
-body.reading .notes > .pane { background: var(--pane); border: 1px solid var(--pane-edge); border-radius: var(--pane-r); }
+/* no edge along the top, as the paper's sheet: the tab you're on runs straight into it, with no line between */
+body.reading .notes > .pane { background: var(--pane); border: 1px solid var(--pane-edge); border-top-color: transparent; border-radius: var(--pane-r) var(--pane-r) var(--pane-r) var(--pane-r); }
 /* The conversation's own bar, at the top of its sheet: its name (click: all conversations), +, full view */
 body.reading .pane-ask { position: relative; }
 body.reading .pane-ask .chat-head { position: static; display: flex; align-items: center; gap: 2px; flex: none; height: 46px; max-width: none; padding: 0 6px 0 8px;

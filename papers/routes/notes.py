@@ -142,7 +142,7 @@ def save_notes_comments(paper_id: int, body: NotesCommentsIn):
 
 # ---------- The AI in the notes: writes or changes a part of the page, as it goes (NDJSON: {"text"}, {"done"}) ----------
 class NotesAskIn(BaseModel):
-    action: Literal["write", "improve", "shorten", "explain", "table", "chart", "diagram", "fill", "comment"] = "write"
+    action: Literal["write", "improve", "shorten", "explain", "table", "chart", "diagram", "fill", "change", "comment"] = "write"
     instruction: str = Field("", max_length=4000)
     notes: str = Field("", max_length=60_000)  # the page as it is (plain text and Markdown), for context
     selection: str = Field("", max_length=20_000)  # the part to change or comment on, when there is one

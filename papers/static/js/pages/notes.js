@@ -1,5 +1,5 @@
 // /papers/:id/notes: a paper's notes as a page of their own (components/notes-doc.js): the paper's title and details at
-// the top, an outline of your headings on the left, the page in the middle, comments at the right. "Read beside the
+// the top, an outline of your headings on the left, the page in the middle, your requests to Papers at the right. "Read beside the
 // paper" (in the More menu) opens the reader with the notes in their pane.
 import { api, app, cite, esc, go, setBar } from "../core.js";
 import { icon } from "../icons.js";

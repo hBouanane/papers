@@ -56,6 +56,22 @@ def test_a_failing_model_says_so_in_the_stream(client, monkeypatch):
 
 
 def test_the_notes_prompt_has_every_task():
-    for action in ("write", "improve", "shorten", "explain", "table", "chart", "diagram", "fill", "comment"):
+    for action in ("write", "improve", "shorten", "explain", "table", "chart", "diagram", "fill", "change", "comment"):
         assert action in llm.NOTES_TASKS
         llm.NOTES_TASKS[action].format(instruction="x", selection="y")  # every placeholder is filled
+
+
+def test_a_request_to_papers_changes_the_part_as_asked(client, monkeypatch):
+    p = make(client)
+    seen = {}
+
+    def fake(paper, action, instruction="", notes="", selection="", language=""):
+        seen.update(action=action, instruction=instruction, selection=selection)
+        return iter(["Shorter."])
+
+    monkeypatch.setattr(llm, "notes_stream", fake)
+    r = client.post(f"/api/papers/{p['id']}/notes-ai", json={"action": "change", "instruction": "Add the numbers", "selection": "Plain nets get worse."})
+    assert r.status_code == 200
+    assert "".join(x.get("text", "") for x in lines(r)) == "Shorter."
+    assert seen == {"action": "change", "instruction": "Add the numbers", "selection": "Plain nets get worse."}
+    assert "<ask>" in llm.NOTES_TASKS["change"]

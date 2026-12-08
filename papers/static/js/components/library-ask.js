@@ -333,6 +333,14 @@ export function initAskBar() {
     const turn = d?.closest(".lib-turn");
     if (turn) turns[turn.dataset.i].showSteps = d.open;
   }, true);
+  // Words from your notes, to ask about (notes-doc.js "Ask in chat", on the notes page): they start the question.
+  addEventListener("notes-ask-chat", (e) => {
+    if (pill.hidden) return;
+    const words = e.detail.text.replace(/\s+/g, " ").trim();
+    input.value = `About "${words.length > 220 ? words.slice(0, 218) + "…" : words}" in my notes: `;
+    line.open(true);
+    input.setSelectionRange(input.value.length, input.value.length);
+  });
   addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !pillMenu.hidden) return togglePillMenu(false);
     if (e.key !== "Escape" || view.hidden) return;

@@ -274,8 +274,10 @@ NOTES_TASKS = {
     "diagram": "Draw a ```diagram block (Mermaid) of: {instruction}. Return only the block.",
     "fill": ("Fill this table from the paper: keep its columns, add the rows the paper supports, leave a cell as \"–\" when "
              "the paper doesn't say. Return only the Markdown table.\n<table>\n{selection}\n</table>"),
-    "comment": ("The reader left this comment on a part of their notes. Answer it in two or three short sentences, as a reply "
-                "in a comment thread (no headings, no lists).\n<part>\n{selection}\n</part>\n<comment>\n{instruction}\n</comment>"),
+    "change": ("Change this part of the notes as the reader asks, keeping everything they didn't ask to change. Return only "
+               "the new version of the part.\n<part>\n{selection}\n</part>\n<ask>\n{instruction}\n</ask>"),
+    "comment": ("The reader asks about a part of their notes. Answer in a few short sentences, with the paper in mind (plain "
+                "text; a short list only if it really helps; no headings).\n<part>\n{selection}\n</part>\n<ask>\n{instruction}\n</ask>"),
 }
 
 
