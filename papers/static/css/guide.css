@@ -9,12 +9,12 @@
 .ov-abstract .fold-text { font: 16px/1.65 var(--ui); color: var(--graphite); max-width: 70ch; }
 .ov .ov-hook { font: 600 16px/1.65 var(--ui); color: var(--heading); text-wrap: pretty; margin: 0; max-width: 64ch; }
 .ov-verdict { display: grid; gap: 10px; justify-items: start; }
-.ov-chip { display: inline-block; padding: 10px 16px; border-radius: 12px; background: var(--ink-tint); color: var(--ink);
+.ov-chip { display: inline-block; padding: 10px 16px; border-radius: var(--r-lg); background: var(--well); color: var(--ink);
   font-weight: 600; font-size: 15px; line-height: 1.5; max-width: 64ch; }
 .ov-verdict p { margin: 0; max-width: 70ch; }
-.ov-block h3 { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--pencil); margin: 0 0 10px; }
+.ov-block h3 { font-size: 13px; font-weight: 600; color: var(--pencil); margin: 0 0 10px; }
 .ov-block > p { margin: 0; max-width: 70ch; }
-.ov-idea { padding: 20px 22px; border-radius: 14px; background: var(--ink-tint); }
+.ov-idea { padding: 20px 22px; border-radius: var(--r-lg); background: var(--well); }
 .ov-idea h3 { color: var(--ink); }
 .ov-idea-text { font-weight: 500; color: var(--heading) !important; margin: 0; }
 .ov-picture { margin-top: 14px; padding: 10px; border-radius: 10px; background: var(--sheet); overflow-x: auto; }
@@ -23,19 +23,19 @@
 .ov-step { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--ink);
   background: var(--raised); color: var(--heading); font-size: 15px; font-weight: 600; line-height: 1.3;
   animation: rise-in .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * .07s); }
-.ov-step .num { font-size: 13px; font-weight: 800; color: var(--ink); }
-.ov-arrow { color: var(--ink); font-size: 20px; font-weight: 700; }
+.ov-step .num { font-size: 13px; font-weight: 600; color: var(--ink); }
+.ov-arrow { color: var(--ink); font-size: 20px; font-weight: 600; }
 .ov-ideas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
 .ov-ideas li { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 14px 16px; border-radius: 12px;
-  border: 1px solid var(--line); background: var(--sheet); animation: rise-in .5s cubic-bezier(.2, .8, .2, 1) both;
+  background: var(--well); animation: rise-in .5s cubic-bezier(.2, .8, .2, 1) both;
   animation-delay: calc(var(--i) * .06s); }
 .ov-ideas strong { color: var(--heading); }
 .ov-ideas p { margin: 4px 0 0; color: var(--graphite); line-height: 1.6; }
 .ov-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ink-fill); color: var(--on-ink);
-  font-weight: 800; font-size: 14px; }
+  font-weight: 600; font-size: 14px; }
 .ov-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-.ov-number { display: grid; gap: 4px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--sheet); }
-.ov-value { font-size: 21px; font-weight: 700; letter-spacing: -.015em; color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ov-number { display: grid; gap: 4px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--well); }
+.ov-value { font-size: 21px; font-weight: 600; letter-spacing: -.015em; color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
 .ov-number span:last-child { color: var(--graphite); font-size: 15px; line-height: 1.5; }
 .ov-figure-body { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 16px; align-items: center; }
 .ov-figure-body p { margin: 0; color: var(--graphite); line-height: 1.55; }
@@ -58,7 +58,7 @@
   transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease, border-color .2s ease; }
 .ov-ideas li:hover, .ov-number:hover, .ov-figure-open:hover, .ov-step:hover {
   transform: translateY(-3px); box-shadow: 0 10px 24px -8px rgb(0 0 0 / .18); border-color: color-mix(in srgb, var(--ink) 45%, var(--line)); }
-.ov-idea:hover, .ov-guide:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -10px rgb(0 0 0 / .2); }
+.ov-idea:hover, .ov-guide:hover { background: var(--raised); }
 .ov-ideas li:hover .ov-n { transform: scale(1.12); }
 .ov-n { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .ov-ideas li, .ov-number, .ov-idea, .ov-figure-open, .ov-guide, .ov-step, .ov-n { transition: none; transform: none !important; } }
@@ -68,20 +68,20 @@
 .guide-scroll::-webkit-scrollbar { display: none; }
 .guide-wrap { max-width: 820px; margin: 0 auto; }
 .guide-head { margin-bottom: 36px; }
-.guide-kicker { margin: 0 0 8px; font-size: 14px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--ink); }
-.guide-title { margin: 0; font: 800 38px/1.2 var(--ui); letter-spacing: -.01em; color: var(--heading); text-wrap: balance; }
+.guide-kicker { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.guide-title { margin: 0; font: 600 38px/1.2 var(--ui); letter-spacing: -.01em; color: var(--heading); text-wrap: balance; }
 .guide-meta { margin: 10px 0 0; color: var(--pencil); font-size: 15px; }
 .guide-doc.answer { padding: 0; border: 0; font-family: var(--paper); font-size: 18px; line-height: 1.75; color: var(--graphite); min-width: 0; }
 .guide-doc > p, .guide-doc li { font-size: 18px; text-wrap: pretty; }
 .guide-doc h2 { font-family: var(--ui); font-size: 28px; line-height: 1.25; color: var(--heading); margin: 60px 0 16px; padding-top: 28px; border-top: 1px solid var(--line); }
-.guide-doc h2::before { content: attr(data-n); display: block; font-size: 16px; font-weight: 800; letter-spacing: .04em; color: var(--ink); margin-bottom: 6px; }
+.guide-doc h2::before { content: attr(data-n); display: block; font-size: 16px; font-weight: 600; letter-spacing: .04em; color: var(--ink); margin-bottom: 6px; }
 .guide-doc h2:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
 .guide-doc h3 { font-family: var(--ui); font-size: 19px; line-height: 1.35; color: var(--heading); margin: 32px 0 8px; }
 .guide-doc .visual, .guide-doc table, .guide-doc .katex-display { font-family: var(--ui); }
 .guide-doc .visual-open { display: none; }
 .guide-end { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); font-family: var(--ui); }
 .guide-end p { margin: 0 auto 0 0; color: var(--pencil); }
-.guide-empty, .guide-writing { display: grid; gap: 12px; justify-items: start; padding: 24px; border-radius: 14px; background: var(--sheet); border: 1px solid var(--line); font-family: var(--ui); font-size: 16px; line-height: 1.6; }
+.guide-empty, .guide-writing { display: grid; gap: 12px; justify-items: start; padding: 24px; border-radius: var(--r-lg); background: var(--well); font-family: var(--ui); font-size: var(--t-lg); line-height: 1.6; }
 .guide-empty p, .guide-writing p { margin: 0; }
 
 /* The rail (rail.js), beside the guide and beside a conversation: marks for the parts, the part on screen, the
@@ -125,15 +125,13 @@
 .rail.is-open .rail-tag { opacity: 1; transform: translate(0, -50%); }
 .rail-tag:hover { color: var(--heading); background: var(--raised); }
 .rail-tag.is-read { color: var(--pencil); }
-.rail-tag.is-here { color: var(--ink); font-weight: 800; background: var(--ink-tint); }
-.rail-tag.is-question { font-weight: 700; color: var(--heading); }
+.rail-tag.is-here { color: var(--ink); font-weight: 600; background: var(--ink-tint); }
+.rail-tag.is-question { font-weight: 600; color: var(--heading); }
 .rail-tag.is-section { font-size: calc(var(--tag-size, 13.5px) - 1.5px); padding-right: 16px; }
 .rail-tag.is-question.is-here { color: var(--ink); }
 
 /* Over the guide: a box to ask about it (the answer opens beside the guide). */
-.guide-ask { display: none; position: fixed; z-index: 12; bottom: 18px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 96px));
-  align-items: center; gap: 6px; padding: 6px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line); box-shadow: 0 10px 30px rgb(0 0 0 / .16);
-  animation: rise-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+.guide-ask { display: none; position: fixed; z-index: 12; bottom: 18px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 96px)); align-items: center; gap: 6px; padding: 6px; animation: rise-in .35s cubic-bezier(.2, .8, .2, 1) both; }
 body.reading:not(.notes-open) .guide-ask { display: flex; } /* in every view: the paper, its text, the guide */
 
 .guide-ask input { flex: 1; min-width: 0; border: 0; background: none; padding: 8px 6px; font: 15px var(--ui); color: var(--heading); outline: none; }
@@ -141,47 +139,65 @@ body.reading:not(.notes-open) .guide-ask { display: flex; } /* in every view: th
 .guide-ask-new { background: var(--sheet); color: var(--graphite); }
 .guide-ask-new:hover { color: var(--ink); }
 .guide-ask-send { background: var(--ink-fill); color: var(--on-ink); }
-.guide-ask:focus-within { border-color: var(--ink); }
 
-/* The conversation, beside the guide, reads like a second guide: no bubbles; each question is a numbered heading and
-   its answer the text under it, in the guide's type; a floating box to ask; a rail of questions and sections. */
+/* ---------- The conversation (chat/conversation.js), in the side panel ----------
+   Calm and close to the paper: your question in a soft grey bubble on the right (the passage you asked about quoted
+   above it, in the paper's type, with an ink line), the answer under it in the paper's serif with no box around it, its
+   tools showing when you point at it. Turns are separated by space, not lines. */
 .pane-ask { position: relative; }
 .thread-wrap { position: relative; flex: 1; min-height: 0; display: flex; }
-.thread-wrap .thread { flex: 1; scrollbar-width: none; padding: 28px 40px 150px; gap: 8px; }
+.thread-wrap .thread { flex: 1; scrollbar-width: none; padding: 20px 22px 150px; gap: 6px; }
 .thread-wrap .thread::-webkit-scrollbar { display: none; }
-.chat-rail { position: absolute; top: 18px; bottom: 110px; right: 8px; }
-.chat .turn { width: 100%; max-width: 760px; margin: 0 auto; }
-/* A question reads as a title, on the right: up to 85% of the width, its lines starting on the left; a long one is
-   smaller, and a very long one shows four lines, fading out, until you click it. */
-.chat .turn:has(.msg-you) { display: flex; justify-content: flex-end; margin-top: 34px; padding-top: 30px; border-top: 1px solid var(--line); }
-.chat :is(.chat-doc-head, .show-more) + .turn:has(.msg-you) { margin-top: 0; padding-top: 0; border-top: 0; }
-.chat .msg-you { max-width: 85%; margin: 0 0 18px; padding: 0; border: 0; border-radius: 0; background: none; text-align: start;
-  color: var(--heading); font: 650 24px/1.3 var(--ui); letter-spacing: -.01em; overflow-wrap: anywhere; }
-.chat .msg-you.is-wordy { font-size: 19px; line-height: 1.4; }
-.chat .msg-you > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.chat-rail { position: absolute; top: 18px; bottom: 110px; right: 6px; }
+.chat .turn { width: 100%; max-width: 720px; margin: 0 auto; }
+.chat .turn:has(.msg-you) { display: flex; flex-direction: column; align-items: flex-end; margin-top: 22px; }
+.chat :is(.chat-doc-head, .show-more) + .turn:has(.msg-you), .chat .turn:first-child:has(.msg-you) { margin-top: 0; }
+.chat .msg-you { max-width: 85%; margin: 0 0 14px; padding: 9px 14px; border: 0; border-radius: 16px 16px 6px 16px; background: var(--raised);
+  color: var(--heading); font: 400 var(--t-md)/1.5 var(--ui); letter-spacing: 0; text-align: start; overflow-wrap: anywhere; }
+.chat .msg-you.is-wordy { font-size: var(--t-md); }
+.chat .msg-you > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; margin: 0; }
 .chat .msg-you.is-expanded > p { display: block; }
 .chat .msg-you.is-long { cursor: pointer; }
 .chat .msg-you.is-long > p { -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
-.chat .msg-you.is-long::after { content: "Show all"; display: block; margin-top: 4px; font: 600 13px var(--ui); color: var(--ink); }
-.chat .msg-you.is-expanded::after { content: "Show less"; display: block; margin-top: 4px; font: 600 13px var(--ui); color: var(--ink); cursor: pointer; }
-.chat .msg-you .msg-attachment { -webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
-.chat :is(.chat-doc-head, .show-more) + .turn .msg-you { margin-top: 0; border-top: 0; padding-top: 0; }
-.chat-doc-head { width: 100%; max-width: 760px; margin: 0 auto 26px; }
-.chat-doc-head .guide-title { font-size: 28px; }
-.chat .msg-you p { margin: 0; }
-.chat .msg-you .msg-action { display: inline-block; margin-bottom: 6px; font-size: 12px; }
-.chat .msg-you .msg-attachment { margin: 8px 0 0; font: 400 15px/1.6 var(--paper); color: var(--graphite); }
-.chat .msg-claude { padding: 0; background: none; }
-.chat .answer-body { font-family: var(--paper); font-size: 17px; line-height: 1.75; color: var(--graphite); }
-.chat .answer-body h1, .chat .answer-body h2 { font: 700 18px/1.3 var(--ui); color: var(--heading); margin: 1.5em 0 .5em; }
-.chat .answer-body h3, .chat .answer-body h4 { font: 700 16px/1.35 var(--ui); color: var(--heading); margin: 1.2em 0 .4em; }
+.chat .msg-you.is-long::after { content: "Show all"; display: block; margin-top: 4px; font: 500 var(--t-xs) var(--ui); color: var(--ink); }
+.chat .msg-you.is-expanded::after { content: "Show less"; display: block; margin-top: 4px; font: 500 var(--t-xs) var(--ui); color: var(--ink); cursor: pointer; }
+/* What you asked for (Explain, Simplify, Translate…) as a small label, and the passage as a quote with an ink line */
+.chat .msg-you .msg-action { display: inline-block; margin-bottom: 4px; font: 500 var(--t-xs) var(--ui); color: var(--pencil); }
+.chat .msg-you .msg-attachment { margin: 2px 0 6px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  -webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.chat .msg-you .msg-attachment .answer-quote { margin: 0; font: italic 400 var(--t-md)/1.55 var(--paper); color: var(--graphite); -webkit-mask-image: none; mask-image: none; }
+.chat .msg-you .attachment-label { display: block; font: 500 var(--t-xs) var(--ui); color: var(--pencil); }
+.chat-doc-head { width: 100%; max-width: 720px; margin: 0 auto 22px; }
+.chat-doc-head .guide-title { font-size: 24px; }
+/* The answer: the paper's serif, no box, a little air */
+.chat .msg-claude { padding: 0; background: none; border-radius: 0; }
+.chat .answer-body { font-family: var(--paper); font-size: 16.5px; line-height: 1.7; color: var(--reading); }
+.chat .answer-body > :first-child { margin-top: 0; }
+.chat .answer-body h1, .chat .answer-body h2 { font: 600 16px/1.35 var(--ui); color: var(--heading); margin: 1.4em 0 .45em; }
+.chat .answer-body h3, .chat .answer-body h4 { font: 600 var(--t-lg)/1.35 var(--ui); color: var(--heading); margin: 1.1em 0 .35em; }
 .chat .answer-body :is(table, .visual, .katex-display) { font-family: var(--ui); }
-.chat .answer-body table { font-size: 14px; }
-.chat .thread-empty { max-width: 760px; margin: 0 auto; }
-/* The box to ask floats at the bottom, like the one over the guide. */
-.pane-ask .composer { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(640px, calc(100% - 56px)); padding: 0; background: none; z-index: 3; }
-.pane-ask .composer-box { border-radius: 20px; background: var(--raised); box-shadow: 0 10px 30px rgb(0 0 0 / .16); }
-.pane-ask .composer::before { content: ""; position: absolute; inset: -40px -40px -14px; background: linear-gradient(transparent, var(--sheet) 60%); z-index: -1; pointer-events: none; }
+.chat .answer-body table { font-size: var(--t-sm); }
+/* Its tools: quiet until you point at the answer (the newest answer keeps them) */
+.chat .msg-actions { margin: 6px 0 0 -6px; gap: 0; opacity: 0; transition: opacity .15s; }
+.chat .turn:hover .msg-actions, .chat .turn:last-child .msg-actions, .chat .msg-actions:focus-within { opacity: 1; }
+.chat .msg-actions .icon-button { width: 28px; min-width: 28px; height: 28px; color: var(--pencil); }
+.chat .msg-chip { height: 26px; margin-left: 2px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: none; color: var(--pencil);
+  font: 500 var(--t-xs) var(--ui); cursor: pointer; }
+.chat .msg-chip:hover { background: var(--raised); color: var(--heading); }
+.chat .msg-model { margin-left: auto; font: 400 11px var(--ui); color: var(--pencil); opacity: .8; }
+/* Questions to ask next, and the first ones: plain rows with an arrow, like a list, not pills */
+.chat .followups { display: grid; gap: 1px; margin: 12px 0 0 -10px; }
+.chat .followup { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; border-radius: var(--r-md); background: none;
+  color: var(--graphite); font: 400 var(--t-md)/1.4 var(--ui); text-align: left; cursor: pointer; transition: background .12s, color .12s; }
+.chat .followup::before { content: "→"; flex: none; color: var(--pencil); }
+.chat .followup:hover { background: var(--raised); color: var(--heading); }
+.chat .followup:hover::before { color: var(--ink); }
+/* The empty panel: what you can do, then a few questions to start with */
+.chat .thread-empty { max-width: 720px; margin: 0 auto; padding: 4px 0 0; gap: 6px; color: var(--pencil); font: 400 var(--t-md)/1.55 var(--ui); }
+.chat .thread-empty .thread-empty-title { margin: 0 0 2px; font: 600 var(--t-lg)/1.3 var(--ui); color: var(--heading); }
+.chat .thread-empty .thread-empty-label { margin: 14px 0 0; font: 500 var(--t-xs) var(--ui); color: var(--pencil); }
+.chat .thread-empty .followups { margin-top: 2px; }
+.chat .thread-empty strong { color: var(--graphite); font-weight: 500; }
 
 /* Over the guide, the paper's own tools step aside. */
 body.guide-view #skim, body.guide-view #hl-tool, body.guide-view #page-tone, body.guide-view #zoom, body.guide-view #pct, body.guide-view #strip,
@@ -196,51 +212,51 @@ body.guide-view #pop .sel-colors, body.guide-view #pop [data-sel="note"], body.g
 .chat-rail .rail-float { width: min(360px, calc(var(--panel-w, 420px) - 80px)); }
 .chat-rail .rail-label { display: none; }
 
-/* ---------- The panel: a second page beside the first, raised above it. Its bar is level with the reader's bar (the
-   text never runs under it): the conversation's name on the left, the tabs on the right. ---------- */
-.notes { overflow: hidden; background: var(--sheet); border-left: 0; transform: translateX(32px); opacity: 0;
-  transition: transform .38s cubic-bezier(.2, .8, .2, 1), opacity .25s ease, visibility 0s .38s; }
-body.notes-open .notes { transform: none; opacity: 1; box-shadow: -18px 0 40px -12px rgb(0 0 0 / .18), -1px 0 0 var(--line);
-  transition: transform .38s cubic-bezier(.2, .8, .2, 1), opacity .25s ease; }
-.reader-scroll, .reader-bar, .guide-rail { transition: right .38s cubic-bezier(.2, .8, .2, 1); }
-.panel-resize::after { opacity: .6; width: 4px; left: 2px; height: 44px; margin-top: -22px; background: var(--line); }
-.panel-head { position: relative; flex: 0 0 auto; height: 56px; padding: 0 12px; gap: 6px; justify-content: flex-end; border-bottom: 1px solid var(--line); background: var(--header); }
-.panel-tabs { padding: 3px; border-radius: 999px; background: var(--raised); }
-.panel-tabs [role=tab] { padding: 6px 12px; margin: 0; border: 0; border-radius: 999px; font-size: 14px; transition: background .15s, color .15s; }
-.panel-tabs [role=tab][aria-selected=true] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+/* ---------- The panel: its own sheet beside the paper. A slim bar: the conversation's name on the left (click: all
+   conversations) with + for a new one; on the right the tabs as quiet words, the one you're on in a soft grey chip,
+   and the button that closes the panel. ---------- */
+.notes { overflow: hidden; background: var(--pane); border-left: 0; transform: translateX(24px); opacity: 0;
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .22s ease, visibility 0s .32s; }
+body.notes-open .notes { transform: none; opacity: 1; box-shadow: none; transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .22s ease; }
+.reader-scroll, .reader-bar, .guide-rail { transition: right .32s cubic-bezier(.2, .8, .2, 1); }
+.panel-head { position: relative; flex: 0 0 auto; height: 48px; padding: 0 8px; gap: 4px; justify-content: flex-end; align-items: center;
+  border-bottom: 1px solid var(--line-soft); background: var(--pane); }
+.panel-tabs { display: flex; gap: 2px; padding: 0; border-radius: 0; background: none; }
+.panel-tabs [role=tab] { height: 28px; padding: 0 10px; margin: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--pencil);
+  font: 500 var(--t-sm) var(--ui); transition: background .12s, color .12s; }
+.panel-tabs [role=tab]:hover { color: var(--heading); }
+.panel-tabs [role=tab][aria-selected=true] { background: var(--raised); color: var(--heading); box-shadow: none; border-bottom-color: transparent; }
 .panel-head-tools { padding: 0; }
-.pane { padding-top: 18px; }
+.pane { padding-top: 16px; }
 /* a fade only: a transform would make the pane the frame for the bar items placed in it */
-.pane:not([hidden]) { animation: pane-in .25s ease; }
+.pane:not([hidden]) { animation: pane-in .2s ease; }
 @keyframes pane-in { from { opacity: 0; } }
 .pane-ask { position: static; padding-top: 0; }
-.thread-wrap .thread { padding-top: 30px; }
-.chat-rail { top: 24px; }
-/* in the bar, on the left: the conversation's name (click: all conversations) and + for a new one */
-.pane-ask .chat-head { position: absolute; z-index: 5; top: 9px; left: 12px; max-width: calc(100% - 300px); min-width: 110px; padding: 2px 2px 2px 4px; gap: 0;
-  border: 0; border-radius: 999px; background: none; }
-.pane-ask .chat-title-btn { padding: 7px 10px; border-radius: 999px; font-size: 14px; }
-.pane-ask .chat-history { position: absolute; z-index: 7; top: 60px; left: 12px; width: min(380px, calc(100% - 24px)); max-height: 60%; border: 1px solid var(--line);
-  border-radius: 14px; box-shadow: 0 18px 48px rgb(0 0 0 / .18); animation: rise-in .25s cubic-bezier(.2, .8, .2, 1) both; }
-/* The box to ask: as simple as the one over the guide. One line that grows as you write (rounder corners then),
-   the way it answers as one chip (Quick or Deep: click to switch), and send. */
-.pane-ask .composer { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(640px, calc(100% - 48px)); padding: 0; background: none; z-index: 3; }
-.pane-ask .composer::before { content: ""; position: absolute; inset: -36px -40px -16px; background: linear-gradient(transparent, var(--sheet) 55%); z-index: -1; pointer-events: none; }
-.pane-ask .composer-box { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 18px; border-radius: 24px; background: var(--raised);
-  box-shadow: 0 10px 30px rgb(0 0 0 / .14); transition: border-color .15s; }
-.pane-ask .composer-box:focus-within { border-color: var(--ink); }
+.chat-rail { top: 20px; }
+/* in the bar, on the left: the conversation's name and + for a new one */
+.pane-ask .chat-head { position: absolute; z-index: 5; top: 8px; left: 12px; max-width: calc(100% - 290px); min-width: 0; padding: 0; gap: 0;
+  border: 0; border-radius: var(--r-sm); background: none; }
+.pane-ask .chat-title-btn { height: 32px; margin-left: 0; padding: 0 10px; border-radius: var(--r-sm); font: 500 var(--t-md) var(--ui); color: var(--heading); }
+.pane-ask .chat-history { position: absolute; z-index: 7; top: 50px; left: 12px; width: min(360px, calc(100% - 24px)); max-height: 60%; border: 0;
+  border-radius: var(--r-lg); box-shadow: var(--shadow-pop); animation: pane-in .15s ease-out; }
+/* The box to ask, docked at the panel's foot (the shared ask box: components.css). The answers fade out just above it. */
+.pane-ask .composer { position: absolute; left: 12px; right: 12px; bottom: 12px; width: auto; transform: none; padding: 0; background: none; z-index: 3; }
+.pane-ask .composer::before { content: ""; position: absolute; inset: -28px -12px -12px; background: linear-gradient(transparent, var(--pane) 45%); z-index: -1; pointer-events: none; }
+.pane-ask .composer-box { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 14px; }
 .pane-ask .composer-chips { flex: 0 0 100%; }
 .pane-ask .composer-chips[hidden] { display: none; }
-.pane-ask .composer textarea { flex: 1; min-width: 0; min-height: 22px; max-height: 180px; padding: 8px 0; font-size: 15px; line-height: 1.45; background: none; }
-.pane-ask .composer-foot { gap: 6px; }
+.pane-ask .composer textarea { flex: 1; min-width: 0; min-height: 22px; max-height: 180px; padding: 6px 0; font: 400 var(--t-md)/1.5 var(--ui); background: none; }
+.pane-ask .composer-foot { gap: 4px; }
 .pane-ask .composer-hint { display: none; }
+/* How it answers, as one quiet word: Quick, or Deep in ink (click to switch) */
 .pane-ask .depth { padding: 0; border: 0; background: none; }
 .pane-ask .depth button:not(.active) { display: none; }
-.pane-ask .depth button.active { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); color: var(--graphite);
-  font: 600 12.5px var(--ui); box-shadow: none; cursor: pointer; }
-.pane-ask .depth button.active[data-depth="deep"] { border-color: var(--ink); background: var(--ink-tint); color: var(--ink); }
-.pane-ask .composer-send { width: 36px; height: 36px; }
-@media (max-width: 1099px) { body.notes-open .notes { box-shadow: var(--shadow-panel); } }
+.pane-ask .depth button.active { height: 28px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: none; color: var(--pencil);
+  font: 500 var(--t-xs) var(--ui); box-shadow: none; cursor: pointer; }
+.pane-ask .depth button.active:hover { background: var(--raised); color: var(--heading); }
+.pane-ask .depth button.active[data-depth="deep"] { background: var(--ink-tint); color: var(--ink); }
+.pane-ask .composer-send { width: 32px; height: 32px; }
+@media (max-width: 1099px) { body.notes-open .notes { box-shadow: var(--shadow-pop); } }
 
 
 /* A floating ask box at rest is a short line (components/ask-line.js): near it, it says what it's for; on it, it opens.
@@ -251,7 +267,7 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: -18px 0 40px -
 .ask-line.is-line::before { content: ""; position: absolute; inset: -18px -28px; }
 .ask-line-label { display: none; align-items: center; gap: 8px; white-space: nowrap; font: 600 13px var(--ui); color: var(--graphite); pointer-events: none; }
 .ask-line-label kbd { min-width: 20px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--sheet); text-align: center;
-  font: 700 11px var(--ui); color: var(--pencil); }
+  font: 600 11px var(--ui); color: var(--pencil); }
 .ask-line.is-line { width: 88px !important; height: 5px; padding: 0; gap: 0; border: 0; cursor: pointer;
   background: color-mix(in srgb, var(--pencil) 60%, transparent);
   box-shadow: 0 2px 8px rgb(0 0 0 / .35), 0 0 0 1px color-mix(in srgb, var(--sheet) 60%, transparent); }
@@ -263,3 +279,4 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: -18px 0 40px -
 .ask-line.is-line.is-near:hover { border-color: var(--ink); }
 .ask-line:not(.is-line) > :not(.ask-line-label) { animation: pane-in .3s ease-out; }
 @media (prefers-reduced-motion: reduce) { .ask-line { transition: none; } }
+.guide-ask input, .guide-ask input:focus, .guide-ask input:focus-visible { border: 0 !important; box-shadow: none !important; background: transparent !important; outline: none; }

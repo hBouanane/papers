@@ -1,9 +1,9 @@
 // The reader bar: the paper starts just below it, and it keeps to one row.
 import { setPageTone } from "../../readprefs.js";
 
-// When the bar doesn't fit, the less-used tools move into the ⋯ menu, least used first,
-// and come back when there's room again.
-const OVERFLOW = ["#page-tone", "#vocab-toggle", "#skim", "#zoom", ".prefs-menu", "#jump"];
+// Skimming, Words, the page tone and reading preferences live in the ⋯ menu. When the bar still doesn't fit, the
+// zoom, then "Go to…", move in too, and come back when there's room again.
+const OVERFLOW = ["#zoom", ".jump-wrap"];
 
 export function setupBar(r) {
   const { $ } = r;
@@ -24,18 +24,26 @@ export function setupBar(r) {
       if (!homes.has(sel)) { const mark = document.createComment(sel); el.before(mark); homes.set(sel, mark); }
       homes.get(sel).after(el);
     });
-    more.hidden = true;
     for (const sel of OVERFLOW) {
       if (inner.scrollWidth <= inner.clientWidth) break;
       const el = $(sel);
       if (!el || el.hidden) continue;
-      more.hidden = false;
       list.append(el);
     }
-    if (!more.querySelector(".bar-more-list > *:not([hidden])")) more.hidden = true;
   };
   const fitObserver = new ResizeObserver(() => fit());
   fitObserver.observe(inner);
+
+  // The tools row: kept shown, or hidden until you point at the short line under the tabs (remembered). Clicking the
+  // line keeps them shown; the ⌃ at the end of the row hides them again.
+  const setPinned = (on, remember = true) => {
+    bar.classList.toggle("is-auto", !on);
+    placeScroller();
+    if (remember) try { localStorage.setItem("papers.readerTools", on ? "pinned" : "auto"); } catch { /* this visit */ }
+  };
+  try { setPinned(localStorage.getItem("papers.readerTools") !== "auto", false); } catch { setPinned(true, false); }
+  $("#tools-handle").onclick = () => setPinned(true);
+  $("#tools-hide").onclick = () => setPinned(false);
 
   $("#page-tone").onclick = (e) => { const b = e.target.closest("[data-pages]"); if (b) setPageTone(b.dataset.pages); };
 

@@ -1,0 +1,2887 @@
+{
+ "summary": {
+  "date": "2026-12-07",
+  "search": "keywords",
+  "k": 10,
+  "questions": 61,
+  "paper_found": "100.0%",
+  "page_found": " 92.7%",
+  "passage_found": " 83.6%"
+ },
+ "rows": [
+  {
+   "id": "tf-layers",
+   "q": "How many identical layers does the Transformer's encoder stack have?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 4,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 9
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "tf-scale",
+   "q": "Why are the attention dot products scaled by one over the square root of the key dimension?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "tf-heads",
+   "q": "How many attention heads does the base Transformer use?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "tf-warmup",
+   "q": "How many warmup steps does the Transformer's learning-rate schedule use?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "tf-smoothing",
+   "q": "What value of label smoothing was used to train the Transformer?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 3,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "tf-bleu",
+   "q": "What BLEU score did the big Transformer reach on WMT 2014 English-to-German?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 1
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "tf-hardware",
+   "q": "On what hardware were the Transformer models trained?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 12
+    },
+    {
+     "paper_id": 5,
+     "page": 1
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "tf-sinusoid",
+   "q": "Why did the authors choose sinusoidal positional encodings instead of learned ones?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "tf-dropout",
+   "q": "What dropout rate did the base Transformer use?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "tf-dff",
+   "q": "What is the dimensionality of the inner layer of the Transformer's feed-forward network?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "rn-degradation",
+   "q": "What is the degradation problem described in the ResNet paper?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "rn-depth",
+   "q": "How deep were the residual networks evaluated on ImageNet?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 2,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "rn-ensemble",
+   "q": "What error did the ensemble of residual nets get on the ImageNet test set?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 1,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "rn-bottleneck",
+   "q": "What does a bottleneck building block in ResNet consist of?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 3
+    },
+    {
+     "paper_id": 5,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "rn-optionA",
+   "q": "In ResNet's shortcut option A, how are increasing dimensions handled?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "rn-1202",
+   "q": "Did the authors train a ResNet with more than 1000 layers, and how did it do?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 2,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "rn-identity-cost",
+   "q": "Do identity shortcut connections add parameters or computation?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "rn-coco",
+   "q": "How much did residual representations improve object detection on COCO?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "bert-tasks",
+   "q": "What are BERT's two pre-training tasks?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "bert-mask",
+   "q": "What fraction of tokens does BERT mask during pre-training?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 12
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 2
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "bert-801010",
+   "q": "When BERT picks a token to mask, what does it replace it with?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 1,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "bert-base",
+   "q": "How big is BERT-base?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 6,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 0.0
+  },
+  {
+   "id": "bert-corpus",
+   "q": "What data was BERT pre-trained on?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "bert-glue",
+   "q": "What GLUE score did BERT reach?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "bert-mismatch",
+   "q": "Why doesn't BERT always replace chosen tokens with [MASK]?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "adam-defaults",
+   "q": "What are Adam's default hyperparameters?",
+   "found": [
+    {
+     "paper_id": 2,
+     "page": 9
+    },
+    {
+     "paper_id": 2,
+     "page": 2
+    },
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 2,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "adam-bias",
+   "q": "Why does Adam correct the bias of its moment estimates?",
+   "found": [
+    {
+     "paper_id": 2,
+     "page": 2
+    },
+    {
+     "paper_id": 2,
+     "page": 3
+    },
+    {
+     "paper_id": 2,
+     "page": 2
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 5
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "adam-adamax",
+   "q": "What is AdaMax?",
+   "found": [
+    {
+     "paper_id": 2,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 2,
+     "page": 8
+    },
+    {
+     "paper_id": 2,
+     "page": 9
+    },
+    {
+     "paper_id": 2,
+     "page": 10
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "adam-name",
+   "q": "Where does the name Adam come from?",
+   "found": [
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 2,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 2,
+     "page": 2
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "bn-ics",
+   "q": "What do the authors of batch normalization mean by internal covariate shift?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 6
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "bn-gamma",
+   "q": "Why does batch normalization learn a scale and shift after normalizing?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 8,
+     "page": 11
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 0.0
+  },
+  {
+   "id": "bn-inference",
+   "q": "Which statistics does batch normalization use at inference time?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "bn-speed",
+   "q": "How much faster did batch normalization make training of the image classifier?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 6
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 0.0,
+   "passage": 0.0
+  },
+  {
+   "id": "bn-dropout",
+   "q": "Does batch normalization change the need for dropout?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "gan-game",
+   "q": "What kind of game do the generator and discriminator play in a GAN?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 3
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 8,
+     "page": 2
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "gan-optimalD",
+   "q": "What is the optimal discriminator for a fixed generator?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "gan-trick",
+   "q": "Why do GANs train the generator to maximize log D(G(z)) instead of minimizing log(1 - D(G(z)))?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 3
+    },
+    {
+     "paper_id": 1,
+     "page": 3
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "gan-optimum",
+   "q": "When is the global minimum of the GAN training criterion reached?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 5
+    },
+    {
+     "paper_id": 1,
+     "page": 5
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 5,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "gan-helvetica",
+   "q": "What failure can happen if the GAN generator is trained too much without updating the discriminator?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 7
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 3
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 2,
+     "page": 3
+    },
+    {
+     "paper_id": 2,
+     "page": 8
+    },
+    {
+     "paper_id": 2,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "gan-eval",
+   "q": "How were GAN samples evaluated quantitatively in the original paper?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 2,
+     "page": 10
+    },
+    {
+     "paper_id": 1,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 1,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 0.0,
+   "passage": 0.0
+  },
+  {
+   "id": "vit-patches",
+   "q": "How does the Vision Transformer turn an image into a sequence?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 9
+    },
+    {
+     "paper_id": 7,
+     "page": 1
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 10
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 0.0
+  },
+  {
+   "id": "vit-bias",
+   "q": "Why does ViT do worse than ResNets on mid-sized datasets like ImageNet without strong regularization?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 1
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 1
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "vit-jft",
+   "q": "What is the largest dataset ViT was pre-trained on?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "vit-best",
+   "q": "What ImageNet accuracy did the best ViT model reach?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "vit-cls",
+   "q": "How does ViT produce a single representation for classification?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 0.0,
+   "passage": 0.0
+  },
+  {
+   "id": "vit-hybrid",
+   "q": "What is the hybrid architecture in the ViT paper?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "vit-pos",
+   "q": "Did 2D-aware position embeddings help ViT?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 9
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "lora-savings",
+   "q": "How much does LoRA reduce trainable parameters and memory compared to full fine-tuning of GPT-3?",
+   "found": [
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 8
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "lora-latency",
+   "q": "Does LoRA add inference latency?",
+   "found": [
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 12
+    },
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "lora-which",
+   "q": "Which weight matrices did LoRA adapt in its GPT-3 experiments?",
+   "found": [
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 10
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 0.0
+  },
+  {
+   "id": "lora-init",
+   "q": "How are LoRA's matrices A and B initialized?",
+   "found": [
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 2
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 9
+    },
+    {
+     "paper_id": 2,
+     "page": 2
+    },
+    {
+     "paper_id": 2,
+     "page": 3
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 0.0
+  },
+  {
+   "id": "lora-hypothesis",
+   "q": "What hypothesis about weight updates motivates LoRA?",
+   "found": [
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 2,
+     "page": 8
+    },
+    {
+     "paper_id": 4,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "x-deep",
+   "q": "How do residual connections and batch normalization each make deep networks easier to train?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 0.5,
+   "passage": 0.5
+  },
+  {
+   "id": "x-pretrain",
+   "q": "What were BERT and ViT pre-trained on?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0
+  },
+  {
+   "id": "x-dropout",
+   "q": "Which of my papers use or replace dropout, and how?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 2,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 2,
+     "page": 6
+    },
+    {
+     "paper_id": 1,
+     "page": 5
+    }
+   ],
+   "paper": 1.0,
+   "page": 0.5,
+   "passage": 0.5
+  },
+  {
+   "id": "none-alphafold",
+   "q": "What batch size was used to train AlphaFold 2?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 3,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    }
+   ]
+  },
+  {
+   "id": "none-mamba",
+   "q": "How does Mamba's selective state space mechanism work?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 2
+    },
+    {
+     "paper_id": 5,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 13
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    },
+    {
+     "paper_id": 5,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    }
+   ]
+  },
+  {
+   "id": "none-chinchilla",
+   "q": "What did the Chinchilla paper find about compute-optimal model size?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    }
+   ]
+  },
+  {
+   "id": "none-metformin",
+   "q": "What dose of metformin was used in the TAME trial?",
+   "found": []
+  },
+  {
+   "id": "none-rlhf",
+   "q": "How does InstructGPT train its reward model from human comparisons?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    }
+   ]
+  },
+  {
+   "id": "none-carbon",
+   "q": "What is the half-life of carbon-14?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 7
+    }
+   ]
+  }
+ ]
+}

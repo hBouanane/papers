@@ -174,3 +174,27 @@ def forget_model(model: str) -> int:
     """Delete one model's vectors (to free their space). Returns how many went."""
     with db.connect() as conn:
         return conn.execute("delete from passage_vectors where model = ?", (model,)).rowcount
+
+
+def install_local() -> tuple[bool, str]:
+    """Install Papers' own small model's package (fastembed) into this Papers: (it worked, why not in plain words)."""
+    import importlib
+    import shutil
+    import subprocess
+    import sys
+    tries = [[sys.executable, "-m", "pip", "install", "fastembed>=0.4"]]
+    if uv := shutil.which("uv"):
+        tries.append([uv, "pip", "install", "--python", sys.executable, "fastembed>=0.4"])
+    last = ""
+    for cmd in tries:
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            last = str(e)
+            continue
+        if r.returncode == 0:
+            importlib.invalidate_caches()
+            return True, ""
+        last = (r.stderr or r.stdout)[-300:]
+    return False, (f"It couldn't be installed here: {last.strip() or 'no installer found'}. "
+                   'Run: uv tool install "papers-app[local-search]"')

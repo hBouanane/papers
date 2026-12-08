@@ -1,126 +1,135 @@
-/* Design tokens for the three themes. See DESIGN.md for the reasoning behind them.
-   Surfaces go by depth: desk (page) < sheet (cards) < raised (areas inside cards, hovers) < pop (floating UI).
-   In dark mode each layer is a little lighter than the one below it; fields sit a little below the sheet.
+/* Design tokens: colours for the three themes, and the scales every stylesheet uses. See DESIGN.md.
+   The frame: a grey shell (--shell) with the panes set into it as rounded sheets (--pane), grey gaps between them.
+   Inside a pane: --well for soft areas (cards, callouts, a question bubble), --raised for hovers, --field for inputs,
+   --pop for floating things (menus, popovers, toasts). The greys are neutral, so the blue ink is the only colour.
    The theme follows the system until one is picked (data-theme on <html>: light, dim or dark). */
+
+/* Scales, the same in every theme */
+:root {
+  /* Spacing: 4, 8, 12, 16, 20, 24, 32, 48 */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-7: 32px; --s-8: 48px;
+  /* Corners: small (chips, menu items), medium (fields, buttons in lists), large (panes, cards), the ask boxes, round */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 12px; --r-xl: 18px; --r-pill: 999px;
+  --r-panel: var(--r-lg); --r-control: var(--r-md);
+  /* Type: one interface size (14px) and a few steps around it */
+  --t-xs: 12px; --t-sm: 13px; --t-md: 14px; --t-lg: 15px; --t-h3: 16px; --t-h2: 18px; --t-h1: 26px;
+  /* Controls: one height for buttons and fields, a smaller one for dense rows; icon buttons are round */
+  --control-h: 34px; --control-h-sm: 30px; --icon-btn: 32px; --icon-btn-sm: 24px;
+  /* The frame */
+  --pane-gap: 8px;
+  --ui: "Inter", "Noto Sans Arabic", system-ui, sans-serif; /* Arabic letters fall back to Noto */
+  --paper: "STIX Two Text", "Times New Roman", serif;
+}
 
 /* Light */
 :root {
-  --desk: #eceef1;
+  --shell: #f3f3f2;
+  --pane: #ffffff;
+  --desk: var(--pane);    /* older name: the page */
+  --header: var(--shell); /* older name: the frame */
   --sheet: #ffffff;
-  --raised: #f1f3f6;
+  --well: #f7f7f6;
+  --raised: #f0f0ef;
   --field: #ffffff;
-  --header: #ffffff;
-  --pop: #262a31;
+  --pop: #1c1c1e;
   --on-pop: #ffffff;
-  --selected: #262a31;
-  --on-selected: #ffffff;
-  --graphite: #262a31;
-  --heading: #111418;
-  --reading: #262a31;
-  --pencil: #666d78;
-  --line: #d9dde3;
-  --line-soft: #e8ebef;
+  --selected: #ebebea;
+  --on-selected: #141415;
+  --graphite: #2c2c2e;
+  --heading: #141415;
+  --reading: #262628;
+  --pencil: #6e6e73;
+  --line: #e6e6e4;
+  --line-soft: #efefed;
+  --pane-edge: transparent; /* the grey gap separates panes in light mode */
+  --tab-idle: #e9e9e7; /* an open paper's tab you're not on: a soft block on the frame */
+  --tab-hover: #e2e2e0;
   --ink: #1d3fbb;
   --ink-hover: #15308f;
   --ink-fill: #1d3fbb;
   --ink-fill-hover: #15308f;
   --on-ink: #ffffff;
-  --ink-tint: #e8ecfa;
+  --ink-tint: #eef1fc;
+  --ring: 0 0 0 3px color-mix(in srgb, var(--ink) 18%, transparent);
   --done: #1d7a4e;
   --partial: #8a6100;
   --miss: #b42318;
-  --shadow-pop: 0 12px 32px rgb(20 24 32 / .14);
-  --shadow-panel: -16px 0 40px rgb(20 24 32 / .12);
-  --shadow-soft: 0 2px 8px rgb(20 24 32 / .06);
-  --shadow-card: 0 1px 2px rgb(20 24 32 / .04), 0 2px 8px rgb(20 24 32 / .03);
+  --streak: var(--ink); /* the reading goal and streak: ink, like every other progress */
+  --shadow-pop: 0 0 0 1px rgb(0 0 0 / .06), 0 10px 28px -6px rgb(0 0 0 / .16);
+  --shadow-float: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -10px rgb(0 0 0 / .18);
+  --shadow-panel: none;
+  --shadow-soft: none;
+  --shadow-card: none;
   --page-filter: none;
-  --dark-page: #1b1e23; /* dark PDF pages: a real dark page even in light mode */
-  --ui: "Atkinson Hyperlegible Next", "Noto Sans Arabic", system-ui, sans-serif; /* Arabic letters fall back to Noto */
-  --paper: "STIX Two Text", "Times New Roman", serif;
-  --r-panel: 8px;
-  --r-control: 6px;
+  --dark-page: #1b1c1e; /* dark PDF pages: a real dark page even in light mode */
   /* Covers: a page of paper with a soft shadow that lifts a little on hover. */
-  --shadow-cover: 0 1px 1px rgb(20 24 32 / .08), 0 6px 18px -6px rgb(20 24 32 / .28);
-  --shadow-cover-lift: 0 2px 3px rgb(20 24 32 / .08), 0 14px 28px -8px rgb(20 24 32 / .34);
+  --shadow-cover: 0 0 0 1px rgb(0 0 0 / .06), 0 4px 12px -4px rgb(0 0 0 / .18);
+  --shadow-cover-lift: 0 0 0 1px rgb(0 0 0 / .06), 0 10px 22px -8px rgb(0 0 0 / .26);
   --cover-page: none;
   --cover-paper: #ffffff;
-  --cover-sheet: #d3d9e3;
-  /* The sheet behind each paper cover is glass: see-through and frosted, no border. */
-  --sheet-glass: linear-gradient(135deg, rgb(255 255 255 / .55), rgb(214 223 240 / .25));
+  --cover-sheet: #dedede;
+  --sheet-glass: linear-gradient(135deg, rgb(255 255 255 / .55), rgb(220 220 220 / .25));
   --sheet-glass-rim: rgb(255 255 255 / .9);
-  --sheet-glass-line: rgb(120 140 180 / .35);
+  --sheet-glass-line: rgb(140 140 140 / .35);
   /* Highlights: the colour behind the text, and the dot that stands for it. */
   --hl-yellow: rgb(255 208 0 / .42); --hl-green: rgb(60 200 110 / .32); --hl-blue: rgb(70 150 255 / .3); --hl-pink: rgb(255 100 170 / .32);
   --dot-yellow: #f0c000; --dot-green: #34b36a; --dot-blue: #3d8bf0; --dot-pink: #e0609e;
 }
 
-/* Dark: the reverse of light mode. Light has a grey desk with white cards and bar; dark has a grey desk
-   with black cards and bar. Raised things are lit from above (a bright top edge, a surface a little lighter
-   at the top) and cast a deep shadow onto the dark grey desk below them.
+/* Dark: a near-black shell with the panes a step lighter, so they read as sheets (not holes).
    The same values twice: for the system's dark mode, and for Dark picked in the app. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --dark-page: #1c1e22; --desk: #141518; --sheet: #212328; --raised: #2a2d33; --field: #17181b; --header: #0b0c0e;
-    --sheet-fill: linear-gradient(180deg, #2d3036 0%, #222429 40%, #1c1e22 100%); --sheet-edge: rgb(255 255 255 / .14);
-    --pop: #f2f4f6; --on-pop: #050607;
-    --selected: #f2f4f6; --on-selected: #050607; /* the reverse of light mode: white with black text */
-    --graphite: #e3e6ea; --heading: #ffffff; --reading: #d8dce2; --pencil: #9aa2ad;
-    --line: #32363d; --line-soft: #2a2d33;
+    --shell: #0e0e0f; --pane: #171718; --sheet: #171718; --well: #1e1e20; --raised: #252527; --field: #131314;
+    --dark-page: #1c1c1e; --pane-edge: rgb(255 255 255 / .05); --tab-idle: #141415; --tab-hover: #1d1d1f;
+    --pop: #2a2a2d; --on-pop: #f4f4f5;
+    --selected: #2a2a2d; --on-selected: #ffffff;
+    --graphite: #d9d9dc; --heading: #f4f4f5; --reading: #d6d6d9; --pencil: #8f8f96;
+    --line: #2a2a2d; --line-soft: #212123;
     --ink: #9db2fa; --ink-hover: #bccbfc; --ink-fill: #3f62de; --ink-fill-hover: #4d6fe6; --on-ink: #ffffff;
-    --ink-tint: #1f2742; --done: #5cc48e; --partial: #e0b54f; --miss: #f28b82;
-    --shadow-pop: inset 0 1px 0 rgb(255 255 255 / .08), 0 0 0 1px rgb(255 255 255 / .06), 0 18px 40px -10px rgb(0 0 0 / .85);
-    --shadow-panel: -1px 0 0 rgb(255 255 255 / .06), -24px 0 48px -12px rgb(0 0 0 / .8);
-    --shadow-soft: 0 1px 2px rgb(0 0 0 / .6), 0 10px 24px -8px rgb(0 0 0 / .75);
-    --shadow-card: inset 0 1px 0 rgb(255 255 255 / .06), 0 1px 2px rgb(0 0 0 / .6), 0 10px 22px -8px rgb(0 0 0 / .7), 0 28px 56px -18px rgb(0 0 0 / .8);
-    --page-filter: none;
-    --shadow-cover: 0 0 0 1px rgb(255 255 255 / .07), 0 2px 4px rgb(0 0 0 / .6), 0 18px 36px -10px rgb(0 0 0 / .85);
-    --shadow-cover-lift: 0 0 0 1px rgb(255 255 255 / .1), 0 4px 8px rgb(0 0 0 / .6), 0 28px 50px -12px rgb(0 0 0 / .9);
-    --cover-page: brightness(.88); --cover-paper: var(--raised); --cover-sheet: #3d4657;
+    --ink-tint: #1c2338; --done: #5cc48e; --partial: #e0b54f; --miss: #f28b82;
+    --shadow-pop: 0 0 0 1px rgb(255 255 255 / .07), 0 12px 32px rgb(0 0 0 / .6);
+    --shadow-float: 0 0 0 1px rgb(255 255 255 / .05), 0 10px 28px -10px rgb(0 0 0 / .7);
+    --shadow-cover: 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -6px rgb(0 0 0 / .7);
+    --shadow-cover-lift: 0 0 0 1px rgb(255 255 255 / .1), 0 14px 28px -10px rgb(0 0 0 / .8);
+    --cover-page: brightness(.88); --cover-paper: var(--raised); --cover-sheet: #3a3a3e;
     --sheet-glass: linear-gradient(135deg, rgb(255 255 255 / .2), rgb(255 255 255 / .05));
     --sheet-glass-rim: rgb(255 255 255 / .45); --sheet-glass-line: rgb(255 255 255 / .16);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --dark-page: #1c1e22; --desk: #141518; --sheet: #212328; --raised: #2a2d33; --field: #17181b; --header: #0b0c0e;
-  --sheet-fill: linear-gradient(180deg, #2d3036 0%, #222429 40%, #1c1e22 100%); --sheet-edge: rgb(255 255 255 / .14);
-  --pop: #f2f4f6; --on-pop: #050607;
-  --selected: #f2f4f6; --on-selected: #050607; /* the reverse of light mode: white with black text */
-  --graphite: #e3e6ea; --heading: #ffffff; --reading: #d8dce2; --pencil: #9aa2ad;
-  --line: #32363d; --line-soft: #2a2d33;
+  --shell: #0e0e0f; --pane: #171718; --sheet: #171718; --well: #1e1e20; --raised: #252527; --field: #131314;
+  --dark-page: #1c1c1e; --pane-edge: rgb(255 255 255 / .05); --tab-idle: #141415; --tab-hover: #1d1d1f;
+  --pop: #2a2a2d; --on-pop: #f4f4f5;
+  --selected: #2a2a2d; --on-selected: #ffffff;
+  --graphite: #d9d9dc; --heading: #f4f4f5; --reading: #d6d6d9; --pencil: #8f8f96;
+  --line: #2a2a2d; --line-soft: #212123;
   --ink: #9db2fa; --ink-hover: #bccbfc; --ink-fill: #3f62de; --ink-fill-hover: #4d6fe6; --on-ink: #ffffff;
-  --ink-tint: #1f2742; --done: #5cc48e; --partial: #e0b54f; --miss: #f28b82;
-  --shadow-pop: inset 0 1px 0 rgb(255 255 255 / .08), 0 0 0 1px rgb(255 255 255 / .06), 0 18px 40px -10px rgb(0 0 0 / .85);
-  --shadow-panel: -1px 0 0 rgb(255 255 255 / .06), -24px 0 48px -12px rgb(0 0 0 / .8);
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / .6), 0 10px 24px -8px rgb(0 0 0 / .75);
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / .06), 0 1px 2px rgb(0 0 0 / .6), 0 10px 22px -8px rgb(0 0 0 / .7), 0 28px 56px -18px rgb(0 0 0 / .8);
-  --page-filter: none;
-  --shadow-cover: 0 0 0 1px rgb(255 255 255 / .07), 0 2px 4px rgb(0 0 0 / .6), 0 18px 36px -10px rgb(0 0 0 / .85);
-  --shadow-cover-lift: 0 0 0 1px rgb(255 255 255 / .1), 0 4px 8px rgb(0 0 0 / .6), 0 28px 50px -12px rgb(0 0 0 / .9);
-  --cover-page: brightness(.88); --cover-paper: var(--raised); --cover-sheet: #3d4657;
+  --ink-tint: #1c2338; --done: #5cc48e; --partial: #e0b54f; --miss: #f28b82;
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / .07), 0 12px 32px rgb(0 0 0 / .6);
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / .05), 0 10px 28px -10px rgb(0 0 0 / .7);
+  --shadow-cover: 0 0 0 1px rgb(255 255 255 / .07), 0 6px 16px -6px rgb(0 0 0 / .7);
+  --shadow-cover-lift: 0 0 0 1px rgb(255 255 255 / .1), 0 14px 28px -10px rgb(0 0 0 / .8);
+  --cover-page: brightness(.88); --cover-paper: var(--raised); --cover-sheet: #3a3a3e;
   --sheet-glass: linear-gradient(135deg, rgb(255 255 255 / .2), rgb(255 255 255 / .05));
   --sheet-glass-rim: rgb(255 255 255 / .45); --sheet-glass-line: rgb(255 255 255 / .16);
 }
 
-/* Dim: between light and dark. Deep navy instead of grey: the cards are a clearly lighter blue than the
-   background, so they read as raised, like white cards on grey in light mode. They're lit from above too
-   (a navy a little lighter at the top, a bright top edge, a deep shadow). */
+/* Dim: deep navy instead of grey. The shell is the deepest blue, the panes a clearly lighter one. */
 :root[data-theme="dim"] {
   color-scheme: dark;
-  --dark-page: #152238; --desk: #0e1726; --sheet: #152238; --raised: #1c2c46; --field: #111b2e; --header: #152238;
-  --sheet-fill: linear-gradient(180deg, #1d2e4a 0%, #16243b 40%, #132034 100%); --sheet-edge: rgb(255 255 255 / .12);
+  --shell: #0b1322; --pane: #121d31; --sheet: #121d31; --well: #17243c; --raised: #1d2c47; --field: #0f192b;
+  --dark-page: #152238; --pane-edge: rgb(255 255 255 / .05); --tab-idle: #0f182a; --tab-hover: #152036;
   --pop: #f2f5fa; --on-pop: #0e1726;
-  --selected: #f2f5fa; --on-selected: #0e1726;
+  --selected: #223352; --on-selected: #ffffff;
   --graphite: #e1e8f2; --heading: #ffffff; --reading: #d6dfeb; --pencil: #93a5bf;
-  --line: #283b59; --line-soft: #1f3049;
+  --line: #24354f; --line-soft: #1b2a42;
   --ink: #9cb8ff; --ink-hover: #bfd0ff; --ink-fill: #3f6ce4; --ink-fill-hover: #4d79ec; --on-ink: #ffffff;
   --ink-tint: #223a66; --done: #6acb98; --partial: #e6bd5c; --miss: #f59a92;
   --shadow-pop: 0 16px 40px rgb(2 8 20 / .5), 0 0 0 1px rgb(255 255 255 / .08);
-  --shadow-panel: -16px 0 40px rgb(2 8 20 / .45);
-  --shadow-soft: 0 2px 10px rgb(2 8 20 / .4);
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / .05), 0 1px 2px rgb(2 8 20 / .5), 0 10px 22px -8px rgb(2 8 20 / .6), 0 28px 56px -18px rgb(2 8 20 / .7);
-  --page-filter: none;
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / .06), 0 10px 28px -10px rgb(2 8 20 / .7);
   --shadow-cover: 0 1px 2px rgb(0 0 0 / .5), 0 8px 22px -6px rgb(0 0 0 / .7);
   --shadow-cover-lift: 0 2px 3px rgb(0 0 0 / .5), 0 16px 32px -8px rgb(0 0 0 / .8);
   --cover-page: brightness(.88); --cover-paper: var(--raised); --cover-sheet: #50607e;

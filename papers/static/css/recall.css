@@ -8,23 +8,23 @@
 .recall-results { display: grid; gap: 14px; }
 .match-card { grid-template-columns: 92px minmax(0, 1fr); align-items: start; gap: 22px; border-radius: 12px; transition: transform .3s ease; }
 .match-cover { position: relative; width: 82px; margin: 2px 0 6px; }
-.match-card:hover { transform: translateY(-2px); }
+.match-card:hover { background: var(--raised); }
 .match-card:hover .match-cover .cover { transform: translateY(-3px) rotate(-1.5deg); }
 .match-card:hover .match-cover .cover-sheet { transform: rotate(9deg) translate(6px, 0); }
 .match-text { display: grid; gap: 3px; min-width: 0; }
 
 /* Ideas to try, and the rest of the page. */
 .try-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.try-idea { border: 1px solid var(--line); background: var(--sheet); color: var(--graphite); border-radius: 999px; padding: 7px 14px;
-  font: 14px/1.35 var(--ui); cursor: pointer; text-align: left; max-width: 100%; transition: border-color .2s, color .2s, transform .2s; }
-.try-idea:hover { border-color: var(--ink); color: var(--ink); transform: translateY(-1px); }
+.try-idea { border: 1px solid transparent; background: var(--well); color: var(--graphite); border-radius: var(--r-pill); padding: 6px 14px;
+  font: var(--t-md)/1.35 var(--ui); cursor: pointer; text-align: left; max-width: 100%; transition: border-color .2s, color .2s, transform .2s; }
+.try-idea:hover { background: var(--raised); color: var(--heading); }
 .recall-extras { margin-top: 34px; }
 
 /* The figure quiz: the figure without boxes; after a click, the part's box (blue if found, red if not) and the click. */
 .fq-stage { display: grid; gap: 10px; justify-items: start; }
 .fq-from { font-size: 14px; color: var(--pencil); }
 .fq-ask { font-size: 18px; color: var(--heading); min-height: 1.5em; }
-.fq-total { display: block; margin-top: 4px; font-weight: 700; color: var(--ink); }
+.fq-total { display: block; margin-top: 4px; font-weight: 600; color: var(--ink); }
 .fq-frame { position: relative; display: inline-block; max-width: min(100%, 620px); cursor: crosshair; border-radius: 8px; overflow: hidden;
   background: #fff; box-shadow: var(--shadow-pop); }
 .fq-frame img { display: block; max-width: 100%; }

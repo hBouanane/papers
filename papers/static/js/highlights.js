@@ -25,7 +25,7 @@ export function pdfAnchor(range, container) {
 
 // One box per line of selected text: only the text itself (not the boxes of the elements around it),
 // with pieces on the same line joined, so overlapping parts don't look darker.
-function lineBoxes(range) {
+export function lineBoxes(range) {
   const root = range.commonAncestorContainer.nodeType === Node.TEXT_NODE ? range.commonAncestorContainer.parentNode : range.commonAncestorContainer;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const pieces = [];

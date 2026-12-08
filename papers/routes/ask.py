@@ -99,34 +99,16 @@ _installing = {"state": ""}  # "", "working", "done", or an error in plain words
 @router.post("/index/install-local")
 def install_local():
     """Install Papers' own small model's package (fastembed) into this Papers, in the background; then it's the default."""
-    import subprocess
-    import sys
     import threading
     if embed.local_available():
         return index_status()
 
     def work():
         _installing["state"] = "working"
-        tries = [[sys.executable, "-m", "pip", "install", "fastembed>=0.4"]]
-        import shutil
-        if uv := shutil.which("uv"):
-            tries.append([uv, "pip", "install", "--python", sys.executable, "fastembed>=0.4"])
-        last = ""
-        for cmd in tries:
-            try:
-                r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
-            except (OSError, subprocess.TimeoutExpired) as e:
-                last = str(e)
-                continue
-            if r.returncode == 0:
-                import importlib
-                importlib.invalidate_caches()
-                _installing["state"] = "done"
-                if not db.setting("rag_embed") or db.setting("rag_embed") == "local":
-                    passages.index_all()  # now its vectors, in the background
-                return
-            last = (r.stderr or r.stdout)[-300:]
-        _installing["state"] = f"It couldn't be installed here: {last.strip() or 'no installer found'}. Run: uv tool install \"papers-app[local-search]\""
+        ok, why = embed.install_local()
+        _installing["state"] = "done" if ok else why
+        if ok and (not db.setting("rag_embed") or db.setting("rag_embed") == "local"):
+            passages.index_all()  # now its vectors, in the background
     threading.Thread(target=work, name="install-local-search", daemon=True).start()
     return index_status()
 

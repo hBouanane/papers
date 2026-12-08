@@ -4,6 +4,22 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
+- **Check any answer in one click**: a citation opens the paper with the cited passage marked on its page (in the PDF
+  and the Text view), found even across ligatures, hyphens and page breaks. Recall's passages and the comparison
+  table's pages open the same way.
+- **Answers say first how much your papers cover**: when your papers answer only part of a question, or none of it,
+  the answer says so above it, and an unanswerable question gets a short "not in your papers" instead of a tour of
+  unrelated passages.
+- **Ask in a panel beside the page**: the conversation docks at the right while you keep browsing; its top bar lists
+  your conversations (kept in this browser), starts a new one, widens to the guide-like reading, or folds away. The
+  search behind each answer is one folded line. Up to 5 passages come from one paper instead of 3, which found the
+  right page for 93% of the evaluation's questions instead of 81%.
+- **Compare a goal's papers**: a table with one row per paper and one column per question (problem, method, data,
+  main result, limitations, or your own), every cell citing its page, "Not in this paper" when it isn't. Kept per
+  goal, so a new column fills only itself; export to CSV.
+- **An accuracy evaluation anyone can run** (`evals/`): 61 questions on 8 open papers, each with the exact sentence
+  that holds its answer; it measures whether the right paper, page and passage are found, and with `--answers`
+  whether answers are correct, cite the evidence, and say when the papers can't answer.
 - **Ask, from anywhere**: one ask bar goes with you through the app and knows where you are: on a paper it asks about
   that paper, on a goal about that goal's papers, elsewhere about your whole library (the context shows as a chip;
   take it off to ask everything). It rests as a short line at the bottom; near it, it says what it's for; point at it
@@ -18,6 +34,11 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 - **The reader**: where you are (Library › the paper) moves into the top bar, so the bottom is the ask box's, in every
   view: in the paper it asks about the paper, in the guide about the guide.
 - **Make a goal right from a paper**: in its goals, type a new goal and the paper goes in it, without leaving the page.
+- **A daily reading goal, and streaks**: choose how many minutes a day (Settings, or right on the Library). The
+  Library's *Today* card fills a ring as you read, counts the days in a row you reached it (and your best), and
+  shows the last seven days; the reader's bar has a small ring, and reaching the goal is celebrated. Only real reading
+  counts: the page in front of you, you there, not skimming or racing through. Today not reached yet doesn't break
+  the streak until the day is over.
 - **Search by meaning, by default and remembered**: Papers' own small model is used when it's installed (Settings can
   install it in one click); a provider only if you choose one. Vectors are kept per model, so turning it off and on,
   or going back to a model, reuses them; Settings shows what's kept per model, and frees the space of one you don't

@@ -1,7 +1,9 @@
 // Reading progress: what you've actually read (the strip under the bar and the percentage), skimming,
 // and saving it to the server as you go.
-import { api, pct } from "../../core.js";
+import { api, pct, toast } from "../../core.js";
 import { SLICES, startTracker, stripBackground } from "../../tracker.js";
+import { todayRing } from "../../components/streak.js";
+import { celebrate } from "../shared.js";
 
 // The part of the paper on screen, as a box on the strip.
 export const paintView = (r) => {
@@ -44,10 +46,24 @@ export function setupProgress(r) {
     const update = tracker.take();
     if (!update) return;
     if (update.position !== null) r.saved = update.position;
-    const body = JSON.stringify({ position: r.saved, slices: update.slices });
+    const body = JSON.stringify({ position: r.saved, slices: update.slices, seconds: update.seconds });
     fetch(`/api/papers/${id}/progress`, { method: "PUT", headers: { "Content-Type": "application/json" }, body, keepalive }).catch(() => {});
   };
   const flushTimer = setInterval(flush, 4000);
+  // Today's goal, in the bar; reaching it while reading is celebrated (once a day).
+  let metBefore = null;
+  const showToday = async () => {
+    const s = await api("/streak").catch(() => null);
+    if (!s || !$("#today-ring")) return;
+    $("#today-ring").innerHTML = todayRing(s);
+    if (metBefore === false && s.met_today) {
+      celebrate();
+      toast(`Today's goal reached: ${s.goal} minutes.${s.streak > 1 ? ` ${s.streak} days in a row!` : " A streak begins."}`);
+    }
+    metBefore = s.met_today;
+  };
+  showToday();
+  const todayTimer = setInterval(showToday, 30000);
   const onHide = () => flush(true);
   addEventListener("pagehide", onHide);
 
@@ -64,6 +80,7 @@ export function setupProgress(r) {
       flush(true);
       tracker.stop();
       clearInterval(flushTimer);
+      clearInterval(todayTimer);
       removeEventListener("pagehide", onHide);
       document.body.classList.remove("skimming");
     },

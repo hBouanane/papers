@@ -19,6 +19,7 @@ export function startTracker({ scroller, paper, words, onRead }) {
   let lastTop = scroller.scrollTop;
   let lastT = performance.now();
   let position = null; // start of the last slice actually read this session
+  let activeMs = 0; // real reading time since the last take(), for the daily goal
   const fresh = new Set();
 
   const touched = () => (lastInput = Date.now());
@@ -34,6 +35,7 @@ export function startTracker({ scroller, paper, words, onRead }) {
     lastT = now;
     lastTop = scroller.scrollTop;
     if (mode !== "read" || document.hidden || Date.now() - lastInput > IDLE_MS || screensPerSecond > FAST) return;
+    activeMs += Math.min(seconds, 2) * 1000; // here and reading (a long pause between ticks isn't reading)
     // Reading happens in the middle of the screen, not at its edges.
     const height = scroller.scrollHeight;
     const first = Math.max(0, Math.floor(((scroller.scrollTop + screen * 0.15) / height) * SLICES));
@@ -68,8 +70,10 @@ export function startTracker({ scroller, paper, words, onRead }) {
     setMode(next) { mode = next; lastT = performance.now(); lastTop = scroller.scrollTop; },
     // What to send to the server since the last call (null when nothing changed).
     take() {
-      if (position === null && !fresh.size) return null;
-      const update = { position, slices: [...fresh] };
+      const seconds = Math.floor(activeMs / 1000);
+      if (position === null && !fresh.size && seconds < 5) return null;
+      const update = { position, slices: [...fresh], seconds };
+      activeMs -= seconds * 1000;
       fresh.clear();
       position = null;
       return update;

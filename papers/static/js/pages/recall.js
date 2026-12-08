@@ -4,6 +4,7 @@ import { cover, drawCovers } from "../covers.js";
 import { coverFan, paperCard, shorten } from "./shared.js";
 import { firstPaper, sampleBackdrop } from "./welcome.js";
 import { figureQuiz } from "../figureplay.js";
+import { openAtPassage } from "../passage.js";
 
 // ---------- Recall ----------
 // Your papers, big, behind Recall (since that's what it searches): three first pages fanned out like the
@@ -77,7 +78,7 @@ export async function recallPage() {
             <span class="match-text"><a class="paper-name" href="/papers/${m.paper.id}">${esc(m.paper.title)}</a>
             <span class="result-cite">${cite(m.paper)}</span>
             <span class="match-reason">${esc(m.reason)}</span>
-            ${at ? `<button type="button" class="match-where" data-paper="${m.paper.id}" data-page="${at.page || ""}">
+            ${at ? `<button type="button" class="match-where" data-paper="${m.paper.id}" data-page="${at.page || ""}" data-text="${esc(at.text)}">
               <span class="match-page">${at.page ? `Page ${at.page}` : "In the text"}</span>
               <span class="match-quote">“${esc(at.text.length > 220 ? at.text.slice(0, 220) + "…" : at.text)}”</span></button>` : ""}</span></div>`;
         }).join("")}</div>`
@@ -86,11 +87,16 @@ export async function recallPage() {
         box.onclick = (ev) => { // the passage opens the paper at its page
           const w = ev.target.closest(".match-where");
           if (!w) return;
-          try { if (w.dataset.page) sessionStorage.setItem(`papers.page.${w.dataset.paper}`, w.dataset.page); } catch { /* fine */ }
-          go(`/papers/${w.dataset.paper}/read`);
+          openAtPassage(go, w.dataset.paper, w.dataset.page, w.dataset.text);
         };
       } catch (err) { box.innerHTML = `<p class="error">${esc(err.message)}</p>`; }
       finally { app.querySelector("#backdrop")?.classList.remove("searching"); }
     });
   };
+  // Asked from the search (components/command-search.js): search it right away.
+  try {
+    const asked = sessionStorage.getItem("papers.recall.q");
+    sessionStorage.removeItem("papers.recall.q");
+    if (asked) { input.value = asked; app.querySelector("#recall").requestSubmit(); }
+  } catch { /* nothing asked */ }
 }

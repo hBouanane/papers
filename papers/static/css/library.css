@@ -3,10 +3,10 @@
 /* ---------- The reading desk ---------- */
 /* A calm home: a serif greeting, the paper you opened last as a big cover, the others as a row of covers. */
 .library-head { margin-bottom: 36px; }
-.greeting { font-family: var(--paper); font-weight: 500; font-size: 46px; line-height: 1.1; letter-spacing: -0.005em; }
+.greeting { font: 600 28px/1.2 var(--ui); letter-spacing: -.02em; }
 .library-head .lede { max-width: 60ch; margin-top: 10px; }
-.lede-paper { font-family: var(--paper); font-style: italic; color: var(--graphite); }
-@media (max-width: 640px) { .greeting { font-size: 36px; } .library-head { margin-bottom: 24px; } }
+.lede-paper { font-family: var(--ui); font-style: normal; color: var(--graphite); font-weight: 500; }
+@container page (max-width: 520px) { .greeting { font-size: 36px; } .library-head { margin-bottom: 24px; } }
 
 /* The heading sits above both columns, so the first card and the side boxes start on the same line.
    Long titles in the side boxes shorten with "…" instead of widening them. */
@@ -14,7 +14,7 @@
 .desk-heading { grid-column: 1; }
 .desk-main { grid-column: 1; min-width: 0; }
 .desk-side { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-@media (max-width: 900px) { .desk { grid-template-columns: minmax(0, 1fr); } .desk-side { grid-column: 1; grid-row: auto; margin-top: 20px; } }
+@container page (max-width: 720px) { .desk { grid-template-columns: minmax(0, 1fr); } .desk-side { grid-column: 1; grid-row: auto; margin-top: 20px; } }
 .desk-main h2, .desk-box h2 { font-size: 17px; }
 .desk-box { padding: 16px 18px; }
 .desk-box h2 { margin-bottom: 12px; }
@@ -33,9 +33,9 @@
 .start-more a { color: var(--heading); font-weight: 400; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .start-more a:hover { color: var(--ink); }
 .desk-done { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: center; padding: 24px; }
-.desk-done h3 { font-size: 22px; margin-bottom: 4px; }
-@media (max-width: 600px) { .desk-done { grid-template-columns: 1fr; } }
-.card-goal { font-size: 12px; font-weight: 700; color: var(--pencil); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-done h3 { font-size: 17px; margin-bottom: 4px; }
+@container page (max-width: 480px) { .desk-done { grid-template-columns: 1fr; } }
+.card-goal { font-size: 12px; font-weight: 600; color: var(--pencil); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-cite { font-size: 14px; color: var(--pencil); }
 .card-quote { font-family: var(--paper); font-style: italic; color: var(--pencil); font-size: 15px; line-height: 1.55; margin-top: 8px;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -53,7 +53,7 @@
 .continue:hover .continue-title { color: var(--ink); }
 .continue:hover .cover-wrap .cover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 3px 6px rgb(0 0 0 / .2), 0 24px 40px -10px rgb(0 0 0 / .5); }
 .continue:hover .cover-wrap .cover-sheet { transform: rotate(9deg) translate(12px, 0); }
-@media (max-width: 560px) {
+@container page (max-width: 460px) {
   .continue { grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: 16px; }
   .continue-title { font-size: 20px; }
   .continue .card-quote { -webkit-line-clamp: 2; }
@@ -64,7 +64,7 @@
 /* Also reading: a row of covers on the desk, title underneath. */
 .shelf-heading { margin: 32px 0 14px; }
 .shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 22px; }
-@media (max-width: 560px) { .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; } }
+@container page (max-width: 460px) { .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; } }
 .shelf-item { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; min-width: 0; }
 .shelf-item .cover { margin-bottom: 8px; }
 .shelf-title { font-size: 15px; line-height: 1.3; color: var(--heading);
@@ -77,21 +77,23 @@
 /* An older "continue reading" card. */
 .resume { display: grid; gap: 6px; padding: 22px 26px; text-decoration: none; color: inherit; max-width: 760px; }
 .resume:hover { border-color: var(--pencil); }
-.resume-label { font-size: 14px; font-weight: 700; color: var(--pencil); }
+.resume-label { font-size: 14px; font-weight: 600; color: var(--pencil); }
 .resume-title { font-family: var(--paper); font-weight: 600; font-size: 24px; line-height: 1.25; margin-top: 4px; }
 .resume-cite { color: var(--pencil); font-size: 15px; }
 .resume-quote { font-family: var(--paper); font-style: italic; font-size: 18px; line-height: 1.6; color: var(--pencil); margin: 10px 0 4px; max-width: 62ch; }
-.resume-foot { color: var(--ink); font-weight: 700; margin-top: 6px; }
+.resume-foot { color: var(--ink); font-weight: 600; margin-top: 6px; }
 .also { margin-top: 12px; color: var(--pencil); font-size: 15px; }
 
 /* ---------- The paper list: light rows with a tiny first page, one progress cell, actions on hover ---------- */
-.table { overflow: hidden; }
-.row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 190px 90px 100px; gap: 18px; align-items: center; padding: 12px 20px; text-decoration: none; color: inherit; }
+/* No frame around the list: rows with hairlines between them, a quiet header (like a table in Anara) */
+.sheet.table { overflow: visible; background: none; border-radius: 0; }
+.row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 190px 90px 100px; gap: 18px; align-items: center; padding: 12px 12px; border-radius: var(--r-md); text-decoration: none; color: inherit; }
 .row + .row { border-top: 1px solid var(--line-soft); }
 .row.paper { cursor: pointer; }
-.row.paper:hover { background: var(--raised); }
+.row.paper:hover { background: var(--well); }
+.row + .row.paper:hover, .row.paper:hover + .row { border-top-color: transparent; }
 .row.paper:hover .row-title { color: var(--ink); }
-.row-head { padding-top: 10px; padding-bottom: 10px; font-size: 13px; font-weight: 700; color: var(--pencil); background: color-mix(in srgb, var(--raised) 60%, var(--sheet)); }
+.row-head { padding-top: 6px; padding-bottom: 6px; font-size: var(--t-xs); font-weight: 500; color: var(--pencil); background: none; }
 .row-thumb { width: 36px; }
 .row-thumb .cover-sheet { display: none; }
 .row-thumb .cover { box-shadow: 0 2px 6px rgb(0 0 0 / .18); transition: transform .3s cubic-bezier(.3, .8, .25, 1); }
@@ -100,16 +102,16 @@
 .row-thumb .cover-title { font-size: 5px; -webkit-line-clamp: 5; line-height: 1.2; }
 .row-thumb .cover-rule, .row-thumb .cover-cite { display: none; }
 .row-main { display: grid; gap: 3px; min-width: 0; }
-.row-title { color: inherit; text-decoration: none; font-family: var(--paper); font-weight: 600; font-size: 17px; line-height: 1.3;
+.row-title { color: inherit; text-decoration: none; font-family: var(--ui); font-weight: 500; font-size: var(--t-lg); line-height: 1.35;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.row-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--pencil); }
+.row-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--t-sm); color: var(--pencil); }
 .row-goal { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 12px; font-weight: 700; color: var(--pencil); background: var(--raised); border-radius: 999px; padding: 1px 9px; }
+  font-size: 12px; font-weight: 600; color: var(--pencil); background: var(--raised); border-radius: 999px; padding: 1px 9px; }
 .row-snippet { font-family: var(--paper); font-size: 15px; color: var(--pencil); margin-top: 4px; }
 .row-snippet b { color: var(--graphite); font-weight: 600; }
 .row-cell { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .row-progress { display: grid; gap: 6px; font-size: 13px; }
-.row-status { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: var(--graphite); }
+.row-status { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--graphite); }
 .row-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .row-status.status-reading::before { background: var(--ink); }
 .row-status.status-read::before { background: var(--done); }
@@ -120,7 +122,7 @@
 .row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; opacity: .55; transition: opacity .1s; }
 .row-actions .danger { color: var(--miss); }
 @media (hover: none) { .row-actions { opacity: 1; } .row-open { display: none; } }
-@media (max-width: 760px) {
+@container page (max-width: 620px) {
   .row-head { display: none; }
   .row { grid-template-columns: 36px minmax(0, 1fr); gap: 8px 14px; }
   .row-thumb { grid-row: span 2; }
@@ -149,4 +151,47 @@
 .add-goal { display: grid; gap: 6px; font-size: 14px; }
 .add-hint { font-size: 13px; color: var(--pencil); }
 .empty .add-panel { left: 50%; right: auto; transform: translateX(-50%); text-align: left; }
-@media (max-width: 560px) { .add-link { flex-direction: column; align-items: stretch; } }
+@container page (max-width: 460px) { .add-link { flex-direction: column; align-items: stretch; } }
+
+/* Today: the daily reading goal and the streak (components/streak.js). All in ink: a ring that fills as you read today,
+   the days in a row, and the last seven days as small bars (how far each got toward the goal; full ones in ink).
+   Coming in, the ring fills, the numbers count up (animateToday) and the bars grow one after another. */
+.today { display: grid; gap: 16px; }
+.today-top { display: flex; align-items: center; gap: 14px; }
+.today-ring { position: relative; display: grid; place-items: center; flex-shrink: 0; }
+.ring-track { stroke: color-mix(in srgb, var(--pencil) 18%, transparent); }
+.ring-fill { stroke: var(--ink); transition: stroke-dashoffset .8s cubic-bezier(.2, .8, .2, 1); }
+.today .ring-fill { animation: ring-in 1.1s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ring-in { from { stroke-dashoffset: var(--c); } }
+.today.is-met .ring-fill { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ink) 45%, transparent)); }
+.today-num { position: absolute; display: grid; justify-items: center; line-height: 1; }
+.today-num strong { font-size: 18px; font-weight: 600; color: var(--heading); }
+.today-num span { font-size: 10px; color: var(--pencil); margin-top: 3px; }
+.today-text { display: grid; gap: 3px; min-width: 0; }
+.today-streak { display: inline-flex; align-items: center; gap: 6px; color: var(--heading); font-weight: 600; font-size: var(--t-md); }
+.today-streak svg { color: var(--ink); }
+.today-streak:not(.is-zero) svg { animation: flicker 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.06, .96) rotate(-3deg); } 60% { transform: scale(.97, 1.04) rotate(2deg); } }
+.today-streak.is-zero svg { color: var(--pencil); opacity: .6; }
+.today-streak strong { font-size: 18px; }
+.today-best { font-size: var(--t-xs); color: var(--pencil); }
+.today-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; }
+.today-day { display: grid; justify-items: center; gap: 5px; font-size: 10.5px; font-weight: 500; color: var(--pencil); }
+.today-day i { position: relative; display: block; width: 10px; height: 30px; border-radius: var(--r-pill); overflow: hidden;
+  background: color-mix(in srgb, var(--pencil) 12%, transparent); }
+.today-day b { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--h) * 100%); min-height: 0; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 38%, transparent); transform-origin: bottom;
+  animation: bar-grow .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.15s + var(--i) * 70ms); }
+.today-day.is-met b { background: var(--ink); }
+@keyframes bar-grow { from { transform: scaleY(0); } }
+.today-day.is-today span { color: var(--heading); font-weight: 600; }
+.today-day.is-today i { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 55%, transparent); }
+.today-day:hover b { filter: brightness(1.1); }
+.today-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--t-xs); font-weight: 500; color: var(--pencil); }
+.today-goal select { width: auto; height: 28px; padding: 0 8px; font-size: var(--t-xs); }
+@media (prefers-reduced-motion: reduce) { .today .ring-fill, .today-day b, .today-streak svg { animation: none; } }
+/* In the reader's bar: a small ring, and the streak */
+.bar-today { display: inline-flex; align-items: center; gap: 3px; font: 600 12px var(--ui); color: var(--ink); line-height: 1; }
+.bar-today .ring-track { stroke: var(--line); }
+.bar-today.is-met .ring-fill { stroke: var(--streak); }
+.continue-title, .resume-title { font: 600 19px/1.3 var(--ui); letter-spacing: -.01em; }

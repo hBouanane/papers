@@ -226,3 +226,43 @@ def test_meaning_search_works_without_numpy(client, monkeypatch):
     for pid in (1, 2):
         embed.embed_paper(pid)
     assert embed.closest("skip links")[0][0] in {p["id"] for p in search.search("skip links")["passages"] if p["paper_id"] == r["id"]}
+
+
+def test_the_answer_says_first_how_much_the_papers_cover(client, monkeypatch):
+    add(client, "Deep Residual Learning", RESNET, year=2016)
+    monkeypatch.setattr(ai, "configured", lambda: True)
+    monkeypatch.setattr(ai, "parse", lambda *a, **k: type("T", (), {"terms": []})())
+
+    def ask(pieces):
+        monkeypatch.setattr(ai, "stream", lambda system, content: iter(pieces))
+        return [json.loads(x) for x in client.post("/api/library/ask", json={"question": "Why do shortcuts help?"}).text.splitlines()]
+
+    # the verdict arrives in pieces, then the answer: the verdict is its own event, never part of the text
+    lines = ask(["COVER", "AGE: par", "tial\n\nShortcuts help training [1]. ", "Nothing on speed."])
+    assert [x["coverage"] for x in lines if x["type"] == "coverage"] == ["partial"]
+    assert "".join(x.get("text", "") for x in lines) == "Shortcuts help training [1]. Nothing on speed."
+    # a model that skips the line: the answer is kept whole, with no verdict
+    lines = ask(["Shortcuts help ", "training [1]."])
+    assert not [x for x in lines if x["type"] == "coverage"] and "".join(x.get("text", "") for x in lines) == "Shortcuts help training [1]."
+    # bold, and on the same line as the answer
+    lines = ask(["**COVERAGE: none** The papers don't discuss quantum gravity at all, only residual networks and shortcuts."])
+    assert [x["coverage"] for x in lines if x["type"] == "coverage"] == ["none"]
+    assert "".join(x.get("text", "") for x in lines).startswith("The papers don't")
+
+
+def test_questions_about_the_library_itself_see_the_list_of_papers(client, monkeypatch):
+    add(client, "Deep Residual Learning", RESNET, year=2016)
+    add(client, "Attention Is All You Need", TRANSFORMER, year=2017)
+    monkeypatch.setattr(ai, "configured", lambda: True)
+    monkeypatch.setattr(ai, "parse", lambda *a, **k: type("T", (), {"terms": []})())
+    seen = {}
+
+    def stream(system, content):
+        seen["content"] = content
+        yield "COVERAGE: full\n\nYou have 2 papers."
+    monkeypatch.setattr(ai, "stream", stream)
+    # nothing in the passages matches "what papers do I have", but the list of papers still answers it
+    lines = [json.loads(x) for x in client.post("/api/library/ask", json={"question": "what papers do i have"}).text.splitlines()]
+    assert "You have 2 papers." in "".join(x.get("text", "") for x in lines)
+    library = seen["content"].split("<library>")[1].split("</library>")[0]
+    assert "Deep Residual Learning (2016)" in library and "Attention Is All You Need (2017)" in library

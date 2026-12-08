@@ -1,0 +1,221 @@
+/* The app's frame (js/shell.js), loaded last so it has the final say on where things sit.
+   A grey shell (--shell) holds the sidebar on the left and the panes: the page, and beside it the ask panel; in the
+   reader the paper, the notes page and the Ask/Words/Highlights panel. Each pane is a white sheet with rounded top
+   corners; the grey gap between them (--pane-gap) separates them, so light mode needs no border (--pane-edge). */
+:root { --side-w: 236px; --pane-r: var(--r-lg); }
+/* The window itself never scrolls: each pane scrolls inside its own rounded sheet, so every edge and corner stays in view */
+html { scrollbar-gutter: auto; }
+body { display: flex; height: 100vh; overflow: hidden; background: var(--shell); }
+body.side-hidden { --side-w: 0px; }
+
+/* ---------- The sidebar (js/shell.js): search, the sections, Reading now, your goals as folders of papers ---------- */
+.sidebar { position: sticky; top: 0; flex: none; width: var(--side-w); height: 100vh; overflow: hidden auto; z-index: 25;
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 8px 10px; background: var(--shell);
+  transition: width .2s ease, padding .2s ease; scrollbar-width: none; }
+body.side-hidden .sidebar { padding-inline: 0; }
+.side-top { display: flex; align-items: center; gap: 6px; padding: 0 2px 8px; white-space: nowrap; }
+.sidebar .wordmark { font: 600 16px var(--ui); letter-spacing: -.02em; color: var(--heading); text-decoration: none; }
+.side-btn { color: var(--pencil); }
+
+/* Search: looks like a box to type in; opens the search (components/command-search.js) */
+.side-search { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; margin: 0 0 8px; padding: 0 8px 0 10px; flex: none;
+  border: 1px solid var(--line-soft); border-radius: var(--r-md); background: var(--pane); color: var(--pencil);
+  font: 400 var(--t-sm) var(--ui); text-align: left; cursor: pointer; white-space: nowrap; transition: border-color .12s, color .12s; }
+.side-search:hover { border-color: var(--line); color: var(--graphite); }
+.side-search svg { flex: none; }
+.side-search span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.side-search kbd { margin: 0; opacity: 1; border: 0; padding: 1px 5px; border-radius: 4px; background: var(--raised); font: 500 11px var(--ui); color: var(--pencil); }
+
+/* One row style for every link in the sidebar: an 18px icon (or a ring, or a dot), the words, a count at the right */
+.side-nav, .side-list { display: flex; flex-direction: column; gap: 1px; }
+.side-nav a, .side-goals-head > a[data-nav], .side-item { display: flex; align-items: center; gap: 10px; min-width: 0; height: 30px; padding: 0 10px; border-radius: var(--r-sm);
+  color: var(--graphite); font: 500 var(--t-md) var(--ui); text-decoration: none; white-space: nowrap; transition: background .12s, color .12s; }
+.side-nav a svg, .side-goals-head > a svg, .side-item > svg { flex: none; color: var(--pencil); }
+.side-nav a span, .side-goals-head > a span, .side-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.side-nav a:hover, .side-goals-head > a[data-nav]:hover, .side-item:hover { background: var(--raised); color: var(--heading); }
+.side-nav a.active, .side-goals-head > a[data-nav].active, .side-item.active { background: var(--selected); color: var(--heading); }
+.side-nav a.active svg, .side-goals-head > a.active svg, .side-item.active > svg { color: var(--heading); }
+/* Goals: a row like Home and Recall (it opens the Goals page), with + for a new goal when you point at it; your goals under it */
+.side-goals-head { position: relative; margin-bottom: 1px; }
+.side-goals-add { position: absolute; right: 4px; top: 3px; opacity: 0; transition: opacity .12s; }
+.side-goals-head:hover .side-goals-add, .side-goals-add:focus-visible { opacity: 1; }
+/* on a goal's page the goal is the one marked, not the Goals row above it */
+.side-goals-group:has(#side-goals .active) .side-goals-head > a.active { background: none; }
+.side-count { flex: none; font: 500 var(--t-xs) var(--ui); color: var(--pencil); }
+
+/* Sections: a small grey label; Goals' label is a link to the Goals page, with + for a new goal */
+.side-group { margin-top: var(--s-4); }
+.side-label { display: flex; align-items: center; justify-content: space-between; height: 24px; margin: 0 0 2px; padding: 0 2px 0 10px;
+  font: 500 var(--t-xs) var(--ui); letter-spacing: 0; color: var(--pencil); }
+.side-none { margin: 2px 10px; font-size: var(--t-sm); color: var(--pencil); line-height: 1.45; }
+
+/* Progress rings: how much of a paper you've read (Reading now), today's minutes (at the foot) */
+.side-ring { flex: none; fill: none; stroke-width: 2.5; }
+.side-ring-track { stroke: color-mix(in srgb, var(--pencil) 35%, transparent); }
+.side-ring-fill { stroke: var(--ink); stroke-linecap: round; }
+
+/* A goal: its folder icon turns into an arrow when you point at the row; the arrow opens its papers under it */
+.side-goal-row { position: relative; }
+.side-fold { position: absolute; left: 4px; top: 4px; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; padding: 0;
+  border: 0; border-radius: var(--r-sm); background: none; color: var(--pencil); cursor: pointer; opacity: 0; }
+.side-fold svg { transition: transform .15s ease; }
+.side-goal.is-open .side-fold svg { transform: rotate(90deg); }
+.side-fold:hover { background: var(--selected); color: var(--heading); }
+.side-goal-row:hover .side-fold, .side-fold:focus-visible { opacity: 1; }
+.side-goal-row:hover .side-item > svg, .side-goal-row:has(.side-fold:focus-visible) .side-item > svg { visibility: hidden; }
+@media (hover: none) { .side-fold { opacity: 1; } .side-goal-row .side-item > svg { visibility: hidden; } }
+.side-papers { display: flex; flex-direction: column; gap: 1px; margin: 1px 0 4px; padding-left: 18px; }
+.side-paper { height: 28px; font-size: var(--t-sm); font-weight: 400; color: var(--graphite); }
+/* Where each paper stands: to read (an empty circle), reading (ink ring), next up (ink dot), read (a grey dot) */
+.side-dot { flex: none; width: 8px; height: 8px; margin: 0 5px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--pencil) 70%, transparent); }
+.side-dot.is-reading { border-color: var(--ink); }
+.side-dot.is-next { border-color: var(--ink); background: var(--ink); }
+.side-dot.is-read { border-color: transparent; background: color-mix(in srgb, var(--pencil) 55%, transparent); }
+.side-paper:has(.is-read) { color: var(--pencil); }
+.side-loose { color: var(--pencil); }
+
+/* The foot: today's reading against your goal, then Settings with the theme switch beside it. Stacked, so in the
+   icons-only sidebar the ring and the Settings icon stay in the icons' column. */
+.side-bottom { margin-top: auto; padding-top: 10px; display: flex; flex-direction: column; align-items: stretch; gap: 1px; }
+.side-today { font-size: var(--t-sm); color: var(--pencil); }
+.side-today.is-met .side-ring-fill { stroke: var(--streak); }
+.side-bottom-row { display: flex; align-items: center; gap: 4px; }
+.side-bottom-row > .side-item { flex: 1 1 auto; }
+.side-bottom-tools { display: flex; align-items: center; flex: none; }
+/* The theme switch sits at the sidebar's foot, small and still */
+.sidebar .theme-switch { position: relative; inset: auto; margin: 0; flex: none; box-shadow: none; background: transparent; border: 0; border-radius: var(--r-pill); }
+.sidebar .theme-switch .theme-thumb, .sidebar .theme-switch button { border-radius: 50%; }
+
+/* Icons only: a slim rail. Nothing moves: the sidebar just gets narrower and cuts its words off (they fade), so every
+   icon (and each paper's ring) stays where it was. Pointing at it opens it wide over the page; its icon keeps it open. */
+body.side-rail { --side-w: 56px; }
+.sidebar :is(.wordmark, .side-search span, .side-search kbd, .side-nav span, .side-goals-head span, .side-item > span, .side-count, .side-label, .side-none) {
+  transition: opacity .15s; }
+@media (min-width: 900px) {
+  body.side-rail .sidebar { position: fixed; left: 0; top: 0; bottom: 0; height: auto; width: 56px; z-index: 45; overflow: hidden;
+    transition: width .18s ease, box-shadow .18s ease; }
+  body.side-rail .shell-main { margin-left: 64px; }
+  body.side-rail.side-peek .sidebar { width: 236px; box-shadow: 8px 0 30px -12px rgb(0 0 0 / .25); }
+  body.side-rail:not(.side-peek) .sidebar :is(.wordmark, .side-search span, .side-search kbd, .side-nav span, .side-goals-head span, .side-item > span,
+    .side-count, .side-label, .side-none, .side-fold) { opacity: 0; pointer-events: none; }
+  body.side-rail:not(.side-peek) .side-papers { display: none; }
+  body.side-rail:not(.side-peek) .side-search { border-color: transparent; background: none; }
+  body.side-rail .sidebar :is(.side-nav a, .side-goals-head > a, .side-item, .side-search) { width: 220px; flex: none; }
+  body.side-rail .sidebar .side-bottom-row > .side-item { width: auto; flex: 1 1 auto; }
+  body.side-rail:not(.side-peek) .side-bottom-tools, body.side-rail:not(.side-peek) .side-goals-add { display: none; }
+  body.side-rail .side-toggle { color: var(--ink); }
+}
+
+/* ---------- The page: a white sheet set into the shell ---------- */
+.shell-main { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: var(--pane-gap) var(--pane-gap) var(--pane-gap) 0;
+  height: calc(100vh - 2 * var(--pane-gap)); overflow: hidden auto; scrollbar-gutter: stable; scrollbar-width: thin;
+  background: var(--pane); border: 1px solid var(--pane-edge); border-radius: var(--pane-r); position: relative; }
+/* Reading: the reader's panes are their own sheets (fixed to the window); the page sheet behind them must not show
+   through the gaps between them. */
+body.reading .shell-main { background: none; border-color: transparent; overflow: visible; }
+/* The page is a size container: its layouts follow the page's own width (narrower when the ask panel is open beside
+   it), not the window's (@container page in library.css, goals.css, paper.css). */
+.shell-main { container: page / inline-size; }
+.shell-main .container { max-width: 1080px; }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px;
+  background: color-mix(in srgb, var(--pane) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-radius: var(--pane-r) var(--pane-r) 0 0; }
+/* No path on this page (and the sidebar is showing): no empty bar above the page */
+body:not(.side-hidden) .topbar:has(> .bar-start:empty) { height: 10px; }
+.topbar .bar-start { flex: 0 1 auto; min-width: 0; display: flex; }
+.topbar .reader-back { flex: 0 1 auto; font: 500 var(--t-sm) var(--ui); color: var(--pencil); }
+.topbar .reader-back:hover { color: var(--heading); }
+.bar-title { font: 500 var(--t-md) var(--ui); color: var(--heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* "Show the sidebar": only on narrow screens, where the sidebar slides away */
+.side-show, .reader-tabs .side-show.tool-btn, .topbar .side-show.side-btn { display: none; }
+@media (max-width: 899px) { body.side-hidden :is(.topbar, .reader-tabs) .side-show.side-show { display: inline-grid; } }
+
+/* ---------- The open papers, as tabs (the reader's top row) ---------- */
+/* They sit on the grey frame, above the paper, like a browser's tabs: the others are soft grey blocks, the one you're
+   reading is white and flows into the paper under it, its foot curving out into the page on both sides. */
+.open-tabs { flex: 1; min-width: 0; display: flex; align-items: flex-end; align-self: stretch; gap: 4px; overflow: auto hidden; scrollbar-width: none;
+  padding: 0 10px; } /* the padding leaves room for the active tab's curved foot */
+.open-tabs::-webkit-scrollbar { display: none; }
+.open-tabs .tab { position: relative; display: inline-flex; align-items: center; gap: 8px; flex: 0 1 210px; min-width: 104px; max-width: 230px; height: 32px;
+  margin-bottom: 4px; padding: 0 4px 0 12px; border-radius: var(--r-md); background: var(--tab-idle); color: var(--pencil);
+  font: 500 var(--t-sm) var(--ui); text-decoration: none; transition: background .15s ease, color .15s ease; }
+.tab span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab svg { flex: none; }
+.tab:hover { background: var(--tab-hover); color: var(--graphite); }
+.open-tabs .tab.active { height: 36px; margin-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; background: var(--pane); color: var(--heading); }
+.open-tabs .tab.active::before, .open-tabs .tab.active::after { content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; pointer-events: none; }
+.open-tabs .tab.active::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--pane) 10px); }
+.open-tabs .tab.active::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--pane) 10px); }
+.tab-x { color: inherit; opacity: 0; }
+.tab:hover .tab-x, .tab.active .tab-x { opacity: .7; }
+.tab-x:hover { opacity: 1; }
+.reader-tabs .open-tabs { flex: 0 1 auto; margin: 0 -4px; }
+.reader-tabs .reader-panel-btn { margin-left: auto; }
+.reader-tabs .reader-back { flex: none; color: var(--pencil); }
+
+/* ---------- Reading: the paper, the notes page and the panel side by side, each its own sheet ----------
+   One calculation decides every width, so the paper always keeps at least --paper-min:
+   --pw is the panel's width (0 when closed), --nw the notes page's; --pw-sp and --nw-sp add the gap after each. */
+body.reading { --rx: calc(var(--side-w) + var(--pane-gap)); --ry: var(--pane-gap); --paper-min: 440px;
+  --avail: calc(100vw - var(--rx) - var(--ry)); --pw: 0px; --nw: 0px; --pw-sp: 0px; --nw-sp: 0px; }
+body.reading .topbar { display: none; }
+body.reading .reader-bar { left: var(--rx); right: var(--ry); top: var(--ry); background: none; border: 0; border-radius: 0; }
+/* the tab strip is the frame itself; the paper's white sheet starts with the tools row (or the handle, when they hide) */
+body.reading .reader-tabs { height: 40px; padding: 0 0 0 2px; background: none; }
+body.reading .reader-bar-inner, body.reading .reader-bar.is-auto .tools-handle { background: var(--pane); border: 1px solid var(--pane-edge);
+  border-width: 0 1px; border-radius: var(--pane-r) var(--pane-r) 0 0; }
+body.reading .reader-bar:not(.is-auto) .reader-bar-inner { border-bottom: 1px solid var(--line-soft); }
+body.reading .reader-bar.is-auto .tools-handle { height: 12px; border-bottom: 1px solid var(--line-soft); }
+body.reading .reader-bar.is-auto .reader-bar-inner { top: 52px; border-radius: 0; }
+/* the buttons on the strip (back, +, notes, panel) light up in the tabs' grey, not the page's */
+body.reading .reader-tabs :is(.tool-btn, .reader-tab-add):is(:hover, .is-on) { background: var(--tab-idle); color: var(--heading); }
+/* fixed to the window like the bar (inside the page sheet, its offsets would count from the sheet, not the window) */
+body.reading .reader-scroll { position: fixed; left: var(--rx); right: var(--ry); top: calc(var(--reader-top, 96px) + var(--ry)); bottom: var(--ry);
+  border: 1px solid var(--pane-edge); border-top: 0; border-radius: 0 0 var(--pane-r) var(--pane-r); }
+body.reading .notes { top: var(--ry); right: var(--ry); bottom: var(--ry); border: 1px solid var(--pane-edge); border-radius: var(--pane-r); }
+body.reading .notes-page { top: var(--ry); right: var(--ry); bottom: var(--ry); border: 1px solid var(--pane-edge); border-radius: var(--pane-r); overflow: hidden; }
+body.reading .guide-ask { bottom: calc(var(--ry) + 16px); }
+@media (min-width: 1100px) {
+  body.reading.notes-open { --pw: min(var(--panel-w, 420px), max(320px, var(--avail) - var(--paper-min) - var(--pane-gap))); --pw-sp: calc(var(--pw) + var(--pane-gap)); }
+  body.reading.notesdoc-open { --nw: min(var(--notes-page-w, 400px), max(280px, var(--avail) - var(--paper-min) - var(--pane-gap))); --nw-sp: calc(var(--nw) + var(--pane-gap)); }
+  /* Both open: the panel gets at most about half of what the paper leaves, the notes page the rest (280px at least) */
+  body.reading.notes-open.notesdoc-open {
+    --pw: min(var(--panel-w, 420px), max(320px, (var(--avail) - var(--paper-min) - 2 * var(--pane-gap)) * .55));
+    --nw: min(var(--notes-page-w, 400px), max(280px, var(--avail) - var(--paper-min) - 2 * var(--pane-gap) - var(--pw))); }
+  body.reading .reader-scroll, body.reading .reader-bar { right: calc(var(--ry) + var(--pw-sp) + var(--nw-sp)); }
+  body.reading.notes-open .notes { width: var(--pw); box-shadow: none; }
+  body.reading .notes-page { width: var(--nw); right: calc(var(--ry) + var(--pw-sp)); }
+  body.reading .guide-rail { right: calc(var(--ry) + var(--pw-sp) + var(--nw-sp) + 14px); }
+  body.reading.notes-open .chat-canvas { right: calc(var(--ry) + var(--pw-sp) + 8px); }
+  body.reading.notes-open .reader-route { left: calc(var(--rx) + (var(--avail) - var(--pw-sp) - var(--nw-sp)) / 2); }
+}
+/* The panel has its own close button: the one in the tabs row only opens it */
+body.notes-open #toggle-notes { display: none; }
+body.reading .reader-route { left: calc(var(--rx) + 16px); top: calc(var(--reader-top, 96px) + var(--ry) + 14px); }
+body.reading .guide-ask, body.reading .finish-card { margin-left: calc(var(--side-w) / 2); }
+@media (max-width: 899px) { body.reading { --rx: 0px; --ry: 0px; --pane-r: 0px; } }
+
+/* ---------- Ask your library: the bar centres on the page; the panel is a sheet beside it ---------- */
+.lib-ask:not(.is-over) { left: calc(50% + var(--side-w) / 2); }
+.lib-ask.is-over .lib-ask-panel { display: none; }
+.lib-ask.is-over:not(.is-wide-bar) { right: calc(var(--pane-gap) + 12px); bottom: calc(var(--pane-gap) + 12px); }
+.lib-ask:not(.is-over) { bottom: calc(var(--pane-gap) + 16px); }
+body.lib-ask-docked .shell-main { margin-right: calc(var(--lib-ask-w) + 2 * var(--pane-gap)); transition: margin-right .25s ease; }
+.lib-ask-view:not(.is-wide) { top: var(--pane-gap); right: var(--pane-gap); bottom: var(--pane-gap); overflow: hidden; background: var(--pane); box-shadow: none;
+  border: 1px solid var(--pane-edge); border-radius: var(--pane-r); }
+
+/* ---------- Narrow: the sidebar slides over the page, the page fills the window ---------- */
+@media (max-width: 899px) {
+  :root, body.side-hidden { --side-w: 0px; }
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; box-shadow: var(--shadow-pop); transition: transform .2s ease; }
+  body.side-hidden .sidebar { transform: translateX(-100%); padding-inline: 8px; }
+  .lib-ask:not(.is-over) { left: 50%; }
+  :root { --pane-r: 0px; }
+  .shell-main { margin: 0; height: 100vh; border: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sidebar, .tab { transition: none; } }
+
+/* The pictures behind Goals, Recall and the Map: very faint, so the page stays calm and the text clear */
+.recall-backdrop, .road-backdrop { opacity: .2; }
+.map-backdrop { opacity: .18 !important; }
+.recall-backdrop { inset: 56px var(--pane-gap) 0 calc(var(--side-w) + var(--pane-gap)); }

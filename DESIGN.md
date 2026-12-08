@@ -1,59 +1,64 @@
 # Design system
 
-A quiet, text-first tool for reading papers: a printed page on a grey desk, with blue ink as the
-only accent. The interface should get out of the way of the papers.
+A quiet, text-first tool for reading papers: white sheets set into a grey shell, with blue ink as the only
+accent. The interface gets out of the way of the papers. See `docs/design-review.md` for why it looks this way.
 
-## Palette
+## The frame
 
-Surfaces go by depth. In light mode the page is grey and cards are white; in dark mode each layer
-is a little lighter than the one below it, so raised things look raised (not like holes).
+- A grey **shell** holds the sidebar and the panes. Each pane (the page; in the reader the paper, the notes page
+  and the Ask/Words/Highlights panel; the "Ask your library" panel) is a white **sheet** with 12px top corners.
+- The grey gap between panes (`--pane-gap`, 8px) separates them. Light mode draws no border around a pane. Dark
+  modes add a faint edge (`--pane-edge`).
+- In the reader, `shell.css` computes every pane's width from one formula. The paper always keeps at least 440px.
+- `shell.css` loads last: it decides where things sit, and the area files decide how they look.
 
-| Token          | Light     | Dark      | Use |
-|----------------|-----------|-----------|-----|
-| `--desk`       | `#ECEEF1` | `#0F1115` | page background |
-| `--sheet`      | `#FFFFFF` | `#171A1F` | cards, the reading page |
-| `--raised`     | `#F1F3F6` | `#20242B` | areas inside cards (callouts, chips, hovers, Claude's answers) |
-| `--field`      | `#FFFFFF` | `#121418` | text inputs (a little below the card in dark mode) |
-| `--pop`        | `#262A31` | `#2A2F38` | toasts, the selection toolbar |
-| `--selected`   | `#262A31` | `#2F3540` | the selected option in a segmented control |
-| `--graphite`   | `#262A31` | `#E4E7EB` | text |
-| `--reading`    | `#262A31` | `#D5D9DF` | paper text (slightly softer in dark mode to reduce glare) |
-| `--pencil`     | `#666D78` | `#98A0AB` | secondary text |
-| `--ink`        | `#1D3FBB` | `#93A9F8` | links, highlights, progress, focus |
-| `--ink-fill`   | `#1D3FBB` | `#3C5ED8` | primary buttons (always with white text) |
-| `--ink-tint`   | `#E8ECFA` | `#1E2640` | the "Reading" chip, your messages in Ask |
-| `--done`       | `#1D7A4E` | `#5CC48E` | finished papers, good grades |
+## Tokens (`css/tokens.css`)
 
-Never use a light tint as a button fill in dark mode, and never invert the text colour into a
-background (it turns into a white blob in dark mode); use `--pop` and `--selected`.
-PDF pages follow the theme by default (white in light mode, dark in dim and dark mode). In the reader bar, Pages offers white, dimmed or dark (sun, half circle, moon, with a sliding knob); `d` flips dark. Picking a theme hands the pages back to it. Dark pages are redrawn by PDF.js with light text on a dark page (the card colour in dim and dark mode, dark grey in light mode); photos keep their colours.
+Surfaces, from the back to the front:
+
+| Token        | Light     | Dark      | Use |
+|--------------|-----------|-----------|-----|
+| `--shell`    | `#F3F3F2` | `#0E0E0F` | the frame: the sidebar and the gaps |
+| `--pane`     | `#FFFFFF` | `#171718` | panes (the page, the panels) |
+| `--well`     | `#F7F7F6` | `#1E1E20` | soft areas inside a pane: cards, callouts |
+| `--raised`   | `#F0F0EF` | `#252527` | hovers, secondary buttons, a question bubble |
+| `--field`    | `#FFFFFF` | `#131314` | inputs |
+| `--pop`      | `#1C1C1E` | `#2A2A2D` | toasts, the selection toolbar |
+
+The greys are neutral, so the ink (`#1D3FBB`; `#9DB2FA` on dark) is the only colour. Dim is the same scheme in
+navy. Text uses `--heading`, `--graphite` (body), `--pencil` (secondary) and `--reading` (the paper's text).
+
+Scales: spacing `--s-1` to `--s-8` (4, 8, 12, 16, 20, 24, 32, 48px). Corners `--r-sm` 6, `--r-md` 10, `--r-lg` 12,
+`--r-xl` 18 (ask boxes), `--r-pill`. Type `--t-xs` 12, `--t-sm` 13, `--t-md` 14 (the interface), `--t-lg` 15,
+`--t-h3` 16, `--t-h2` 18, `--t-h1` 26. Controls are `--control-h` 34px (30px small), and icon buttons are 32px
+(24px small).
 
 ## Type
 
-- **Atkinson Hyperlegible Next** for the interface. Headings 800, body 400.
-- **STIX Two Text** for paper titles and paper text, so the reader looks like the paper.
-- Quotes from a paper (where you stopped, passages you asked about) are STIX italic in `--pencil`.
+- **Inter** for the interface: 14px, weight 500 for labels, 400 for text, 600 for titles. Page titles are 26-28px.
+- **STIX Two Text** for the paper's own words: its text in the reader, quotes, abstracts, the AI's explanations.
+  Paper titles in lists and cards are Inter, like the rest of the interface.
 - Sentence case everywhere. No all-caps labels.
 - Author lines use citation style: "Vaswani et al. (2017)".
 
-## Icons
+## Components (`css/components.css`)
 
-None. Labels are words. The only glyph is the back chevron in the reader bar, drawn as an inline SVG.
-
-## Components
-
-- Panels: white sheet, 8px radius, 1px border, no drop shadows (except floating UI: popover, side panel, toast).
-- Paper covers: the first page of the PDF, drawn small (`static/js/covers.js`), 3px radius with a soft paper shadow
-  (`--shadow-cover`) that lifts on hover. The only other drop shadow. Papers without a PDF get a typeset cover:
-  title in STIX on `--cover-paper` (white in light mode, `--raised` in dim and dark) under a 3px ink rule.
-  The Library opens with a STIX greeting ("Good evening", plus your name if set in Settings), the paper you opened
-  last as a big cover with Continue reading, then up to four more covers in a row (two on phones).
-- Buttons: 6px radius, 38px tall. Primary = ink, secondary = sheet with border, quiet = text only.
-- Status chips: text only. "Reading" is ink on ink-tint, "Read" is green, the rest neutral.
-- Progress: 6px bar in ink.
-- Passages you asked to have explained get a 2px ink underline in the text.
-- Quiz grades: a small coloured score pill next to the feedback.
+- **Button** (`.button`): round-ended, 34px tall. Primary is ink, `.secondary` is a soft grey fill with no border,
+  `.quiet` is text until you point at it. `.small` is 30px.
+- **Icon button**: one, round, 32px, the icon in graphite, a soft grey circle on hover. `.icon-button` is the
+  name. Older names (`.tool-btn`, `.side-btn`, `.lib-ask-tool`, …) map to the same rule.
+- **Field**: inputs, text areas and selects share one look (14px, 10px corners, a hairline). Focus shows the ink
+  ring (`--ring`).
+- **Card** (`.sheet`): a `--well` area with 12px corners, with no border and no shadow. Never a box inside a box.
+- **Floating** (menus, popovers, the word card): `--pane` with `--shadow-pop`.
+- **Ask box**: the panel's composer, the library's ask bar and the reader's box share one look: white, 18px
+  corners, a soft lift. When empty it is one line, with its controls on that line.
+- **Lists and tables**: rows with hairlines between them and no frame around them. The header row is small and grey.
+- **Segmented control**: a grey track with the chosen option as a white chip.
+- **Paper covers**: the first page of the PDF with a soft paper shadow that lifts on hover. Covers are the one
+  thing that moves on hover; cards take a soft fill instead.
+- **Icons**: Lucide (ISC), generated into `js/icons.js`.
 
 ## Motion
 
-Only the side panel slides in. Respect `prefers-reduced-motion`.
+Panels slide in, and covers lift. Nothing else moves on hover. Respect `prefers-reduced-motion`.

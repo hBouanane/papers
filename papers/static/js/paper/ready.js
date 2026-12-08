@@ -12,9 +12,11 @@ const AI_PARTS = [["skim", "Overview", "overview", "sparkle"], ["glossary", "Wor
 function parts(p, settings) {
   // The AI does one part at a time, in this order: the first one not done yet is the one being written.
   const current = p.preparing ? AI_PARTS.map(([f]) => f).find((f) => p[f] == null && !p.prepare_errors?.[f]) : null;
+  const mode = (field) => settings.parts?.find((x) => x.id === field)?.mode || "auto";
   const ai = (field) => {
     if (p[field] != null) return "done";
     if (p.prepare_errors?.[field]) return "failed";
+    if (mode(field) === "ask" && field !== current) return "ask"; // Settings: made when you ask, with its button
     if (!p.text || (!settings.ai_ready && field !== "refs")) return "off";
     return field === current ? "working" : "waiting";
   };
@@ -24,14 +26,14 @@ function parts(p, settings) {
     { label: "Title and authors", icon: "person", state: p.describing ? "working" : "done" },
     { label: "Figures and tables", icon: "image", state: figures, tab: "figures" },
     { label: "Search", icon: "search", state: { done: "done", working: "working", waiting: "waiting" }[p.search_state] || "off" },
-    ...AI_PARTS.map(([field, label, tab, ico]) => ({ field, label, tab, icon: ico, state: ai(field) })),
+    ...AI_PARTS.filter(([field]) => mode(field) !== "hidden").map(([field, label, tab, ico]) => ({ field, label, tab, icon: ico, state: ai(field) })),
   ];
 }
 
 // Still something to wait for (the page keeps watching while this is true).
 export const stillComing = (p, settings) => parts(p, settings).some((x) => x.state === "working" || x.state === "waiting");
 
-const SAY = { done: "ready", working: "being done now", waiting: "next", failed: "couldn't be done", off: "not available" };
+const SAY = { done: "ready", working: "being done now", waiting: "next", failed: "couldn't be done", off: "not available", ask: "when you ask" };
 const SHORT = { Search: "Search", "The PDF": "PDF", "The text": "Text", "Title and authors": "Details", "Figures and tables": "Figures",
   Overview: "Overview", Words: "Words", "Review questions": "Quiz", References: "Refs" };
 // Small marks on a bubble's corner: a plain tick, an exclamation mark (the icon set's are circled: a blob this small)
@@ -39,7 +41,7 @@ const BADGE = { done: '<path d="M6 12.5l4 4 8-9"/>', failed: '<path d="M12 6v7M1
 const mark = (state) => `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BADGE[state]}</svg>`;
 
-const STATE = { done: "Ready", working: "Now", waiting: "Next", failed: "Failed" };
+const STATE = { ask: "On request", done: "Ready", working: "Now", waiting: "Next", failed: "Failed" };
 
 // The parts as a column of bubbles, joined by a line that fills as they're done, each with its name and one word
 // for where it is. A ready part opens with a click; one being done turns; one that failed says why, with Try again.
@@ -54,7 +56,7 @@ export function drawReadiness(box, p, settings) {
   const filled = shown.length < 2 ? 1 : firstNotDone === -1 ? 1 : Math.max(0, firstNotDone - 1) / (shown.length - 1);
   const bubble = (x) => {
     const tip = `${x.label}: ${SAY[x.state]}`;
-    const open = x.state === "done" && (x.href || x.tab);
+    const open = (x.state === "done" || x.state === "ask") && (x.href || x.tab); // on request: its tab has the button
     const inner = `<span class="bubble-dot">${icon(x.icon, 14)}${BADGE[x.state] ? `<span class="bubble-badge">${mark(x.state)}</span>` : ""}</span>
       <span class="bubble-name">${esc(SHORT[x.label] || x.label)}</span><span class="bubble-state">${STATE[x.state]}</span>`;
     const tag = open ? (x.href ? `a href="${x.href}"` : `button type="button" data-ready-tab="${x.tab}"`) : "span";

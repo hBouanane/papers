@@ -61,6 +61,9 @@ export async function settingsPage(stale) {
         <div><input id="name" value="${esc(s.name)}" autocomplete="given-name" maxlength="60" placeholder="For the greeting"></div></div>
       <div class="set-row" id="lang-form"><span class="label" id="lang-label">First language</span>
         <div><div id="lang" aria-labelledby="lang-label"></div><p class="hint">For translations and word meanings.</p></div></div>
+      <div class="set-row"><label for="daily-goal">Daily reading</label>
+        <div><select id="daily-goal">${[0, 10, 15, 20, 30, 45, 60].map((g) => `<option value="${g}" ${g === (s.daily_goal ?? 20) ? "selected" : ""}>${g ? `${g} minutes a day` : "No goal"}</option>`).join("")}</select>
+          <p class="hint">Keeps a streak of the days you reach it.</p></div></div>
     </form>
     <form class="sheet form" id="ai-form">
       ${head("AI")}
@@ -100,6 +103,16 @@ export async function settingsPage(stale) {
         <p id="ai-status" class="hint" role="status"></p></div>
       <h3 class="ai-sub" id="library-search">Finds passages by meaning <span class="faint">(optional)</span></h3>
       <div id="ls-box"></div>
+    </form>
+    <form class="sheet form" id="parts-form">
+      ${head("For each paper")}
+      <p class="hint">What the AI makes for every paper you add. <strong>When I ask</strong> puts a button on the paper instead;
+        <strong>Hidden</strong> leaves it out, page and all. Turned on later, a part is made for an older paper when you next open it.</p>
+      <div class="parts">${(s.parts || []).map((x) => `<div class="part-row">
+        <div class="part-text"><strong>${esc(x.name)}</strong><span class="hint">${esc(x.about)}</span></div>
+        <div class="segmented small" role="radiogroup" aria-label="${esc(x.name)}">${[["auto", "Automatic"], ["ask", "When I ask"], ["hidden", "Hidden"]].map(([m, label]) =>
+          `<button type="button" role="radio" data-part="${x.id}" data-mode="${m}" class="${x.mode === m ? "active" : ""}" aria-checked="${x.mode === m}">${label}</button>`).join("")}</div>
+      </div>`).join("")}</div>
     </form>
     <form class="sheet form" id="features-form">
       ${head("What the AI can do")}
@@ -153,9 +166,21 @@ export async function settingsPage(stale) {
   if (location.hash === "#library-search") q("#library-search")?.scrollIntoView({ block: "start" });
 
   // ----- Name and language -----
+  q("#parts-form").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-part]");
+    if (!b) return;
+    const group = b.parentElement;
+    group.querySelectorAll("button").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-checked", x === b); });
+    await api("/settings/parts", { method: "PUT", json: { parts: { [b.dataset.part]: b.dataset.mode } } });
+    saved("#parts-form");
+  });
   q("#name").onchange = async (e) => {
     await api("/settings", { method: "PUT", json: { name: e.target.value } });
     saved("#name-form");
+  };
+  q("#daily-goal").onchange = async (e) => {
+    const r = await api("/streak/goal", { method: "PUT", json: { minutes: Number(e.target.value) } });
+    saved("#name-form", r.goal ? `${r.goal} minutes a day` : "No daily goal");
   };
   combobox(q("#lang"), {
     options: LANGUAGES, value: s.language, placeholder: "English only", allowCustom: true,
