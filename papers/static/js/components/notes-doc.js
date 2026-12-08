@@ -17,6 +17,7 @@ import { icon } from "../icons.js";
 import { clean, drawBlocks, joinTabs, splitTabs, tableToChart, TEMPLATES, toMarkdown } from "./notes-blocks.js";
 import { notesAI } from "./notes-ai.js";
 import { notesComments } from "./notes-comments.js";
+import { createRail } from "../rail.js";
 
 export { clean } from "./notes-blocks.js";
 
@@ -51,6 +52,7 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
         <div class="nd-page" contenteditable="true" spellcheck="true" aria-label="Your notes on this paper"
           data-placeholder="Write, or type / for headings, tables, charts, figures…"></div>
       </div>
+      ${mode === "pane" ? `<nav class="nd-rail" aria-label="Your headings"></nav>` : ""}
       <aside class="nd-comments" aria-label="Comments" hidden></aside>
     </div>
     <form class="nd-ask composer-box">
@@ -77,7 +79,15 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
     try { await api(`/papers/${paperId}/notes-doc`, { method: "PUT", json: { html } }); last = html; showStatus("Saved"); }
     catch { showStatus("Not saved: is Papers still running?"); }
   };
-  const changed = () => { clearTimeout(timer); showStatus(""); timer = setTimeout(save, 800); drawStart(); };
+  // In the pane, a rail beside the page in place of its scrollbar (as beside the paper and the chat): your headings.
+  let rail = null, railTimer = 0;
+  const railEl = root.querySelector(".nd-rail");
+  const drawRail = () => {
+    if (!railEl) return;
+    if (!rail) rail = createRail(railEl, root.querySelector(".nd-scroll"), { items: () => [...page.querySelectorAll(":scope > h2, :scope > h3")].map((el) => ({ el, label: el.textContent.trim() || "Untitled", kind: "section" })) });
+    rail.refresh();
+  };
+  const changed = () => { clearTimeout(timer); showStatus(""); timer = setTimeout(save, 800); drawStart(); clearTimeout(railTimer); railTimer = setTimeout(drawRail, 300); };
 
   // ---------- Tabs ----------
   const drawTabs = () => {
@@ -155,6 +165,7 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
   // The blocks drawn from a spec (charts, diagrams, formulas), and figures and quotes that lead to their page.
   const prepare = () => {
     drawBlocks(page, { onCite: () => {} });
+    setTimeout(drawRail, 0);
     page.querySelectorAll("figure[data-kind=figure] img").forEach((img) => (img.title = "Go to this figure in the paper"));
     comments?.refresh();
   };
@@ -809,6 +820,7 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
       [bar, menu, grip, drop, tableTools, figureTools].forEach((el) => el.remove());
       comments.destroy();
       ai.destroy();
+      rail?.destroy();
     },
   };
   // the page went away (another tab, another page): tidy up

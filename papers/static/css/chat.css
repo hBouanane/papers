@@ -356,7 +356,9 @@ body.lib-ask-open { overflow: hidden; }
 .lib-ask-view.is-wide .lib-ask-scroll::-webkit-scrollbar { display: none; }
 .lib-ask-wrap { max-width: 760px; margin: 0 auto; }
 .lib-ask-rail { position: absolute; top: 80px; bottom: 120px; right: 10px; }
-.lib-ask-view:not(.is-wide) .lib-ask-rail { display: none; }
+.lib-ask-view:not(.is-wide) .lib-ask-rail { top: 64px; bottom: 90px; right: 6px; }
+.lib-ask-scroll:has(+ .lib-ask-rail:not([hidden]):not(:empty)) { scrollbar-width: none; }
+.lib-ask-scroll:has(+ .lib-ask-rail:not([hidden]):not(:empty))::-webkit-scrollbar { display: none; }
 /* Empty: the same as the reader's panel, a short title and one line, at the top */
 .lib-ask-empty { margin: 0; padding-top: 4px; text-align: left; font: 400 var(--t-md)/1.55 var(--ui); color: var(--pencil); }
 .lib-ask-empty p { margin: 0 0 4px; }
@@ -367,6 +369,9 @@ body.lib-ask-open { overflow: hidden; }
 .lib-ask-view:not(.is-wide) .lib-q { width: fit-content; max-width: 85%; margin: 0 0 14px auto; padding: 9px 14px; border-radius: 16px 16px 6px 16px; background: var(--raised); font: 400 var(--t-md)/1.5 var(--ui); letter-spacing: 0; }
 .lib-ask-view:not(.is-wide) .lib-q-about { font-size: 11px; margin-top: 4px; }
 .lib-ask-view:not(.is-wide) .lib-a { font-size: 16.5px; line-height: 1.7; color: var(--reading); }
+/* headings inside an answer: the reader's chat's size, not the guide's */
+.lib-ask-view:not(.is-wide) .lib-a :is(h1, h2) { margin: 1.3em 0 .4em; font: 600 16px/1.35 var(--ui); letter-spacing: -.01em; color: var(--heading); }
+.lib-ask-view:not(.is-wide) .lib-a :is(h3, h4) { margin: 1.1em 0 .35em; font: 600 var(--t-lg)/1.35 var(--ui); color: var(--heading); }
 
 /* The bar, docked under the panel's conversation */
 /* Docked at the panel's foot: the same one-line ask box as the reader's panel (the shared look: components.css) */

@@ -167,13 +167,18 @@ export function initAskBar() {
   const drawThread = () => {
     thread.innerHTML = turns.length ? turns.map(turnHtml).join("")
       : `<div class="lib-ask-empty"><p class="lib-ask-empty-title">Ask your library</p><p>Every answer cites the passages it comes from; one click opens the paper with the passage marked.</p></div>`;
-    const items = [...thread.querySelectorAll(".lib-q")].map((el) => ({ el, label: el.firstChild.textContent, kind: "question" }));
+    // The rail beside the answers, as in the reader's chat: a circle for each question, a line for each part of an answer.
+    const items = () => [...thread.querySelectorAll(".lib-q, .lib-a h2, .lib-a h3")].map((el) => el.classList.contains("lib-q")
+      ? { el, label: el.firstChild.textContent, kind: "question" } : { el, label: el.textContent.trim(), kind: "section" });
     rail?.destroy?.();
-    rail = wide && items.length > 1 ? createRail(view.querySelector(".lib-ask-rail"), scroller, { items }) : null;
+    view.querySelector(".lib-ask-rail").hidden = !turns.length;
+    rail = turns.length ? createRail(view.querySelector(".lib-ask-rail"), scroller, { items }) : null;
+    rail?.refresh();
   };
   const drawTurn = (i) => {
     const el = thread.querySelector(`.lib-turn[data-i="${i}"]`);
     if (el) el.outerHTML = turnHtml(turns[i], i);
+    rail?.refresh();
   };
 
   // The box glides between the bottom of the page and the panel's foot (it's moved by CSS; this animates the move).
