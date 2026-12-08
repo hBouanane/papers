@@ -8,46 +8,96 @@ html { scrollbar-gutter: auto; }
 body { display: flex; height: 100vh; overflow: hidden; background: var(--shell); }
 body.side-hidden { --side-w: 0px; }
 
-/* ---------- The sidebar ---------- */
+/* ---------- The sidebar (js/shell.js): search, the sections, Reading now, your goals as folders of papers ---------- */
 .sidebar { position: sticky; top: 0; flex: none; width: var(--side-w); height: 100vh; overflow: hidden auto; z-index: 25;
-  display: flex; flex-direction: column; gap: 2px; padding: 10px 8px 12px; background: var(--shell);
-  transition: width .2s ease, padding .2s ease; scrollbar-width: thin; }
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 8px 10px; background: var(--shell);
+  transition: width .2s ease, padding .2s ease; scrollbar-width: none; }
 body.side-hidden .sidebar { padding-inline: 0; }
-.side-top { display: flex; align-items: center; gap: 6px; padding: 0 2px 10px; white-space: nowrap; }
+.side-top { display: flex; align-items: center; gap: 6px; padding: 0 2px 8px; white-space: nowrap; }
 .sidebar .wordmark { font: 600 16px var(--ui); letter-spacing: -.02em; color: var(--heading); text-decoration: none; }
 .side-btn { color: var(--pencil); }
-.side-nav, .side-goals { display: flex; flex-direction: column; gap: 1px; }
-.side-nav a, .side-goals a, .side-bottom > a { display: flex; align-items: center; gap: 10px; min-width: 0; height: 32px; padding: 0 10px; border-radius: var(--r-sm);
+
+/* Search: looks like a box to type in; opens the search (components/command-search.js) */
+.side-search { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; margin: 0 0 8px; padding: 0 8px 0 10px; flex: none;
+  border: 1px solid var(--line-soft); border-radius: var(--r-md); background: var(--pane); color: var(--pencil);
+  font: 400 var(--t-sm) var(--ui); text-align: left; cursor: pointer; white-space: nowrap; transition: border-color .12s, color .12s; }
+.side-search:hover { border-color: var(--line); color: var(--graphite); }
+.side-search svg { flex: none; }
+.side-search span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.side-search kbd { margin: 0; opacity: 1; border: 0; padding: 1px 5px; border-radius: 4px; background: var(--raised); font: 500 11px var(--ui); color: var(--pencil); }
+
+/* One row style for every link in the sidebar: an 18px icon (or a ring, or a dot), the words, a count at the right */
+.side-nav, .side-list { display: flex; flex-direction: column; gap: 1px; }
+.side-nav a, .side-item { display: flex; align-items: center; gap: 10px; min-width: 0; height: 30px; padding: 0 10px; border-radius: var(--r-sm);
   color: var(--graphite); font: 500 var(--t-md) var(--ui); text-decoration: none; white-space: nowrap; transition: background .12s, color .12s; }
-.side-nav a svg, .side-goals a svg, .side-bottom > a svg { flex: none; color: var(--pencil); }
-.side-nav a:hover, .side-goals a:hover, .side-bottom > a:hover { background: var(--raised); color: var(--heading); }
-.side-nav a.active, .side-goals a.active, .side-bottom > a.active { background: var(--selected); color: var(--heading); }
-.side-nav a.active svg, .side-goals a.active svg, .side-bottom > a.active svg { color: var(--heading); }
-.side-goals a span { overflow: hidden; text-overflow: ellipsis; }
-.side-goals a.side-chat { font-size: var(--t-sm); color: var(--pencil); }
-.side-goals a.side-chat:hover, .side-goals a.side-chat.active { color: var(--heading); }
-.side-group { margin-top: var(--s-5); }
-.side-label { display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 4px 0 10px; margin-bottom: 2px;
-  font: 500 var(--t-xs) var(--ui); color: var(--pencil); }
+.side-nav a svg, .side-item > svg { flex: none; color: var(--pencil); }
+.side-nav a span, .side-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.side-nav a:hover, .side-item:hover { background: var(--raised); color: var(--heading); }
+.side-nav a.active, .side-item.active { background: var(--selected); color: var(--heading); }
+.side-nav a.active svg, .side-item.active > svg { color: var(--heading); }
+.side-count { flex: none; font: 500 var(--t-xs) var(--ui); color: var(--pencil); }
+
+/* Sections: a small grey label; Goals' label is a link to the Goals page, with + for a new goal */
+.side-group { margin-top: var(--s-4); }
+.side-label { display: flex; align-items: center; justify-content: space-between; height: 24px; margin: 0 0 2px; padding: 0 2px 0 10px;
+  font: 500 var(--t-xs) var(--ui); letter-spacing: 0; color: var(--pencil); }
+.side-label-link { color: inherit; text-decoration: none; }
+.side-label-link:hover, .side-label-link.active { color: var(--heading); }
 .side-none { margin: 2px 10px; font-size: var(--t-sm); color: var(--pencil); line-height: 1.45; }
-.side-bottom { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.side-bottom > a { flex: 1; }
+
+/* Progress rings: how much of a paper you've read (Reading now), today's minutes (at the foot) */
+.side-ring { flex: none; fill: none; stroke-width: 2.5; }
+.side-ring-track { stroke: var(--line); }
+.side-ring-fill { stroke: var(--ink); stroke-linecap: round; }
+
+/* A goal: its folder icon turns into an arrow when you point at the row; the arrow opens its papers under it */
+.side-goal-row { position: relative; }
+.side-fold { position: absolute; left: 4px; top: 4px; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; padding: 0;
+  border: 0; border-radius: var(--r-sm); background: none; color: var(--pencil); cursor: pointer; opacity: 0; }
+.side-fold svg { transition: transform .15s ease; }
+.side-goal.is-open .side-fold svg { transform: rotate(90deg); }
+.side-fold:hover { background: var(--selected); color: var(--heading); }
+.side-goal-row:hover .side-fold, .side-fold:focus-visible { opacity: 1; }
+.side-goal-row:hover .side-item > svg, .side-goal-row:has(.side-fold:focus-visible) .side-item > svg { visibility: hidden; }
+@media (hover: none) { .side-fold { opacity: 1; } .side-goal-row .side-item > svg { visibility: hidden; } }
+.side-papers { display: flex; flex-direction: column; gap: 1px; margin: 1px 0 4px; padding-left: 18px; }
+.side-paper { height: 28px; font-size: var(--t-sm); font-weight: 400; color: var(--graphite); }
+/* Where each paper stands: to read (an empty circle), reading (ink ring), next up (ink dot), read (a grey dot) */
+.side-dot { flex: none; width: 8px; height: 8px; margin: 0 5px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--pencil) 70%, transparent); }
+.side-dot.is-reading { border-color: var(--ink); }
+.side-dot.is-next { border-color: var(--ink); background: var(--ink); }
+.side-dot.is-read { border-color: transparent; background: color-mix(in srgb, var(--pencil) 55%, transparent); }
+.side-paper:has(.is-read) { color: var(--pencil); }
+.side-loose { color: var(--pencil); }
+
+/* The foot: today's reading against your goal on the left, Settings and the theme on the right */
+.side-bottom { margin-top: auto; padding-top: 10px; display: flex; align-items: center; gap: 4px; }
+.side-today { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: var(--r-sm);
+  font: 500 var(--t-xs) var(--ui); color: var(--pencil); text-decoration: none; white-space: nowrap; }
+.side-today span { overflow: hidden; text-overflow: ellipsis; }
+.side-today:hover { background: var(--raised); color: var(--heading); }
+.side-today.is-met .side-ring-fill { stroke: var(--streak); }
+.side-bottom-tools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.side-bottom-tools .side-btn.active { background: var(--selected); color: var(--heading); }
 /* The theme switch sits at the sidebar's foot, small and still */
 .sidebar .theme-switch { position: relative; inset: auto; margin: 0; flex: none; box-shadow: none; background: transparent; border: 0; border-radius: var(--r-pill); }
 .sidebar .theme-switch .theme-thumb, .sidebar .theme-switch button { border-radius: 50%; }
 
 /* Icons only: a slim rail. Nothing moves: the sidebar just gets narrower and cuts its words off (they fade), so every
-   icon stays where it was. Pointing at it opens it wide over the page (the page doesn't move); its icon keeps it open. */
+   icon (and each paper's ring) stays where it was. Pointing at it opens it wide over the page; its icon keeps it open. */
 body.side-rail { --side-w: 56px; }
-.sidebar :is(.wordmark, .side-nav span, .side-goals span, .side-bottom > a span, .side-label, .side-none, .theme-switch) { transition: opacity .15s; }
+.sidebar :is(.wordmark, .side-search span, .side-search kbd, .side-nav span, .side-item > span, .side-count, .side-label, .side-none, .side-today span, .theme-switch) {
+  transition: opacity .15s; }
 @media (min-width: 900px) {
   body.side-rail .sidebar { position: fixed; left: 0; top: 0; bottom: 0; height: auto; width: 56px; z-index: 45; overflow: hidden;
     transition: width .18s ease, box-shadow .18s ease; }
   body.side-rail .shell-main { margin-left: 64px; }
   body.side-rail.side-peek .sidebar { width: 236px; box-shadow: 8px 0 30px -12px rgb(0 0 0 / .25); }
-  body.side-rail:not(.side-peek) .sidebar :is(.wordmark, .side-nav span, .side-goals span, .side-bottom > a span, .side-label, .side-none, .theme-switch) {
-    opacity: 0; pointer-events: none; }
-  body.side-rail .sidebar :is(.side-nav a, .side-goals a, .side-bottom > a) { width: 220px; }
+  body.side-rail:not(.side-peek) .sidebar :is(.wordmark, .side-search span, .side-search kbd, .side-nav span, .side-item > span, .side-count, .side-label,
+    .side-none, .side-today span, .theme-switch, .side-fold) { opacity: 0; pointer-events: none; }
+  body.side-rail:not(.side-peek) .side-papers { display: none; }
+  body.side-rail:not(.side-peek) .side-search { border-color: transparent; background: none; }
+  body.side-rail .sidebar :is(.side-nav a, .side-item, .side-search, .side-today) { width: 220px; flex: none; }
   body.side-rail .side-toggle { color: var(--ink); }
 }
 

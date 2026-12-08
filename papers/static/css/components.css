@@ -47,7 +47,7 @@ label { font-weight: 500; }
 /* A card inside a pane is a soft grey area with round corners: no border, no shadow (never a box inside a box). */
 .sheet { background: var(--well); border: 0; border-radius: var(--r-lg); box-shadow: none; }
 /* Things that float over the page (menus, popovers, the word card, the shortcuts): the pane's colour, lifted. */
-.menu-list, .menu-list.sheet, .combo-pop, .add-panel, .word-card, .finish-card, .shortcuts, .lib-ask-chats, .paper-finder {
+.menu-list, .menu-list.sheet, .combo-pop, .add-panel, .word-card, .finish-card, .shortcuts, .lib-ask-chats, .finder {
   background: var(--sheet); border: 0; border-radius: var(--r-lg); box-shadow: var(--shadow-pop); }
 .pad-lg { padding: var(--s-6); }
 @media (max-width: 640px) { .pad-lg { padding: var(--s-5); } }
@@ -336,22 +336,30 @@ a:hover .cover-wrap .cover-sheet { transform: rotate(9deg) translate(12px, 0); }
 @media (prefers-reduced-motion: reduce) { .confirm-dialog, .confirm-dialog::backdrop { animation: none; } }
 
 /* ---------- Open a paper, from the reader's tab row (components/paper-finder.js) ---------- */
-.paper-finder { position: fixed; z-index: 70; width: min(440px, calc(100vw - 16px)); display: flex; flex-direction: column; padding: var(--s-2);
+.finder { position: fixed; z-index: 70; width: min(440px, calc(100vw - 16px)); display: flex; flex-direction: column; padding: var(--s-2);
   animation: pane-in .12s ease-out; }
-.paper-finder-search { display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2); margin-bottom: var(--s-1); color: var(--pencil); font-weight: 400; }
-.paper-finder-search input { border: 0; background: none; padding: 8px 0; box-shadow: none !important; font-size: var(--t-md); }
-.paper-finder-list { max-height: min(360px, 60vh); overflow-y: auto; display: grid; gap: 1px; padding-top: var(--s-1); border-top: 1px solid var(--line-soft); }
-.paper-finder-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: var(--r-sm); background: none;
+.finder-search { display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2); margin-bottom: var(--s-1); color: var(--pencil); font-weight: 400; }
+.finder-search input { border: 0; background: none; padding: 8px 0; box-shadow: none !important; font-size: var(--t-md); }
+.finder-list { max-height: min(360px, 60vh); overflow-y: auto; display: grid; gap: 1px; padding-top: var(--s-1); border-top: 1px solid var(--line-soft); }
+.finder-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: var(--r-sm); background: none;
   text-align: left; color: var(--graphite); cursor: pointer; }
-.paper-finder-item svg { flex: none; color: var(--pencil); }
-.paper-finder-item.is-at { background: var(--raised); color: var(--heading); }
-.paper-finder-text { flex: 1; min-width: 0; display: grid; }
-.paper-finder-title { font: 500 var(--t-md)/1.35 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.paper-finder-meta { font: 400 var(--t-xs)/1.4 var(--ui); color: var(--pencil); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.paper-finder-tag { flex: none; font: 500 var(--t-xs) var(--ui); color: var(--pencil); padding: 1px 8px; border-radius: var(--r-pill); background: var(--well); }
-.paper-finder-none { margin: 0; padding: 14px 10px; font-size: var(--t-sm); color: var(--pencil); }
-.paper-finder-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-1); padding-top: var(--s-1);
+.finder-item svg { flex: none; color: var(--pencil); }
+.finder-item.is-at { background: var(--raised); color: var(--heading); }
+.finder-text { flex: 1; min-width: 0; display: grid; }
+.finder-title { font: 500 var(--t-md)/1.35 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.finder-meta { font: 400 var(--t-xs)/1.4 var(--ui); color: var(--pencil); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.finder-tag { flex: none; font: 500 var(--t-xs) var(--ui); color: var(--pencil); padding: 1px 8px; border-radius: var(--r-pill); background: var(--well); }
+.finder-none { margin: 0; padding: 14px 10px; font-size: var(--t-sm); color: var(--pencil); }
+.finder-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-1); padding-top: var(--s-1);
   border-top: 1px solid var(--line-soft); }
-.paper-finder-keys { font-size: var(--t-xs); color: var(--pencil); white-space: nowrap; }
-.paper-finder-keys kbd { margin: 0 2px 0 0; }
-@media (hover: none) { .paper-finder-keys { display: none; } }
+.finder-keys { font-size: var(--t-xs); color: var(--pencil); white-space: nowrap; }
+.finder-keys kbd { margin: 0 2px 0 0; }
+@media (hover: none) { .finder-keys { display: none; } }
+
+/* The search (components/command-search.js): the same finder, centred near the top over a faint veil */
+.finder-backdrop { position: fixed; inset: 0; z-index: 80; background: rgb(0 0 0 / .12); animation: pane-in .12s ease-out; }
+.finder.finder-cmd { left: 50%; top: 14vh; transform: translateX(-50%); width: min(580px, calc(100vw - 24px)); padding: var(--s-2) var(--s-2) var(--s-1); }
+.finder-cmd .finder-search input { font-size: var(--t-lg); padding: 10px 0; }
+.finder-cmd .finder-list { max-height: min(440px, 60vh); }
+.finder-group { padding: 10px 10px 4px; font: 500 var(--t-xs) var(--ui); color: var(--pencil); }
+.finder-cmd .finder-foot { justify-content: flex-end; }

@@ -13,19 +13,19 @@ let shut = null; // closes the finder that is open
 export async function openPaperFinder(anchor, { openIds = [] } = {}) {
   if (shut) return shut();
   const box = document.createElement("div");
-  box.className = "paper-finder";
+  box.className = "finder";
   box.setAttribute("role", "dialog");
   box.setAttribute("aria-label", "Open a paper");
-  box.innerHTML = `<label class="paper-finder-search">${icon("search", 16)}
+  box.innerHTML = `<label class="finder-search">${icon("search", 16)}
       <input type="search" placeholder="Find a paper, or paste a link" aria-label="Find a paper, or paste a link to add one" autocomplete="off"></label>
-    <div class="paper-finder-list" role="listbox"></div>
-    <div class="paper-finder-foot">
-      <label class="button quiet small paper-finder-upload">${icon("upload", 15)}<span>Upload a PDF</span>
+    <div class="finder-list" role="listbox"></div>
+    <div class="finder-foot">
+      <label class="button quiet small finder-upload">${icon("upload", 15)}<span>Upload a PDF</span>
         <input type="file" accept="application/pdf,.pdf" hidden></label>
-      <span class="paper-finder-keys"><kbd>↑</kbd><kbd>↓</kbd> to pick, <kbd>Enter</kbd> to open</span>
+      <span class="finder-keys"><kbd>↑</kbd><kbd>↓</kbd> to pick, <kbd>Enter</kbd> to open</span>
     </div>`;
   document.body.append(box);
-  const input = box.querySelector("input[type=search]"), list = box.querySelector(".paper-finder-list");
+  const input = box.querySelector("input[type=search]"), list = box.querySelector(".finder-list");
   const place = () => {
     const a = anchor.getBoundingClientRect();
     box.style.top = `${a.bottom + 6}px`;
@@ -47,16 +47,16 @@ export async function openPaperFinder(anchor, { openIds = [] } = {}) {
         .slice(0, 40);
     }
     at = Math.min(at, Math.max(0, shown.length - 1));
-    list.innerHTML = !papers ? `<p class="paper-finder-none">Loading your papers…</p>`
-      : !shown.length ? `<p class="paper-finder-none">No paper matches “${esc(input.value.trim())}”. Paste a link to add one.</p>`
+    list.innerHTML = !papers ? `<p class="finder-none">Loading your papers…</p>`
+      : !shown.length ? `<p class="finder-none">No paper matches “${esc(input.value.trim())}”. Paste a link to add one.</p>`
       : shown.map((p, i) => p.link
-        ? `<button type="button" class="paper-finder-item${i === at ? " is-at" : ""}" data-i="${i}" role="option">
-            ${icon("link", 16)}<span class="paper-finder-text"><span class="paper-finder-title">Add this paper and open it</span>
-            <span class="paper-finder-meta">${esc(p.link)}</span></span></button>`
-        : `<button type="button" class="paper-finder-item${i === at ? " is-at" : ""}" data-i="${i}" role="option">
-            ${icon("document", 16)}<span class="paper-finder-text"><span class="paper-finder-title">${esc(p.title)}</span>
-            <span class="paper-finder-meta">${cite(p)}${p.progress ? ` · ${pct(p.progress)} read` : ""}</span></span>
-            ${open.has(p.id) ? `<span class="paper-finder-tag">Open</span>` : ""}</button>`).join("");
+        ? `<button type="button" class="finder-item${i === at ? " is-at" : ""}" data-i="${i}" role="option">
+            ${icon("link", 16)}<span class="finder-text"><span class="finder-title">Add this paper and open it</span>
+            <span class="finder-meta">${esc(p.link)}</span></span></button>`
+        : `<button type="button" class="finder-item${i === at ? " is-at" : ""}" data-i="${i}" role="option">
+            ${icon("document", 16)}<span class="finder-text"><span class="finder-title">${esc(p.title)}</span>
+            <span class="finder-meta">${cite(p)}${p.progress ? ` · ${pct(p.progress)} read` : ""}</span></span>
+            ${open.has(p.id) ? `<span class="finder-tag">Open</span>` : ""}</button>`).join("");
   };
   const pick = async (i) => {
     const p = shown[i];
@@ -111,6 +111,6 @@ export async function openPaperFinder(anchor, { openIds = [] } = {}) {
     papers = await api("/papers");
     if (shut === close) draw();
   } catch (e) {
-    if (!papers) list.innerHTML = `<p class="paper-finder-none error">${esc(e.message)}</p>`;
+    if (!papers) list.innerHTML = `<p class="finder-none error">${esc(e.message)}</p>`;
   }
 }
