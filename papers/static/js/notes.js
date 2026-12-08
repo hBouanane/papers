@@ -2,6 +2,7 @@
 // A highlight shows the quoted text (its colour as a bar) and can carry a note; a plain note is just text.
 // Click the quote or the place to jump there; Edit and Delete work in place, and a delete can be undone.
 import { api, esc, moreButton, PAGE, toast } from "./core.js";
+import { icon } from "./icons.js";
 
 export const COLORS = ["yellow", "green", "blue", "pink"];
 
@@ -66,7 +67,7 @@ export function bindNotesList(root, store, { here = () => ({ position: 0 }), jum
     list.innerHTML = (undo ? `<div class="note-undo">Deleted. <button type="button" class="link" data-act="undo">Undo</button></div>` : "")
       + (shown.length ? shown.slice(0, limit).map(item).join("") + moreButton(shown.length - limit) : `<p class="hint note-empty">${items.length
         ? "Nothing here with this filter."
-        : "Select text in the paper and pick a colour to highlight it, or write a note above."}</p>`);
+        : "Select text in the paper and pick a colour to highlight it. Your own notes go on the notes page."}</p>`);
     if (editing) list.querySelector(`[data-id="${editing}"] textarea`)?.focus();
   };
 
@@ -75,18 +76,18 @@ export function bindNotesList(root, store, { here = () => ({ position: 0 }), jum
     const goes = jump ? ` data-act="jump" role="button" tabindex="0" title="Go to this place"` : "";
     return `<article class="note-item ${n.kind === "highlight" ? `is-highlight hl-${n.color}` : ""}" data-id="${n.id}">
       ${n.source === "ai" ? `<span class="ai-mark" title="Added by the AI (Deep mode)">AI</span>` : ""}
-      ${n.quote ? `<blockquote class="note-quote"${goes}>${esc(n.quote)}</blockquote>` : ""}
+      ${n.quote ? `<blockquote class="note-quote"${goes}>${n.kind === "highlight" ? `<span class="note-hl">${esc(n.quote)}</span>` : esc(n.quote)}</blockquote>` : ""}
       ${isEditing ? `<textarea class="note-edit" rows="3" placeholder="${n.kind === "highlight" ? "Add a note to this highlight…" : ""}">${esc(n.body)}</textarea>
           <div class="note-actions"><button type="button" class="button small" data-act="save">Save</button>
           <button type="button" class="button quiet small" data-act="cancel">Cancel</button></div>`
         : n.body ? `<p class="note-body">${esc(n.body)}</p>`
-        : `<button type="button" class="link note-add-body" data-act="edit">+ Add a note</button>`}
+        : `<button type="button" class="note-add-body" data-act="edit">${icon("plus", 14)}<span>Add a note</span></button>`}
       ${isEditing ? "" : `<div class="note-foot">
         <span class="note-place"${goes}>${place(n)}</span>
         ${n.kind === "highlight" ? `<span class="note-colors" role="group" aria-label="Colour">${COLORS.map((c) =>
           `<button type="button" class="hl-dot hl-${c} ${c === n.color ? "active" : ""}" data-act="color" data-color="${c}" aria-label="${c}" title="${c[0].toUpperCase() + c.slice(1)}"></button>`).join("")}</span>` : ""}
-        <span class="note-tools">${n.body ? `<button type="button" class="link" data-act="edit">Edit</button>` : ""}
-        <button type="button" class="link danger" data-act="delete">Delete</button></span></div>`}
+        <span class="note-tools">${n.body ? `<button type="button" class="icon-button small" data-act="edit" title="Edit the note" aria-label="Edit the note">${icon("edit", 14)}</button>` : ""}
+        <button type="button" class="icon-button small note-delete" data-act="delete" title="Delete" aria-label="Delete">${icon("trash", 14)}</button></span></div>`}
     </article>`;
   };
 

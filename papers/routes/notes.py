@@ -90,3 +90,25 @@ def delete_note(note_id: int):
     notes.delete(note_id)
     notes_changed(note["paper_id"])
     return Response(status_code=204)
+
+
+
+# ---------- The paper's notes page: one document you write freely, with headings, lists, links ----------
+class NotesDocIn(BaseModel):
+    html: str = Field("", max_length=400_000)
+
+
+@router.get("/papers/{paper_id}/notes-doc")
+def read_notes_doc(paper_id: int):
+    return {"html": get_paper(paper_id).get("notes_doc") or ""}
+
+
+@router.put("/papers/{paper_id}/notes-doc")
+def save_notes_doc(paper_id: int, body: NotesDocIn):
+    """Kept as the page's HTML (the page cleans it when it shows it); its text goes into search and Recall."""
+    from papers import db
+    get_paper(paper_id)
+    with db.connect() as conn:
+        conn.execute("update papers set notes_doc = ? where id = ?", (body.html, paper_id))
+    library.refresh_notes_text(paper_id)
+    return {"ok": True}

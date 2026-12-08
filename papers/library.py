@@ -120,6 +120,9 @@ def refresh_notes_text(paper_id: int) -> None:
     """Keep the paper's plain-text notes (used by search and recall) in step with its list."""
     text = notes_db.as_text(notes_db.list_for(paper_id))
     with db.connect() as conn:
+        doc = (conn.execute("select notes_doc from papers where id = ?", (paper_id,)).fetchone() or [""])[0] or ""
+        if doc:  # the paper's notes page, as plain text, so search and Recall find what you wrote there too
+            text = "\n\n".join(x for x in (re.sub(r"<[^>]+>", " ", doc).replace("&nbsp;", " ").strip(), text) if x)
         conn.execute("update papers set notes = ? where id = ?", (text, paper_id))
         p = db.row_to_dict(conn.execute("select * from papers where id = ?", (paper_id,)).fetchone())
     if p:

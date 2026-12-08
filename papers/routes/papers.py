@@ -1,4 +1,5 @@
 """/api/papers: adding papers (search result, link, PDF upload), listing, editing, deleting, and their PDFs."""
+import os
 import re
 from typing import Literal
 
@@ -50,6 +51,8 @@ class LinkIn(BaseModel):
 class PrepareIn(BaseModel):
     # Parts to write again with the model chosen now (a better model can do better).
     redo: list[Literal["skim", "glossary", "quiz"]] = []
+    # Parts to make now, asked for on the paper's page (those set to "When I ask" in Settings).
+    only: list[Literal["skim", "glossary", "quiz", "refs", "guide"]] = []
 
 
 @router.post("")
@@ -154,9 +157,15 @@ def papers_with_pdf() -> list[int]:
 
 
 @router.get("/{paper_id}")
-def read_paper(paper_id: int):
+def read_paper(paper_id: int, background: BackgroundTasks):
     paper = get_paper(paper_id)
     figure_queue.want(paper_id, figure_queue.OPEN)  # you're looking at it: its figures before any other paper's
+    # A paper added before a part was set to "auto" (Settings) gets it now that you open it, not all papers at once.
+    from papers.ingest import missing_parts
+    if (os.environ.get("PAPERS_PREPARE_ON_OPEN") != "off" and providers.configured() and not paper["preparing"]
+            and (todo := missing_parts(paper))):
+        paper["preparing"] = True
+        background.add_task(prepare_paper, paper_id, todo)
     return paper
 
 
@@ -232,5 +241,10 @@ def prepare(paper_id: int, background: BackgroundTasks, body: PrepareIn | None =
             raise HTTPException(400, "Choose an AI model in Settings first.")
         with db.connect() as conn:  # cleared here, written again by prepare_paper below
             conn.execute(f"update papers set {', '.join(f'{f} = null' for f in body.redo)} where id = ?", (paper_id,))
-    background.add_task(prepare_paper, paper_id)
+    if body and body.only:
+        if not providers.configured():
+            raise HTTPException(400, "Choose an AI model in Settings first.")
+        background.add_task(prepare_paper, paper_id, list(body.only))
+    else:
+        background.add_task(prepare_paper, paper_id, list(body.redo) if body and body.redo else None)
     return get_paper(paper_id)

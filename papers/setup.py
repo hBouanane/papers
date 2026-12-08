@@ -1,5 +1,6 @@
-"""The first-run setup in the terminal: a short banner, then two questions: where your papers go as normal files
-(PDFs and notes you can open yourself), and which AI writes the answers. The app's own data folder isn't asked
+"""The first-run setup in the terminal: a short banner, then three questions: where your papers go as normal files
+(PDFs and notes you can open yourself), which AI writes the answers, and how your papers are searched (by meaning on
+this computer, or by keywords). The app's own data folder isn't asked
 about: it goes to the usual place and is shown at the end. Everything here can be changed later in Settings.
 
     papers            asks these the first time (in a terminal), then starts the app
@@ -235,6 +236,30 @@ def ask_ai(console, q) -> str | None:
     return pid
 
 
+def ask_search(console, q) -> str:
+    """How Papers finds the passages that answer you: by meaning on this computer, or by keywords. Returns the choice."""
+    from papers import db
+    from papers.rag import embed
+
+    look, pointer = prompt_look(console), glyphs(console)["pointer"]
+    have = embed.local_available()
+    choice = q.select("How should Papers search your papers?", pointer=pointer, choices=[
+        q.Choice("By meaning, on this computer  (Papers' own small model, free" + (", already installed)" if have else ", about 70 MB)"), "local"),
+        q.Choice("By keywords only  (nothing to install; finds the words you use)", "off"),
+    ], default="local", **look).ask()
+    if choice is None:
+        raise KeyboardInterrupt
+    if choice == "local" and not have:
+        with console.status("  [dim]installing Papers' search model…[/]", spinner="dots", spinner_style=BLUE):
+            ok, why = embed.install_local()
+        if not ok:
+            careful(console, f"{why}  [dim](keywords until then)[/]")
+            db.set_setting("rag_embed", "off")
+            return "off"
+    db.set_setting("rag_embed", choice)
+    return choice
+
+
 def check_ai(console) -> None:
     from papers import llm
     from papers.ai import providers
@@ -271,7 +296,7 @@ def run(console=None, port: int = 8000) -> None:
         from papers import db, keys, library
         db.init()
 
-        step(console, 1, 2, "Your papers as normal files",
+        step(console, 1, 3, "Your papers as normal files",
              "A folder per goal, each paper's PDF under its real title, and a notes file per paper.",
              "Open it in your file manager, any editor, or Obsidian. Papers keeps this copy up to date, "
              "and a PDF dropped into its Inbox gets added.")
@@ -283,13 +308,20 @@ def run(console=None, port: int = 8000) -> None:
             hang(console, "[dim]Skipped. You can turn this on in Settings.[/]")
         console.print()
 
-        step(console, 2, 2, "The AI model",
+        step(console, 2, 3, "The AI model",
              "It writes key points, explanations, vocabulary and quizzes, and answers your questions.")
         pid = ask_ai(console, q)
         if pid:
             check_ai(console)
         else:
             hang(console, "[dim]Not chosen. Reading, highlights and notes work without it.[/]")
+        console.print()
+
+        step(console, 3, 3, "Searching your papers",
+             "When you ask your library, Papers finds the passages that answer you, and the answer cites them.",
+             "By meaning also finds passages that say it in other words. It runs on this computer; nothing is sent.")
+        search = ask_search(console, q)
+        good(console, "by meaning, on this computer" if search == "local" else "by keywords")
         console.print()
 
         from papers.ai import providers
@@ -299,6 +331,7 @@ def run(console=None, port: int = 8000) -> None:
         summary.add_column(overflow="fold")
         summary.add_row("Your papers", lib or "no folder yet")
         summary.add_row("AI", ai_line)
+        summary.add_row("Search", "by meaning, on this computer" if search == "local" else "by keywords (Settings can add meaning)")
         summary.add_row("API keys", keys.where())
         summary.add_row("App data", str(data.resolve()))
         console.print(Panel.fit(summary, title=f"[bold {BLUE}]{g['tick']} You're set[/]", title_align="left",

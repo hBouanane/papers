@@ -88,8 +88,10 @@ export function conversationView(root, { paperId, onSaveNote, onLibraryChanged =
   // ---------- Drawing ----------
   const STARTERS = ["What is this paper's main idea?", "Explain the method step by step", "What do the results show?", "What are its limits?"];
   const emptyHtml = `<div class="thread-empty">
-      <p><strong>Select text in the paper</strong> to explain, simplify or translate it. Each one starts a conversation you can keep going.</p>
-      <p>Or ask anything below; the AI has the whole paper in mind. <strong>Add to chat</strong> on a selection attaches it here.</p>
+      <p class="thread-empty-title">Ask about this paper</p>
+      <p>The AI has the whole paper in mind. <strong>Select text</strong> in the paper to explain, simplify or translate it,
+        or <strong>Add to chat</strong> to ask about it here.</p>
+      <p class="thread-empty-label">Start with</p>
       <div class="followups">${STARTERS.map((q) => `<button type="button" class="followup" data-followup="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`;
   const guideEmptyHtml = `<div class="thread-empty"><p><strong>This conversation is the guide.</strong> Ask about it below: your
       questions and the answers appear here, beside it.</p></div>`;
@@ -288,6 +290,11 @@ export function conversationView(root, { paperId, onSaveNote, onLibraryChanged =
     if (i != null) { pending.splice(+i, 1); drawChips(); }
   });
   $(".chat-title-btn").onclick = () => showHistory();
+  // The list closes when you click anywhere else, or press Escape (not only by clicking the title again).
+  document.addEventListener("pointerdown", (e) => {
+    if (!historyEl.hidden && !historyEl.contains(e.target) && !e.target.closest?.(".chat-title-btn")) showHistory(false);
+  }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !historyEl.hidden) showHistory(false); });
   $(".chat-new").onclick = () => newChat();
   $(".chat-title").addEventListener("dblclick", (e) => { // rename
     if (!current) return;
