@@ -176,6 +176,13 @@ mark.hl[data-note] { cursor: pointer; }
 body.pages-dark .hl-layer .hl { mix-blend-mode: screen; }
 @keyframes hl-flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px var(--dot); } }
 .hl.flash { animation: hl-flash 1.1s ease-in-out 1; }
+/* The passage a cited answer came from: a soft band with a line at its left, so you can check the answer against it. */
+.hl-cited .hl-cite { position: absolute; border-radius: 2px; background: color-mix(in srgb, var(--ink) 16%, transparent);
+  box-shadow: -3px 0 0 color-mix(in srgb, var(--ink) 70%, transparent); mix-blend-mode: multiply; animation: cite-in .7s ease-out 1; }
+body.pages-dark .hl-cited .hl-cite { mix-blend-mode: screen; }
+mark.cite-mark { background: color-mix(in srgb, var(--ink) 16%, transparent); color: inherit; border-radius: 2px;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: cite-in .7s ease-out 1; }
+@keyframes cite-in { from { background: color-mix(in srgb, var(--ink) 40%, transparent); } }
 
 /* ---------- Popovers over the paper ---------- */
 /* The selection bar: four colour dots, then the actions. The same bar opens on a highlight you click. */

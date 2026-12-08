@@ -4,6 +4,22 @@ What changed in each release. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
+- **Check any answer in one click**: a citation opens the paper with the cited passage marked on its page (in the PDF
+  and the Text view), found even across ligatures, hyphens and page breaks. Recall's passages and the comparison
+  table's pages open the same way.
+- **Answers say first how much your papers cover**: when your papers answer only part of a question, or none of it,
+  the answer says so above it, and an unanswerable question gets a short "not in your papers" instead of a tour of
+  unrelated passages.
+- **Ask in a panel beside the page**: the conversation docks at the right while you keep browsing; its top bar lists
+  your conversations (kept in this browser), starts a new one, widens to the guide-like reading, or folds away. The
+  search behind each answer is one folded line. Up to 5 passages come from one paper instead of 3, which found the
+  right page for 93% of the evaluation's questions instead of 81%.
+- **Compare a goal's papers**: a table with one row per paper and one column per question (problem, method, data,
+  main result, limitations, or your own), every cell citing its page, "Not in this paper" when it isn't. Kept per
+  goal, so a new column fills only itself; export to CSV.
+- **An accuracy evaluation anyone can run** (`evals/`): 61 questions on 8 open papers, each with the exact sentence
+  that holds its answer; it measures whether the right paper, page and passage are found, and with `--answers`
+  whether answers are correct, cite the evidence, and say when the papers can't answer.
 - **Ask, from anywhere**: one ask bar goes with you through the app and knows where you are: on a paper it asks about
   that paper, on a goal about that goal's papers, elsewhere about your whole library (the context shows as a chip;
   take it off to ask everything). It rests as a short line at the bottom; near it, it says what it's for; point at it

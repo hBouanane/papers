@@ -212,3 +212,48 @@ def bibtex_file(topic_id: int | None = None):
             name = library.safe_name(goal["goal"]) if goal else "goal"
     return PlainTextResponse("\n".join(bibtex.entry(dict(r)) for r in rows),
                              headers={"Content-Disposition": f'attachment; filename="{name}.bib"'})
+
+
+# ---------- Comparing the goal's papers in a table (papers/rag/compare.py) ----------
+class CompareIn(BaseModel):
+    columns: list[str]
+
+
+def _goal_papers(topic_id: int) -> list[dict]:
+    with db.connect() as conn:
+        rows = conn.execute("select p.id, p.title, p.year, p.authors from papers p join paper_goals g on g.paper_id = p.id"
+                            " where g.topic_id = ? and coalesce(p.archived, 0) = 0 order by p.year, p.id", (topic_id,))
+        return [dict(r) for r in rows]
+
+
+@router.get("/topics/{topic_id}/compare")
+def read_compare(topic_id: int):
+    """The goal's table as kept, with its papers (cells not filled yet are missing)."""
+    from papers.rag import compare
+    topic_or_404(topic_id)
+    return {**compare.saved(topic_id), "papers": _goal_papers(topic_id), "defaults": compare.DEFAULT_COLUMNS}
+
+
+@router.post("/topics/{topic_id}/compare")
+def fill_compare(topic_id: int, body: CompareIn):
+    """Fill the cells not filled yet, a row at a time (NDJSON). Each cell cites its paper's passages."""
+    from fastapi.responses import StreamingResponse
+
+    from papers.ai import providers
+    from papers.rag import compare, passages
+    topic_or_404(topic_id)
+    if not providers.configured():
+        raise HTTPException(400, "Comparing papers needs an AI model. Set one up in Settings.")
+    papers = _goal_papers(topic_id)
+    for p in papers:  # papers added before the library index: cut into passages now
+        if passages.paper_state(p["id"]) == "waiting":
+            passages.index_paper(p["id"])
+    return StreamingResponse(compare.fill(topic_id, papers, body.columns), media_type="application/x-ndjson")
+
+
+@router.delete("/topics/{topic_id}/compare", status_code=204)
+def redo_compare(topic_id: int, column: str | None = None, paper_id: int | None = None):
+    """Fill a column, a paper's row, or the whole table again next time."""
+    from papers.rag import compare
+    topic_or_404(topic_id)
+    compare.forget(topic_id, column, paper_id)

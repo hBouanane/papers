@@ -40,9 +40,13 @@ def _keywords(question: str, limit: int, paper_ids: list[int] | None) -> list[in
     return [r["id"] for r in rows]
 
 
-def search(question: str, limit: int = 10, per_paper: int = 3, paper_ids: list[int] | None = None) -> dict:
+def search(question: str, limit: int = 10, per_paper: int | None = None, paper_ids: list[int] | None = None) -> dict:
     """The passages that best answer the question: {"passages": [{id, paper_id, title, year, page, text, how}],
-    "meaning": whether search by meaning was used, "note": a plain-words note when it couldn't be}."""
+    "meaning": whether search by meaning was used, "note": a plain-words note when it couldn't be}.
+    At most `per_paper` from one paper, so other papers get a say: 5 by default (evals/: with 3, the right page was
+    among those found for 81% of the questions; with 5, 93%), and no limit when asking about one paper."""
+    if per_paper is None:
+        per_paper = limit if paper_ids and len(paper_ids) == 1 else 5
     by_words = _keywords(question, K, paper_ids)
     by_meaning, note = [], ""
     if embed.mode():

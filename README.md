@@ -31,6 +31,9 @@ read them, or what half the words mean. Papers is the companion for that.
 - **Read with an AI that has the whole paper.** Select a passage and press **Explain**, **Simplify** or
   **Translate**, or just ask. Answers cite the paper's sections and figures, write formulas properly, and can
   draw charts and small interactive widgets. Every question is a conversation you can come back to.
+- **Ask your whole library, and check it.** Ask from any page; every answer cites its passages, and one click opens
+  the paper with the passage marked. When your papers don't cover a question, it says so instead of guessing.
+  **Compare** a goal's papers in a table: one row per paper, one column per question, every cell citing its page.
 - **Remember it.** Key points for every paper, its hard words marked in the text, a quiz when you finish, spaced
   review, and **Recall**: describe an idea in your own words and find where you read it.
 
@@ -72,6 +75,39 @@ and your progress shows as you read (<i>Start here</i>, <i>Next up</i>).</td>
 figures and check your library first.</td>
 </tr>
 </table>
+
+## How accurate is it?
+
+We measure it, on papers anyone can download: 61 questions about 8 well-known open papers (ResNet, the Transformer,
+BERT, Adam, batch normalization, GANs, ViT, LoRA), each with the exact sentence that holds its answer, and 6 that
+those papers can't answer. Finding passages needs no AI, so it's free to run:
+
+| Search (on your computer) | Right paper found | Right page found | Exact passage found |
+|---|---|---|---|
+| Keywords (the default without a model) | 100% | 93% | 84% |
+| By meaning (Papers' own model) | 100% | 89% | 77% |
+
+With answers written by Claude (Opus, through a Claude subscription) from the passages found by keywords, and checked
+by a judge model against the right answer:
+
+| Answers | |
+|---|---|
+| Correct | 98% (54 of 55) |
+| Cite the passage or page that holds the answer | 95% |
+| Citations that support the sentence citing them | 100% |
+| Say the papers don't cover it, for the 6 they can't answer | 100% |
+
+The judge is a Claude model too, so read the "correct" line with that in mind; the finding numbers above need no
+judge.
+
+```sh
+python evals/run.py                  # finding passages: no AI, about a minute
+python evals/run.py --search local   # with search by meaning
+python evals/run.py --answers        # answers too, with the AI you choose (costs tokens)
+```
+
+The questions are in [evals/questions.jsonl](evals/questions.jsonl). It's a small set on papers the models know well:
+read it as a check that Papers finds and cites the right place, not as a leaderboard.
 
 ## Install
 

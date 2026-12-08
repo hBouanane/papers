@@ -1,0 +1,3718 @@
+{
+ "summary": {
+  "date": "2026-12-07",
+  "search": "keywords",
+  "k": 10,
+  "questions": 61,
+  "paper_found": "100.0%",
+  "page_found": " 92.7%",
+  "passage_found": " 83.6%",
+  "model": {
+   "model": "claude-opus-5-5",
+   "provider": "Claude subscription"
+  },
+  "correct": " 98.2%",
+  "cites_evidence": " 94.5%",
+  "citations_supported": "100.0%",
+  "says_when_it_cant": "100.0%"
+ },
+ "rows": [
+  {
+   "id": "tf-layers",
+   "q": "How many identical layers does the Transformer's encoder stack have?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 4,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 9
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The Transformer's encoder stack has **6 identical layers** (N = 6) [1].\n\nEach of these layers has two parts, called sub-layers [1]:\n\n1. A **multi-head self-attention** mechanism. This lets each word (position) look at all other positions in the input.\n2. A **position-wise feed-forward network**. This is a small, fully connected network applied to each position separately [1][3].\n\nAround each sub-layer there is a **residual connection**, followed by **layer normalization** [1]:\n- A residual connection adds the input back to the output.\n- Layer normalization rescales the values to keep training stable.\n\nSo the output of each sub-layer is LayerNorm(x + Sublayer(x)) [1].\n\nThe decoder also has 6 identical layers [2]. Each decoder layer adds a third sub-layer that pays attention to the encoder's output [2].\n\nLater models changed this number. For example, BERT uses 12 layers in its base size and 24 in its large size [7].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    7
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer says N = 6, which matches the right answer. Every citation is supported by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "tf-scale",
+   "q": "Why are the attention dot products scaled by one over the square root of the key dimension?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The dot products are scaled to stop them from getting too large. When the key dimension (called *d_k*, the length of each key vector) is big, the dot products grow big too. This pushes the softmax into regions where its gradients are extremely small, which makes learning hard [3].\n\n**Why the dot products grow.** The paper gives a simple example. Assume each part of the query vector *q* and the key vector *k* is an independent random number with mean 0 and variance 1. Then their dot product, q · k (a sum of *d_k* products), has mean 0 and variance *d_k* [3]. So the bigger *d_k* is, the more spread out the values become. Dividing by √d_k brings the variance back to about 1.\n\n**What the scaling fixes.** The softmax turns the scores into weights on the values [2]. With very large inputs, the softmax \"saturates\": almost all the weight goes to one item, and its gradients (the signals used to update the model during training) become tiny [3]. To counteract this, the authors multiply the dot products by 1/√d_k [3]. This gives the formula Attention(Q, K, V) = softmax(QKᵀ / √d_k) V [1].\n\n**Evidence that it matters.** The authors compare two common types of attention [1]:\n- *Additive attention* scores a query and key with a small neural network that has one hidden layer.\n- *Dot-product attention* is the same as their method, but without the scaling.\n\nFor small *d_k*, the two work about equally well. For larger *d_k*, additive attention does better than dot-product attention *without* scaling [1]. The scaling is meant to close this gap. It also keeps the speed of dot-product attention, which runs on highly optimized matrix multiplication code [1].\n\nNote that the paper says it *suspects* this is the cause (\"We suspect that…\") [3]. It presents this as a likely explanation, not a proven one.",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives the key fact: for large d_k the dot products grow large, which pushes the softmax into regions with extremely small gradients, and scaling by 1/√d_k counteracts this. Each cited sentence is supported by the passage it cites.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "tf-heads",
+   "q": "How many attention heads does the base Transformer use?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The Transformer in \"Attention Is All You Need\" uses **8 attention heads** [3]. A \"head\" is one copy of the attention function. Each head looks at the input through its own learned projection, and all heads run in parallel [4].\n\nSome details:\n\n- **Size of each head:** each head works with keys and values of size 64 (written d_k = d_v = d_model / h = 64) [3].\n- **Cost:** each head is smaller, so using 8 heads costs about the same compute as one head at full size [3].\n- **Why several heads:** they let the model attend to different kinds of information at different positions at once. With a single head, averaging blocks this [3].\n- **How outputs combine:** the head outputs are joined together (concatenated) and projected once more to give the final result [3].\n\nOne caveat: the passage says \"in this work we employ h = 8\" [3]. It does not say \"base model\" by name. Your excerpts do not describe a larger Transformer variant or say whether it uses a different number of heads.\n\nDon't confuse this with BERT. BERT-Base uses 12 heads and BERT-Large uses 16 heads [8].",
+   "coverage": "full",
+   "cited": [
+    3,
+    4,
+    8
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly gives h = 8. The citations hold up: [3] covers the head count, the head size, the cost, the reason for using several heads and how outputs are combined. [4] covers the projections running in parallel. [8] covers the BERT head counts.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "tf-warmup",
+   "q": "How many warmup steps does the Transformer's learning-rate schedule use?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The Transformer uses **4,000 warmup steps** (`warmup_steps = 4000`) [1].\n\n\"Warmup\" means the learning rate (the size of each update step during training) starts small and grows over the first part of training. Here is how the schedule works [1]:\n\n- **First 4,000 steps:** the learning rate goes up in a straight line (linearly).\n- **After that:** the learning rate goes down slowly. It is proportional to the inverse square root of the step number (1/√step).\n\nThe formula is:\n\nlrate = d_model^−0.5 · min(step_num^−0.5, step_num · warmup_steps^−1.5) [1]\n\nHere, d_model is the size of the model's internal vectors.\n\nThis schedule was used together with the Adam optimizer (a common training algorithm), with β1 = 0.9, β2 = 0.98 and ε = 10⁻⁹ [1][5].\n\nFor context, the base models trained for 100,000 steps in total and the big models for 300,000 steps [5]. So warmup is a small part of training.",
+   "coverage": "full",
+   "cited": [
+    1,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives 4000 warmup steps, which matches the right answer. Passage [1] supports the schedule, the formula and the Adam settings. Passage [5] supports the Adam settings and the step counts.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "tf-smoothing",
+   "q": "What value of label smoothing was used to train the Transformer?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 3,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The Transformer was trained with label smoothing of value ϵls = 0.1 [1].\n\nLabel smoothing is a training trick. The model is not allowed to be fully sure of the correct answer. Instead, a small part of the probability goes to the other possible answers. The authors say this has a cost and a benefit [1]:\n\n- **Cost:** it hurts perplexity, which measures how well the model predicts text. This happens because the model learns to be more unsure.\n- **Benefit:** it improves accuracy and the BLEU score. BLEU is a common measure of translation quality.\n\nThe same passage also says the base model used dropout with a rate of 0.1 [1]. Dropout is another regularization method: during training, it randomly turns off parts of the network so the model does not overfit (memorize the training data).",
+   "coverage": "full",
+   "cited": [
+    1
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives 0.1, which matches the right answer. Passage [1] supports every sentence that cites it: the label smoothing value of 0.1, the perplexity cost, the accuracy and BLEU benefit, and the base model's dropout rate of 0.1.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "tf-bleu",
+   "q": "What BLEU score did the big Transformer reach on WMT 2014 English-to-German?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 1
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The big Transformer reached a **BLEU score of 28.4** on the WMT 2014 English-to-German translation task [1][2]. BLEU is a common measure of machine translation quality: it compares the model's translation with human translations, and a higher score is better.\n\nSome details from the paper:\n\n- This result was a new state of the art, meaning the best score reported at that time. It beat the best earlier models by more than 2.0 BLEU [1][2].\n- It even beat ensembles [1][2][4]. An ensemble is a group of several models whose predictions are combined.\n- Training took 3.5 days on 8 P100 GPUs [1][3].\n- The model was trained on the WMT 2014 English-German dataset of about 4.5 million sentence pairs [5].\n- For the big models, the final model was made by averaging the last 20 saved checkpoints (copies of the model saved during training) [3].\n- Translations were produced with beam search (a method that keeps several candidate translations at each step) with a beam size of 4 [3].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives 28.4 BLEU, which matches the right answer. Each cited passage supports the sentence that cites it: the score and the margin of more than 2 BLEU over earlier models ([1], [2]), beating ensembles ([1], [2], [4]), training for 3.5 days on 8 P100 GPUs ([1], [3]), checkpoint averaging and beam search ([3]), and the dataset of about 4.5 million sentence pairs ([5]).",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "tf-hardware",
+   "q": "On what hardware were the Transformer models trained?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 12
+    },
+    {
+     "paper_id": 5,
+     "page": 1
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The Transformer models were trained on one machine with 8 NVIDIA P100 GPUs [1]. A GPU (graphics processing unit) is a chip that does many calculations at the same time, which speeds up training.\n\nMore details:\n\n- **Base models:** each training step took about 0.4 seconds. They trained for 100,000 steps, which is about 12 hours [1]. The paper says the Transformer can reach a new state of the art in translation after as little as twelve hours on eight P100 GPUs [5].\n- **Big models:** each step took 1.0 seconds. They trained for 300,000 steps, which is about 3.5 days [1]. The results section says the same: training took 3.5 days on 8 P100 GPUs [2][3].\n\nThe passages agree on the hardware. The setup was always one machine with 8 P100 GPUs [1][2][3][5].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer says the models were trained on one machine with 8 NVIDIA P100 GPUs, which matches the right answer. Every citation backs its sentence. Passage 1 gives the hardware, step times and training durations. Passages 2 and 3 give 3.5 days on 8 P100 GPUs, and passage 5 gives twelve hours on eight P100 GPUs.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "tf-sinusoid",
+   "q": "Why did the authors choose sinusoidal positional encodings instead of learned ones?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The Transformer authors chose sinusoidal positional encodings for two reasons. They thought sinusoids would make it easy for the model to attend by relative position, and might let it handle sequences longer than those seen in training [1][2]. Learned embeddings worked about equally well, so accuracy was not the deciding factor [2][3].\n\n**Background.** The Transformer has no recurrence and no convolution, so it has no built-in sense of word order [4]. To fix this, the authors add a \"positional encoding\" (a vector that marks each token's position) to each input embedding [1][4]. In their version, each dimension of this vector is a sine or cosine wave, and each dimension uses a different frequency [1].\n\n**Reason 1: relative positions.** For any fixed offset *k*, the encoding of position *pos + k* can be written as a linear function of the encoding of position *pos* [1]. The authors hypothesized that this would let the model easily learn to attend by relative position [1]. Relative position means \"how far apart\" two tokens are, not their exact place in the sentence.\n\n**Reason 2: longer sequences.** The sinusoidal version \"may allow the model to extrapolate\" to sequence lengths longer than those in the training data [2]. Note the careful wording: this is a possibility the authors suggest, not something the passages show them testing.\n\n**Comparison with learned embeddings.** The authors also tried learned positional embeddings, which are vectors the model learns during training. The results were \"nearly identical\" (Table 3, row E) [2][3]. So the choice came down to the two reasons above, not to better scores.\n\n**A related view from the Vision Transformer (ViT) paper.** This paper made the opposite choice. It uses standard learnable 1D position embeddings, because more advanced 2D-aware embeddings gave no significant gains [8]. The learned embeddings picked up the image's 2D layout on their own: nearby patches got similar embeddings, and sometimes a sinusoid-like pattern appeared [5]. ViT also shows the limit of learned embeddings that the Transformer authors hinted at. At higher image resolutions the sequence gets longer, and the pre-trained embeddings \"may no longer be meaningful.\" So ViT has to interpolate them to fit the new length [6].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives both key facts: the sinusoids may let the model extrapolate to longer sequences, and learned embeddings gave nearly identical results. The extra reason about relative positions is supported by [1]. Every citation supports its sentence.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "tf-dropout",
+   "q": "What dropout rate did the base Transformer use?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The base Transformer used a dropout rate of 0.1 (written as P_drop = 0.1) [1]. Dropout is a training method that randomly switches off some parts of the network. This helps stop the model from memorizing the training data (called overfitting).\n\nSome details:\n\n- **Where it is applied:** Dropout is added to the sums of the embeddings and the positional encodings, in both the encoder and the decoder [1]. Embeddings are the number vectors that represent words. Positional encodings tell the model the order of the words.\n- **A related case:** The big Transformer model for English-to-French translation also used 0.1, instead of 0.3 [4].\n- **Other tasks:** For a later parsing experiment, the authors tried a few dropout values on a development set before choosing one [5]. The passage does not say which value they chose.",
+   "coverage": "full",
+   "cited": [
+    1,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives 0.1, which matches. Every citation is supported by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "tf-dff",
+   "q": "What is the dimensionality of the inner layer of the Transformer's feed-forward network?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "In the original Transformer, the inner layer of the feed-forward network has dimensionality d_ff = 2048. Its input and output have dimensionality d_model = 512 [1].\n\nSome details:\n\n- **What the feed-forward network is.** Each layer in the encoder and decoder has a small \"fully connected\" network. It is applied to every position (every token) separately, in the same way [1][3].\n- **How it works.** It has two linear transformations (matrix multiplications) with a ReLU activation between them: FFN(x) = max(0, xW1 + b1)W2 + b2 [1]. So the first step expands each vector from 512 to 2048 numbers, and the second step brings it back to 512 [1].\n- **Same weights across positions, different weights across layers.** All positions in one layer share the same weights, but each layer has its own weights [1].\n\nLater papers in your library keep the same pattern: the inner layer is 4 times the hidden size.\n\n| Model | Hidden size | Feed-forward inner size |\n|---|---|---|\n| Transformer | 512 | 2048 [1] |\n| BERT-Base | 768 | 3072 [4] |\n| BERT-Large | 1024 | 4096 [4] |\n| ViT-Base / Large / Huge | 768 / 1024 / 1280 | 3072 / 4096 / 5120 (called \"MLP size\") [6] |\n\nBERT states this rule directly: it sets the feed-forward size to 4H, where H is the hidden size [4].",
+   "coverage": "full",
+   "cited": [
+    1,
+    3,
+    4,
+    6
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives d_ff = 2048 with d_model = 512, which matches the right answer. Every citation backs the sentence it is attached to. [1] states the dimensions, the FFN formula and the parameter sharing. [3] describes the position-wise feed-forward sub-layer. [4] gives the BERT sizes and the 4H rule. [6] gives the ViT MLP sizes.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "rn-degradation",
+   "q": "What is the degradation problem described in the ResNet paper?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The degradation problem is this: when you make a neural network deeper, its accuracy first stops improving and then gets quickly worse. This happens even on the training data, so it is not caused by overfitting [2].\n\n**What happens**\n\n- As depth increases, accuracy \"gets saturated\" (stops improving) and then \"degrades rapidly\" [2].\n- Adding more layers to a network that is already deep enough leads to *higher training error* (more mistakes on the data the model learns from) [2].\n- Overfitting means a model fits its training data well but fails on new data. That is not what happens here, because the training error itself goes up [2].\n\n**Why it is surprising**\n\nThe authors give a thought experiment. Take a shallow network and build a deeper version by adding layers on top [5]:\n\n- Copy the learned layers from the shallow model.\n- Make the extra layers *identity mappings*, meaning layers that pass their input through unchanged.\n\nThis deeper model gives exactly the same output as the shallow one. So a deeper model should never have *higher* training error than its shallower version [5][1]. Yet in experiments, the training methods (\"solvers\") cannot find solutions this good [5]. This shows that \"not all systems are similarly easy to optimize\" [5].\n\n**How it differs from vanishing/exploding gradients**\n\nVanishing or exploding gradients are a different, older problem. Gradients (the signals used to update the weights) become too small or too large, so training fails from the start [2]. The paper says this was largely fixed by normalized initialization and normalization layers, such as batch normalization [2]. The degradation problem appears *after* that fix, once deep networks are able to start training [2].\n\n**The authors' explanation and solution**\n\nThe authors suggest the solvers struggle to make a stack of nonlinear layers act as an identity mapping [1]. Their fix is *residual learning*. Each block learns F(x), and its output is F(x) + x. The \"+ x\" is added through *shortcut connections* that skip one or more layers [3]. If an identity mapping is the best choice, the network only needs to push the weights toward zero, which is easier [1][3].\n\nIn their ImageNet experiments, the ordinary \"plain\" networks showed higher training error as depth increased. The residual networks stayed easy to optimize and became more accurate with greater depth [4]. They saw similar results on the CIFAR-10 dataset [4].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gets the key facts right. Accuracy saturates and then degrades rapidly as depth grows, training error goes up, and this is not caused by overfitting. Every citation is backed by the passage it points to.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "rn-depth",
+   "q": "How deep were the residual networks evaluated on ImageNet?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 2,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The residual networks (ResNets) tested on ImageNet were up to **152 layers deep** [2][4]. The paper compares several depths: 34, 50, 101, and 152 layers [1][5].\n\nHere, \"depth\" means the number of layers in the network. A \"residual network\" is a network where layers learn a small change (a \"residual\") added to their input, instead of learning a whole new function. This makes very deep networks easier to train [2].\n\n**The depths in the passages:**\n\n| Depth | How it is built | Cost (FLOPs, a measure of computation) |\n|---|---|---|\n| 34 layers | Baseline model | not given in these passages |\n| 50 layers | The 34-layer net, with each block changed to a 3-layer \"bottleneck\" block | 3.8 billion [1] |\n| 101 layers | More 3-layer blocks | not given in these passages |\n| 152 layers | More 3-layer blocks | 11.3 billion [1] |\n\n**Key points:**\n\n- The 152-layer ResNet is 8× deeper than VGG nets (an earlier, well-known network). Even so, it needs less computation than VGG-16/19, which use 15.3/19.6 billion FLOPs [1][2].\n- The authors call it the deepest network ever presented on ImageNet at that time [4].\n- The deeper models (50, 101, 152 layers) were clearly more accurate than the 34-layer ones. The authors did not see the \"degradation problem\", where accuracy gets worse as depth grows [1].\n- The single 152-layer model had a top-5 validation error of 4.49% [5]. An ensemble (a combination of six models of different depths) reached 3.57% top-5 error on the test set and won 1st place in ILSVRC 2015 [5][4].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly says the networks went up to 152 layers and were 8× deeper than VGG nets. Every citation is backed by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "rn-ensemble",
+   "q": "What error did the ensemble of residual nets get on the ImageNet test set?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 1,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The ensemble of residual nets got a **3.57% top-5 error** on the ImageNet test set [3][4]. This result won 1st place in the ILSVRC 2015 classification competition [1][3].\n\n\"Top-5 error\" means how often the correct answer is *not* among the model's five best guesses.\n\nSome details:\n\n- An **ensemble** is a group of models whose predictions are combined. Here, the authors combined six models of different depths. Only two of them were 152-layer networks at the time of submission [5].\n- The test-set number was reported by the official ImageNet test server [2].\n- A single 152-layer residual net alone got 4.49% top-5 error on the *validation* set. This is a separate set of images used for checking models. That single-model result was already better than all earlier ensemble results [5].\n\nFor comparison, the ResNet paper lists earlier ensembles on the test set [2]:\n\n| Method | Top-5 error (test) |\n|---|---|\n| VGG (ILSVRC'14) | 7.32% |\n| GoogLeNet (ILSVRC'14) | 6.66% |\n| PReLU-net | 4.94% |\n| BN-Inception | 4.82% |\n| **ResNet (ILSVRC'15)** | **3.57%** |\n\nThe Batch Normalization paper reports the same 4.82% test error for its BN-Inception ensemble [6][8], so the two papers agree on that number.\n\nOne possible source of confusion: the Batch Normalization paper mentions a 4.94% result from \"He et al., 2015\" [7]. This is not the residual net ensemble. In the ResNet paper's table, 4.94% belongs to PReLU-net [2].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly gives the 3.57% top-5 test error and the ILSVRC 2015 first-place win. Each citation supports the sentence that cites it.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "rn-bottleneck",
+   "q": "What does a bottleneck building block in ResNet consist of?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 3
+    },
+    {
+     "paper_id": 5,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "A bottleneck building block in ResNet is a stack of three layers: a 1×1 convolution, then a 3×3 convolution, then another 1×1 convolution. A shortcut connection carries the input around these layers [2].\n\n**The three layers**\n- **First 1×1 layer:** reduces the number of channels (the \"dimensions\"). For example, it goes from 256 channels down to 64 [2][1].\n- **3×3 layer:** does the main work on this smaller input. It is called the \"bottleneck\" because its input and output are small [2].\n- **Last 1×1 layer:** increases (restores) the channels again, for example from 64 back to 256 [2][1].\n- A ReLU activation (a simple function that sets negative values to zero) follows the layers [1].\n\n**Why it is used**\nThe authors used this design for their deeper ImageNet networks (ResNet-50/101/152) because of limits on training time [2][1]. It replaces the simpler block with two 3×3 layers used in ResNet-34. The two designs have similar time complexity, meaning a similar amount of computation [2][1].\n\n**The shortcut**\nThe block learns a \"residual function\" F. The output is the input x added to F(x): y = F(x) + x [4]. For the bottleneck block, the authors use a parameter-free *identity* shortcut. This means the input is passed through unchanged, with no learned weights [2]. This choice matters. If you replace it with a *projection* shortcut (a learned 1×1 convolution), the time complexity and model size are doubled. This is because the shortcut connects the two high-dimensional ends of the block [2][5].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly says the block is 1x1, 3x3 and 1x1 convolutions, with the 1x1 layers reducing and then restoring dimensions. Each cited passage backs the sentence that cites it: [1]'s Fig. 5 shows the 256-d to 64 to 256 channels and the ReLUs, [2] covers the design and the shortcut, [4] gives y=F(x)+x, and [5] says identity shortcuts keep the bottleneck's complexity down.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "rn-optionA",
+   "q": "In ResNet's shortcut option A, how are increasing dimensions handled?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "In option A, the shortcut still does an identity mapping. The input is passed through unchanged, and the extra dimensions are filled with zeros (\"zero-padding\") [1]. This option adds no extra parameters [1][4].\n\nSome details:\n\n- **What a shortcut is:** a connection that skips over some layers and adds the input directly to the output of those layers [1].\n- **When the problem appears:** when the input and output have the same size, a plain identity shortcut works directly. When the size (number of channels) grows, the shortcut must be adapted [1].\n- **Option A vs. other options:** option B instead uses a \"projection\" shortcut, which is a 1×1 convolution that learns to change the dimensions. Option C uses projections for all shortcuts [1][2][3].\n- **Results:** B is slightly better than A. The authors think this is because the zero-padded dimensions in A \"have no residual learning\" (they carry no learned information) [3]. Still, the differences between A, B, and C are small. So projections are not essential for fixing the degradation problem, meaning the drop in accuracy when plain networks get deeper [3].\n- **Use in experiments:** the first comparison of 18-layer and 34-layer ResNets used option A, so these ResNets had no extra parameters compared with the plain networks [4].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer says option A uses identity shortcuts with zero-padding for the extra dimensions and adds no parameters, which matches the right answer. Every citation is backed by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "rn-1202",
+   "q": "Did the authors train a ResNet with more than 1000 layers, and how did it do?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 5
+    },
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 2,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "Yes. The authors trained a residual network (ResNet) with 1202 layers on the CIFAR-10 image dataset. It trained without problems, but it did slightly worse on test data than a much smaller 110-layer ResNet [1][2][4].\n\n**How they built it:** They set a size setting, n, to 200, which gave a 1202-layer network. They trained it the same way as their smaller models [1]. The paper calls this an \"aggressively deep\" model [1].\n\n**Training (learning from the training data):**\n- The authors report \"no optimization difficulty.\" This means the network could still learn well, even at this depth [1].\n- Its training error was below 0.1% [1].\n\n**Testing (performance on new images):**\n- Its test error was 7.93%, which the authors call \"still fairly good\" [1].\n- But this is worse than their 110-layer network, even though both had similar training error [2].\n\n**Why it did worse:** The authors think the cause is *overfitting*. Overfitting means a model learns the training data too closely and does not generalize well to new data. The 1202-layer network has 19.4 million parameters (learned numbers), which may be \"unnecessarily large\" for a small dataset like CIFAR-10 [2]. They say open problems remain for such very deep models [1][2].\n\n**A related finding:** Deeper ResNets had smaller layer responses. In other words, when there are more layers, each single layer changes the signal less [1].\n\nNote: passage [1] calls it a \"103-layer network.\" This is most likely a text-extraction error for 10³ (about 1000) layers, because the same passage says the network has 1202 layers [1].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    4
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer matches the right answer: a 1202-layer network on CIFAR-10 that trained without optimization difficulty but tested worse than the 110-layer network, which the authors put down to overfitting. Each citation is backed by the passage it points to.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "rn-identity-cost",
+   "q": "Do identity shortcut connections add parameters or computation?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "No. Identity shortcut connections add no extra parameters and no extra computation. The only small cost is one element-wise addition, which the authors call negligible [1][5].\n\n**What a shortcut connection is.** It is a path that skips one or more layers. In ResNet, the input *x* skips the layers and is added to their output *F(x)*, so the block computes *F(x) + x* [1][5]. \"Identity\" means the shortcut passes *x* through unchanged [1].\n\n**Why the authors care.** Because identity shortcuts cost nothing, they can compare plain networks and residual networks fairly. Both have the same number of parameters, depth, width, and compute, apart from the tiny addition [5].\n\n**One exception: when sizes do not match.** The addition only works if *x* and *F(x)* have the same dimensions (size) [5]. When the dimensions increase, the paper tries two options [2]:\n\n| Option | How it matches sizes | Extra parameters? |\n|---|---|---|\n| A | Identity shortcut, with extra zeros added (zero-padding) | No [2] |\n| B | \"Projection\" shortcut, a 1×1 convolution | Yes [2][3] |\n\nThey also tested option C, where *all* shortcuts are projections. C did slightly better than B, and the authors think this comes from the extra parameters of its 13 projection shortcuts [3]. But the differences between A, B and C were small. So they chose not to use C, to keep memory, time and model size down [3]. They say identity shortcuts matter most for their deeper \"bottleneck\" designs, because there they keep complexity from growing [3].\n\n**Contrast with highway networks.** Highway networks also use shortcuts, but with \"gates\" (learned switches that control how much signal passes). These gates have parameters. ResNet's identity shortcuts are parameter-free and always stay open [4].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer is correct: identity shortcuts add no extra parameters and no extra computation. The only cost is a negligible element-wise addition. Every citation is backed by its cited passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "rn-coco",
+   "q": "How much did residual representations improve object detection on COCO?",
+   "found": [
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "Using residual networks (ResNets, networks with \"shortcut\" connections that let very deep models train well) raised COCO object detection accuracy by 6.0 percentage points. That is a 28% relative improvement over the older VGG-16 network [1][3].\n\n**How the comparison was done**\n\n- Both models used the same detection method, Faster R-CNN. The only change was the backbone network: VGG-16 was replaced with ResNet-101 [1][5].\n- Because everything else stayed the same, the authors say the gain comes only from the better learned representations, meaning the features the network learns from images [1][3].\n\n**The numbers (COCO validation set, baseline Faster R-CNN)** [2]\n\n| Backbone | mAP@.5 | mAP@[.5, .95] |\n|---|---|---|\n| VGG-16 | 41.5 | 21.2 |\n| ResNet-101 | 48.4 | 27.2 |\n\n*mAP* means \"mean average precision\", the standard score for detection. Higher is better. mAP@[.5, .95] is COCO's main metric. It averages the score over several levels of strictness for how well a predicted box must overlap the true object [1][2]. On this metric, ResNet-101 gains 6.0 points (21.2 → 27.2), which is about 28% higher relative to VGG-16 [1][2].\n\n**Related results**\n\n- ResNets also improved detection on PASCAL VOC: from 73.2 to 76.4 on VOC 2007, and from 70.4 to 73.8 on VOC 2012 [2].\n- These are baseline results. The authors point to later tables (Tables 9–11) for even better numbers, but those tables are not in your passages [2].\n- Deep residual nets helped the team win 1st place in COCO detection and COCO segmentation at the 2015 competitions [1][3][4].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives the 28% relative improvement (a 6.0-point gain in mAP@[.5, .95]), which matches the right answer. Each citation supports the sentence that cites it.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bert-tasks",
+   "q": "What are BERT's two pre-training tasks?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "BERT uses two pre-training tasks. The first is the \"masked language model\" (MLM). The second is \"next sentence prediction\" (NSP) [2].\n\n**1. Masked language model (MLM)**\n- The model hides (masks) some words in the input at random. It then tries to guess each hidden word from the words around it [1][2].\n- The idea comes from the Cloze task, a \"fill in the blank\" test [1].\n- The model can use words on both the left and the right of the hidden word. This makes BERT \"bidirectional,\" meaning it reads context in both directions [2].\n- How it works: 15% of the token positions are picked at random. A token is a word or a piece of a word. Each picked token is then changed in one of three ways [4]:\n  - 80% of the time it becomes a special [MASK] token.\n  - 10% of the time it becomes a random token.\n  - 10% of the time it stays the same.\n\n**2. Next sentence prediction (NSP)**\n- The model is shown two sentences, A and B. It must decide if B really comes right after A [5].\n- 50% of the time B is the real next sentence (labeled \"IsNext\"). 50% of the time B is a random sentence from the text collection (labeled \"NotNext\") [5].\n- Why it matters: tasks like question answering (QA) and natural language inference (NLI, judging how two sentences relate) need the model to understand links between sentences. Normal language modeling does not teach this directly [4].\n- The authors report that this task helps both QA and NLI [5]. The final model gets 97–98% accuracy on NSP [5].\n\nThe paper also tests what happens when these tasks are removed. For example, it trains one model without NSP, and another that reads only left to right instead of using MLM [3].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly names both pre-training tasks: the masked language model (MLM) and next sentence prediction (NSP). Every citation is backed by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bert-mask",
+   "q": "What fraction of tokens does BERT mask during pre-training?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 12
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 2
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "BERT masks **15% of the tokens** in each input sequence, chosen at random [2][4].\n\nSome details:\n\n- **What a \"token\" is here.** BERT splits text into small pieces called WordPiece tokens. In every sequence, 15% of these are picked at random [2].\n- **Why it masks tokens.** This is the \"masked language model\" (MLM) task. The model hides some tokens and then tries to predict the original ones. It is similar to a fill-in-the-blank exercise, called a \"Cloze task\" [1][2]. Because the model sees words on both sides of each gap, it learns from left and right context together [3].\n- **Not every chosen token becomes [MASK].** The [MASK] symbol never appears during fine-tuning (the later training on a specific task). This creates a mismatch between the two stages [2]. To reduce it, each of the 15% chosen positions is changed like this [4]:\n\n| How often | What happens to the chosen token |\n|---|---|\n| 80% | replaced with the [MASK] token |\n| 10% | replaced with a random token |\n| 10% | left unchanged |\n\n- **What the model predicts.** It predicts only the chosen tokens, not the whole input [2]. It is trained to guess the original token using a cross-entropy loss (a standard error measure for classification) [4].\n\nSo about 15% × 80% = 12% of all tokens actually show [MASK]. The full 15% are still the ones the model must predict [4].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer is correct: it says BERT masks 15% of WordPiece tokens in each sequence, which matches the right answer. Every citation is supported by its passage. [2] gives the 15%, the WordPiece tokens, the Cloze link, the train/fine-tune mismatch and predicting only the masked tokens. [1] covers MLM and the Cloze task. [3] covers using left and right context together. [4] covers the 80/10/10 split and the cross-entropy loss.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bert-801010",
+   "q": "When BERT picks a token to mask, what does it replace it with?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 1,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "It does not always use the [MASK] token. BERT picks 15% of token positions at random. For each picked token, it uses one of three replacements [1]:\n\n| How often | What the token is replaced with |\n|---|---|\n| 80% of the time | the special [MASK] token |\n| 10% of the time | a random token |\n| 10% of the time | nothing changes (the original token stays) |\n\nIn every case, the model must then predict the original token. Training uses cross-entropy loss, a standard way to measure how wrong a prediction is [1].\n\n**Why the mix?** A \"masked language model\" (MLM) hides some input words and asks the model to guess them from the words on both sides [2][3]. But the [MASK] token never appears during fine-tuning, which is the later step of training on a specific task. This creates a mismatch between pre-training and fine-tuning [3]. Using [MASK] only 80% of the time helps reduce this mismatch [1][3].\n\nThe paper compares other versions of this recipe in its Appendix C.2 [1]. That appendix is not among your passages.",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives the correct split: 80% [MASK], 10% a random token, 10% the original token left unchanged. Each cited passage supports the sentence that cites it.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bert-base",
+   "q": "How big is BERT-base?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 6,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 0.0,
+   "answer": "BERT-base has about 110 million parameters. It has 12 layers, a hidden size of 768, and 12 attention heads [1][4].\n\nHere are the details. A \"layer\" here means one Transformer block. The \"hidden size\" is the length of the vector the model uses to represent each token (word piece). An \"attention head\" is one of several parallel parts that each look at the input in a different way [1].\n\n| Setting | BERT-base | BERT-large (for comparison) |\n|---|---|---|\n| Layers (L) | 12 | 24 |\n| Hidden size (H) | 768 | 1024 |\n| Attention heads (A) | 12 | 16 |\n| Feed-forward size (4H) | 3072 | 4096 |\n| Total parameters | 110M | 340M |\n\nThe numbers come from [1] and [4].\n\nThe authors chose this size on purpose. They made BERT-base the same size as OpenAI GPT so the two models would be easy to compare [1].\n\nThe Vision Transformer paper agrees on these numbers. Its \"ViT-Base\" model copies BERT-base's settings: 12 layers, hidden size 768, MLP size 3072, and 12 heads [2]. ViT-Base has 86M parameters, not 110M [2]. The passages do not explain why the count is lower.",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    4
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives all the right facts: 12 layers, hidden size 768, 12 attention heads and 110M parameters. Each citation backs the sentence it is attached to. [1] gives the configuration, the 4H feed-forward size and the GPT size match. [4] gives the parameter counts. [2] gives the ViT-Base settings and its 86M parameters. Passage [1] does not define the terms the way the answer explains them, but those explanations are plain background and fit [1]'s notation.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bert-corpus",
+   "q": "What data was BERT pre-trained on?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "BERT was pre-trained on two large text collections: the BooksCorpus, with about 800 million words, and English Wikipedia, with about 2,500 million words [1].\n\nSome details:\n\n- **Wikipedia cleaning:** From Wikipedia, the authors kept only the running text. They removed lists, tables, and headers [1].\n- **Why whole documents matter:** The authors say it is important to use a *document-level* corpus. This means the text keeps whole documents in their original order. They avoid a *shuffled sentence-level* corpus, where single sentences are mixed in random order, such as the Billion Word Benchmark. The reason is that BERT needs long, connected stretches of text [1].\n- **Unlabeled text:** This data is \"unlabeled.\" People did not add any answers or tags to it. BERT learns from the raw text alone [3].\n- **Training tasks:** BERT learns from this text with two tasks. In the \"masked language model\" task, some words are hidden and the model guesses them [4][5]. In the \"next sentence prediction\" task, the model learns how pairs of sentences relate [2].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly names BooksCorpus (800M words) and English Wikipedia (2,500M words). Every citation supports the sentence it is attached to.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bert-glue",
+   "q": "What GLUE score did BERT reach?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "BERT reached a GLUE score of 80.5% [2]. This was a 7.7-point absolute improvement over the previous best result [2].\n\nGLUE (General Language Understanding Evaluation) is a benchmark. A benchmark is a standard set of tests used to compare models. GLUE is a collection of different natural language understanding tasks [1].\n\nThe same paper reports other results too [2]:\n\n| Task | BERT result | Absolute improvement |\n|---|---|---|\n| GLUE score | 80.5% | +7.7 points |\n| MultiNLI accuracy | 86.7% | +4.6 points |\n| SQuAD v1.1 Test F1 | 93.2 | +1.5 points |\n| SQuAD v2.0 Test F1 | 83.1 | +5.1 points |\n\nThese were new state-of-the-art results (the best results at that time) on eleven language tasks [2].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives a GLUE score of 80.5, which matches the right answer. Passage [2] supports every claim cited to it: 80.5%, the 7.7-point improvement, the other task results, and the eleven tasks. Passage [1] supports the description of GLUE as a collection of natural language understanding tasks.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bert-mismatch",
+   "q": "Why doesn't BERT always replace chosen tokens with [MASK]?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "BERT does not always use [MASK] because of a mismatch between pre-training and fine-tuning. The [MASK] token appears during pre-training, but it never appears during fine-tuning (the later step where the model is trained on a specific task) [3]. Mixing in other kinds of replacement reduces this mismatch [1].\n\nSome background helps here:\n\n- **Masked language model (MLM):** BERT hides some input tokens at random and learns to predict the original ones. This lets the model use context from both the left and the right side of a word [3][4].\n- **The problem:** This gives a bidirectional model, but there is a downside. The model gets used to seeing [MASK] in training, and then never sees it in real tasks [3].\n\n**The fix (\"to mitigate this\"):** BERT picks 15% of token positions at random for prediction. For each chosen token, it does one of three things [1]:\n\n| How often | What replaces the chosen token |\n|---|---|\n| 80% | the [MASK] token |\n| 10% | a random token |\n| 10% | the original token, unchanged |\n\nIn every case, the model must still predict the original token. It is trained with cross-entropy loss, a standard way to measure prediction error [1].\n\nThe passages say that other versions of this procedure are compared in Appendix C.2 of the BERT paper [1]. However, that appendix is not among your passages, so I cannot tell you how the 80/10/10 split compared to the alternatives.",
+   "coverage": "full",
+   "cited": [
+    1,
+    3,
+    4
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives the right reason: [MASK] never appears during fine-tuning, which creates a mismatch between pre-training and fine-tuning. Every citation is backed by its passage. [3] states the mismatch. [1] describes the 80/10/10 fix as a way to mitigate it. [4] supports the claim that the model uses context from both the left and the right.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "adam-defaults",
+   "q": "What are Adam's default hyperparameters?",
+   "found": [
+    {
+     "paper_id": 2,
+     "page": 9
+    },
+    {
+     "paper_id": 2,
+     "page": 2
+    },
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 2,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The Adam paper gives these default settings: a step size (learning rate) α = 0.001, β1 = 0.9, β2 = 0.999, and ε = 10⁻⁸ [1]. The authors say these were \"good default settings for the tested machine learning problems\" [1].\n\n**What each one does**\n- **α (stepsize):** how big each update step is [1].\n- **β1 and β2:** \"decay rates\" between 0 and 1. They control how fast the running averages forget old values. β1 is for the average of the gradient, called the 1st moment (the mean). β2 is for the average of the squared gradient, called the 2nd raw moment (the uncentered variance) [1][3]. A gradient is the direction and size of change in the loss for each parameter.\n- **ε (epsilon):** a very small number. The passages list its default value [1], but they do not explain its role.\n\n**Related variant**\nAdaMax is a version of Adam from the same paper. Its defaults are slightly different: α = 0.002, β1 = 0.9, β2 = 0.999 [5].\n\n**How other papers in your library set Adam**\nNot every paper uses the exact defaults:\n\n| Paper | β1 | β2 | ε | Learning rate |\n|---|---|---|---|---|\n| Adam paper (default) [1] | 0.9 | 0.999 | 10⁻⁸ | 0.001 |\n| Attention Is All You Need [6] | 0.9 | 0.98 | 10⁻⁹ | Changes during training: rises over the first 4000 steps, then falls |\n| Vision Transformer (ViT) [7] | 0.9 | 0.999 | not stated | Linear warmup, then decay |\n\nSo β1 = 0.9 is the same in all three papers [1][6][7]. The Transformer paper chose a smaller β2 and a smaller ε [6]. The ViT paper also added a high weight decay of 0.1 [7]. Weight decay is a penalty that keeps the weights small.",
+   "coverage": "full",
+   "cited": [
+    1,
+    3,
+    5,
+    6,
+    7
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives the correct defaults: α=0.001, β1=0.9, β2=0.999 and ε=1e-8. Each citation is backed by its passage: [1] gives the defaults, [3] describes the moments, [5] gives the AdaMax defaults, [6] gives the Transformer settings and [7] gives the ViT settings.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "adam-bias",
+   "q": "Why does Adam correct the bias of its moment estimates?",
+   "found": [
+    {
+     "paper_id": 2,
+     "page": 2
+    },
+    {
+     "paper_id": 2,
+     "page": 3
+    },
+    {
+     "paper_id": 2,
+     "page": 2
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 5
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "Adam corrects the bias because its moment estimates start at zero, which pulls them toward zero, especially in the first steps [1][4]. Without the correction, early steps could be much larger than they should be [5].\n\n**What Adam estimates.** Adam keeps two *moving averages* (running averages that give more weight to recent values) [1]:\n- `m_t`: an average of the gradient. It estimates the 1st moment, which is the mean [1].\n- `v_t`: an average of the squared gradient. It estimates the 2nd raw moment, which is the uncentered variance [1].\n\nThe settings β1 and β2 control how fast old values fade away [1].\n\n**Where the bias comes from.** Both averages start as vectors of zeros [1][3]. So early on they are \"biased towards zero.\" This means they are smaller than the true values. The effect is strongest in the first timesteps. It is also strongest when the βs are close to 1, because then each new gradient adds only a little to the average [1].\n\n**The math, in short.** The paper works it out for `v_t`. The case for `m_t` is \"completely analogous\" [2]. Written out over time, `v_t` is a weighted sum of all past squared gradients [3]. Taking the expected value (the average over many possible runs) gives [4]:\n\nE[v_t] = E[g_t²] · (1 − β2^t) + ζ\n\n- ζ is 0 if the gradient's true second moment does not change over time. If it does change, ζ stays small, because old gradients get small weights [4].\n- The factor (1 − β2^t) comes only from starting the average at zero [4]. Early on (small t) this factor is well below 1, so the estimate is too small.\n\n**The fix.** Adam divides by (1 − β2^t), and in the same way by (1 − β1^t) for `m_t`. This gives corrected estimates `m̂_t` and `v̂_t` [1][4]. The paper calls this bias \"easily counteracted\" [1].\n\n**Why it matters in practice.** With *sparse gradients* (gradients that are often zero), you need to average over many gradients to get a reliable second-moment estimate. That calls for a β2 close to 1 [5]. But this is exactly the case where the zero-start bias is worst. Without correction, `v_t` would be far too small. Since Adam divides by √`v_t`, the first steps would be \"much larger\" than intended [5].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer is correct: it says the moving averages start at zero, so they are biased toward zero, and that the bias is worst early on and when β is close to 1. That matches the right answer. Every citation is backed by its passage. For the sparse-gradient point, the answer says \"β2 close to 1\" while passage [5] says \"small β2\". These mean the same thing, because passage [1] defines a small decay rate as β close to 1.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "adam-adamax",
+   "q": "What is AdaMax?",
+   "found": [
+    {
+     "paper_id": 2,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 2,
+     "page": 8
+    },
+    {
+     "paper_id": 2,
+     "page": 9
+    },
+    {
+     "paper_id": 2,
+     "page": 10
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "AdaMax is a variant of the Adam optimizer. Instead of scaling each weight's update by an L2 norm of past gradients, it uses the infinity norm [2][5]. (An optimizer is the rule that updates a model's weights during training. The infinity norm is, in simple terms, the size of the largest value.)\n\n**Where it comes from**\n\n- In Adam, each weight's gradient is scaled inversely to a (scaled) L2 norm of its current and past gradients [1]. \"Inversely\" means that a larger norm gives a smaller step.\n- The authors generalize this from the L2 norm to any Lp norm. These Lp versions become numerically unstable when p is large [1].\n- AdaMax is the version based on the infinity norm [2][5].\n\n**How it is set up** [2]\n\n- It keeps a first moment vector *m* (a running average of gradients), starting at 0. This is the same as in Adam [2][3].\n- Instead of Adam's second moment *v*, it keeps *u*, an \"exponentially weighted infinity norm\", also starting at 0 [2].\n- Bias correction is applied only to the first moment. The effective learning rate is α/(1 − β1^t) [2].\n- All operations are done element by element [2].\n\n**Suggested default settings** [2]\n\n| Setting | Value |\n|---|---|\n| α (step size) | 0.002 |\n| β1 | 0.9 |\n| β2 | 0.999 |\n\nAdaMax is described in Section 7.1 and Algorithm 2 of the Adam paper (ICLR 2015) [2][5].\n\nOne limit: the passages cut off before the exact update equations for *u* and the weights. So the full step-by-step rule is not shown here [2].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly identifies AdaMax as a variant of Adam based on the infinity norm. Each citation is backed by its passage: [1] gives the L2-to-Lp generalization, [2] gives the algorithm setup and defaults, [3] gives Adam's first moment and [5] gives the summary of AdaMax.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "adam-name",
+   "q": "Where does the name Adam come from?",
+   "found": [
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 2,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 2,
+     "page": 2
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The name Adam comes from \"**ada**ptive **m**oment estimation\" [1].\n\nThe name describes how the method works. \"Moments\" here means simple statistics of the gradients. The gradient is the direction and size of change that tells the model how to update its parameters. The method estimates two moments [1][4]:\n\n- the **first moment**, which is the mean (average) of the gradient;\n- the **second raw moment**, which is the uncentered variance, built from the squared gradient.\n\nAdam keeps these estimates as running averages that give more weight to recent gradients. These are called exponential moving averages [4]. From them, it computes a separate learning rate for each parameter. This is the \"adaptive\" part of the name [1].",
+   "coverage": "full",
+   "cited": [
+    1,
+    4
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly says that Adam comes from \"adaptive moment estimation.\" Passage [1] states this directly and also supports the claims about per-parameter adaptive learning rates and the two moment estimates. Passage [4] supports the first moment (mean), the second raw moment (uncentered variance) and the exponential moving averages.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bn-ics",
+   "q": "What do the authors of batch normalization mean by internal covariate shift?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 6
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "Internal covariate shift is the change in the distribution of a layer's inputs during training. It happens because the parameters of the earlier layers keep changing [1][2]. The authors define it as \"the change in the distribution of network activations due to the change in network parameters during training\" [2]. An activation is the output value of a node inside the network.\n\n**Why it is a problem.** Each layer must keep adapting to inputs whose distribution keeps moving. The authors say this slows training in three ways [1]:\n- It forces lower learning rates. The learning rate is the step size the optimizer uses.\n- It requires careful parameter initialization, meaning how the weights are set before training.\n- It makes networks with saturating nonlinearities hard to train. A saturating function, such as the sigmoid, goes flat for large inputs.\n\nWhen a function goes flat, gradients become very small and learning stalls. This is called the \"vanishing gradient\" problem, and it gets worse as the network gets deeper [3]. If the inputs to these nonlinearities stayed more stable, the optimizer would be less likely to get stuck in the flat (saturated) region, and training would be faster [3].\n\n**How they address it.** Their idea is to fix the distribution of layer inputs as training goes on [2]. Batch Normalization does this with a normalization step that fixes the means and variances of layer inputs. It computes these values for each mini-batch, a small group of training examples [1][4]. The authors describe this as \"a step towards reducing\" internal covariate shift, not removing it completely [4].\n\nIn practice, they apply the normalization just before the nonlinearity, to the value Wu + b. This value tends to have a more stable, \"more Gaussian\" (bell-shaped) distribution than the raw layer input, so normalizing it gives more stable activations [5].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer quotes the paper's own definition word for word: \"the change in the distribution of network activations due to the change in network parameters during training.\" This matches the right answer. Each citation supports the sentence that cites it.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bn-gamma",
+   "q": "Why does batch normalization learn a scale and shift after normalizing?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 8,
+     "page": 11
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 0.0,
+   "answer": "Batch normalization learns a scale and a shift so that the normalization step does not take away what the network can represent. With these two values, the network can even undo the normalization completely if that turns out to be best [1].\n\n**What normalization does.** Batch normalization changes each input to a layer so that, over a mini-batch (a small group of training examples), it has a fixed mean and variance. The goal is to reduce \"internal covariate shift.\" This term means that the inputs a layer sees keep changing during training, because the layers before it keep changing [4][5].\n\n**The problem.** Forcing every value into this fixed shape could limit what a layer is able to express. So the authors wanted the step they add to the network to be able to \"represent the identity transform.\" In other words, it should be able to pass its input through unchanged [1].\n\n**The fix.** For each activation x(k) (the output of one unit), they add two parameters. γ(k) is a scale and β(k) is a shift. They are applied to the normalized value x̂(k) [1]:\n\ny(k) = γ(k) · x̂(k) + β(k)\n\nThe network learns these parameters during training, together with its other weights. The authors say this \"restore[s] the representation power of the network\" [1].\n\n**Why this works.** Suppose the network sets:\n- γ(k) equal to the original standard deviation, √Var[x(k)], and\n- β(k) equal to the original mean, E[x(k)].\n\nThen it gets back the original activations exactly [1]. So the network can keep the normalization, change it only partly, or undo it fully. The choice is learned from the data and is not forced on the network [1].",
+   "coverage": "full",
+   "cited": [
+    1,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer says that the scale and shift let the transform represent the identity, so normalization keeps the layer's representational power. This matches the reference answer. Each cited passage supports the sentence that cites it.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bn-inference",
+   "q": "Which statistics does batch normalization use at inference time?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "At inference time, batch normalization uses **population statistics**, not mini-batch statistics. In practice this means a fixed mean and variance, estimated during training [5][3].\n\n**Why it changes.** During training, each activation is normalized with the mean and variance of the current mini-batch (a \"mini-batch\" is the small group of examples processed together in one step). This helps training. But at inference this is \"neither necessary nor desirable\": we want the output to depend only on the input, in a deterministic way [5].\n\n**What is used instead.** After training, the network normalizes each activation x as:\n\nx̂ = (x − E[x]) / √(Var[x] + ε)\n\nHere E[x] is the population mean and Var[x] is the population variance [5]. The small constant ε keeps the division safe.\n\n**How these numbers are estimated** [3]:\n- **Variance:** they use an *unbiased* estimate, Var[x] = m/(m−1) · E_B[σ²_B]. Here m is the mini-batch size, σ²_B is each mini-batch's sample variance, and the average is taken over the training mini-batches. The factor m/(m−1) corrects for the small size of each batch.\n- **Moving averages:** these can be used instead. This lets you track the model's accuracy while it trains.\n\n**What this means in practice.** The mean and variance are fixed at inference. So the normalization becomes a simple linear transform for each activation. It can be merged with the learned scale (γ) and shift (β) into one linear transform that replaces BN(x) [3].\n\nThe authors also suggest that recomputing these population means and variances might help a network adapt to new data distributions. They list this only as future work [6].",
+   "coverage": "full",
+   "cited": [
+    3,
+    5,
+    6
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly says inference uses population statistics, not mini-batch statistics, and mentions moving averages. Each citation is backed by its passage: [5] covers the switch to population statistics, [3] covers the unbiased variance estimate, moving averages and the fixed linear transform, and [6] covers the future-work point on recomputing statistics.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bn-speed",
+   "q": "How much faster did batch normalization make training of the image classifier?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 6
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 0.0,
+   "passage": 0.0,
+   "answer": "Batch Normalization made the image classifier reach the same accuracy with **14 times fewer training steps** [1]. Put another way, it needed only **7% of the training steps** of the original network [2]. These two numbers describe the same result: 1/14 is about 7%.\n\nSome details:\n\n- **Which model:** The authors added Batch Normalization to the best image classification network on ImageNet at that time. ImageNet is a large image dataset with 1000 classes [1][2][5].\n- **More than speed:** The batch-normalized model did not just match the original accuracy faster. With more training it also beat the original model \"by a significant margin\" [1][2].\n- **Best result:** An ensemble (a group of several networks whose predictions are combined) of batch-normalized networks reached 4.9% top-5 validation error and 4.8% test error. \"Top-5 error\" means the correct label was not among the model's 5 best guesses. The authors say this is better than human raters [1].\n\nWhy it trains faster: Batch Normalization fixes the mean and variance of each layer's inputs. This reduces \"internal covariate shift,\" which means the inputs to a layer keep changing as earlier layers learn [2][3][4]. Because of this, the network can use much higher learning rates without diverging, and initialization matters less [1][3].\n\nThe full speedup also needed extra changes beyond just adding Batch Normalization. Examples are raising the learning rate and removing Dropout (a common method that randomly turns off units during training to reduce overfitting) [5].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer says the model reached the same accuracy with 14 times fewer training steps, which matches the right answer. Each cited passage supports the sentence that cites it.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "bn-dropout",
+   "q": "Does batch normalization change the need for dropout?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "Yes. The Batch Normalization paper says that batch normalization reduces the need for dropout. In their experiments, dropout could be removed or made weaker [2][3].\n\n**Why this happens.** Batch normalization (a method that adjusts each layer's inputs to a fixed mean and variance, using the current mini-batch) also acts as a regularizer [2]. A regularizer is something that helps a model avoid overfitting, which means learning the training data too closely and doing worse on new data.\n\nThe reason is that during training, each example is processed together with the other examples in its mini-batch. So the network no longer gives exactly the same output for the same example each time [3]. The authors found that this small randomness helped the network generalize better [3].\n\n**What it means for dropout.** Dropout is a method that randomly turns off parts of the network during training, and it is usually used to reduce overfitting [3]. In a network with batch normalization, the authors found that dropout \"can be either removed or reduced in strength\" [3].\n\nNote that this conclusion comes from one paper, the original Batch Normalization paper by Ioffe and Szegedy [1]. The other paper in your library, on the Adam optimizer, uses dropout in its experiments [6][7][8], but it does not discuss batch normalization. So it does not confirm or disagree with this point.",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    8
+   ],
+   "error": "",
+   "cites_evidence": false,
+   "correct": true,
+   "why": "The answer matches the right answer: batch normalization regularizes the model and reduces or removes the need for dropout. Every citation is backed by its passage. Passages [2] and [3] state the regularization effect and say dropout can be removed or reduced in strength. Passage [1] names the paper and its authors. Passages [6], [7] and [8] show the Adam paper using dropout in its experiments.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "gan-game",
+   "q": "What kind of game do the generator and discriminator play in a GAN?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 3
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 8,
+     "page": 2
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "They play a **two-player minimax game**. A minimax game is a contest where one player tries to make a score as small as possible and the other player tries to make the same score as large as possible [2][1].\n\n**The two players**\n\n- The **generator (G)** tries to capture the data distribution. In simple words, it learns to produce fake samples that look like the real training data [2].\n- The **discriminator (D)** estimates the probability that a sample came from the real training data and not from G [2].\n- G is trained to maximize the chance that D makes a mistake [2].\n\n**The score (value function)**\n\nBoth players share one value function, V(D, G). D tries to maximize it, and G tries to minimize it [1]:\n\nmin_G max_D V(D,G) = E_{x∼p_data}[log D(x)] + E_{z∼p_z}[log(1 − D(G(z)))]\n\nHere, x is a real data sample. z is random noise that G turns into a fake sample, G(z) [1][4].\n\n**How the game ends**\n\nIf G and D can be any functions, the game has one unique solution. At that point, G produces exactly the training data distribution, and D outputs ½ everywhere. In other words, D can no longer tell real from fake [2].\n\n**How it is played in practice**\n\n- Training alternates between players: k steps of optimizing D, then one step of optimizing G. Fully optimizing D each time would be too slow. On small (finite) datasets, it would also cause overfitting [1].\n- Early in training, the term log(1 − D(G(z))) can **saturate**. This means its gradients become too weak to train G well. So the authors suggest training G to *maximize* log D(G(z)) instead. This gives stronger gradients early on, and the game still reaches the same end point [4].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    4
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly says it is a two-player minimax game with a single shared value function V(D,G). Every citation is backed by the passage it points to.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "gan-optimalD",
+   "q": "What is the optimal discriminator for a fixed generator?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "For a fixed generator G, the best possible discriminator is D*(x) = p_data(x) / (p_data(x) + p_g(x)) [5]. In words: at each point x, the discriminator outputs the share of probability that comes from the real data, compared with the total probability from both the real data and the generator.\n\n**Some terms first.**\n- p_data is the distribution of the real training data.\n- p_g is the distribution of the samples the generator makes. The generator turns random noise z into samples G(z), and this defines p_g [2].\n- The discriminator D gives the probability that a sample came from the real data and not from G [3].\n\n**Why this is the optimum.** When G is fixed, the discriminator's goal is to make the value V(G, D) as large as possible. This value can be written as one integral over x: p_data(x)·log D(x) + p_g(x)·log(1 − D(x)) [5]. At each x, this is a function of the form a·log(y) + b·log(1 − y). On the interval [0, 1], such a function is largest at y = a/(a + b) [5]. If you put a = p_data(x) and b = p_g(x), you get the formula above. The discriminator only needs to be defined where p_data or p_g is non-zero [5].\n\n**What happens at the end of training.** If the generator learns the data perfectly, then p_g = p_data. The formula then gives D*(x) = 1/2 everywhere [3]. This means the discriminator cannot tell real samples from generated ones [2].\n\n**How this result is used.** If you insert D* back into the objective, the generator's criterion becomes C(G) = −log(4) + 2·JSD(p_data ‖ p_g). JSD is the Jensen–Shannon divergence, a measure of how different two distributions are. It is never negative, and it is zero only when the two distributions are equal. So the global minimum is −log(4), and it is reached only when p_g = p_data [1].\n\nAll of these passages come from one paper, the original *Generative Adversarial Nets* paper.",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives D*(x) = p_data(x)/(p_data(x)+p_g(x)), which matches the reference answer. Each cited passage supports the sentence that cites it.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "gan-trick",
+   "q": "Why do GANs train the generator to maximize log D(G(z)) instead of minimizing log(1 - D(G(z)))?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 3
+    },
+    {
+     "paper_id": 1,
+     "page": 3
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "They do it because the original loss gives the generator almost no gradient early in training. Maximizing log D(G(z)) has the same end point, but it gives much stronger gradients at the start [1][2].\n\n**Background.** A GAN has two networks. The generator G turns random noise z into fake samples. The discriminator D outputs the probability that a sample is real data rather than a fake from G [5]. In the original \"minimax game\" (a two-player contest where one side minimizes what the other maximizes), D tries to tell real from fake, and G is trained to minimize log(1 − D(G(z))) [4][5].\n\n**The problem: saturation.**\n- Early in learning, G is poor, so its samples look clearly different from the training data [2].\n- D can then reject them with high confidence, so D(G(z)) is close to 0 [2].\n- In this case log(1 − D(G(z))) \"saturates.\" This means it becomes flat, so its gradient (the signal G learns from) is very small [1][2].\n- So the original objective \"may not provide sufficient gradient for G to learn well\" [2].\n\n**The fix.** Instead of minimizing log(1 − D(G(z))), G is trained to maximize log D(G(z)) [1][2]. The authors state two things about this change:\n\n1. It has the same fixed point. The training dynamics of G and D aim at the same final solution as before [1].\n2. It \"provides much stronger gradients early in learning,\" which is exactly when G needs them most [1].\n\nIn short, both objectives push G to fool D. The new one simply works better in practice when G is still weak.",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer matches the right answer: early in training D confidently rejects G's samples, so log(1 − D(G(z))) saturates, and maximizing log D(G(z)) gives much stronger gradients early on. Every citation is backed by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "gan-optimum",
+   "q": "When is the global minimum of the GAN training criterion reached?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 5
+    },
+    {
+     "paper_id": 1,
+     "page": 5
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 5,
+     "page": 2
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The global minimum is reached when, and only when, the generator's distribution is exactly the same as the real data distribution (p_g = p_data). At that point, the criterion C(G) has the value −log 4 [2][1].\n\n**Some terms first**\n\n- A GAN has two networks. The *generator* (G) makes fake samples. The *discriminator* (D) tries to tell real samples from fake ones [3].\n- *p_data* is the distribution of the real data. *p_g* is the distribution of the samples that the generator makes [5].\n- *C(G)* is the \"virtual training criterion.\" It is the value of the game when the discriminator plays its best possible response to a fixed generator [2].\n\n**How the paper shows this**\n\n1. **The best discriminator.** For a fixed generator, the best discriminator is D*(x) = p_data(x) / (p_data(x) + p_g(x)) [4].\n2. **The value at p_g = p_data.** If the two distributions are equal, this discriminator outputs 1/2 everywhere. Then C(G) = log ½ + log ½ = −log 4 [2]. In simple words, the discriminator cannot tell real from fake [5].\n3. **Why nothing does better.** The paper rewrites C(G) as −log 4 plus two KL divergences [2]. It then rewrites it again as C(G) = −log 4 + 2 · JSD(p_data ‖ p_g) [1]. JSD is the *Jensen–Shannon divergence*, a measure of how different two distributions are. It is never negative, and it is zero only when the two distributions are equal [1]. So −log 4 is the lowest possible value, and p_g = p_data is the only way to reach it [1].\n\n**An important condition**\n\nThis result is proved in a *non-parametric* setting. This means the models are treated as if they have unlimited capacity [5][3]. The paper also shows that the training algorithm makes p_g converge to p_data. This needs two things: G and D have enough capacity, and the discriminator reaches its best value at each step [1]. In real training, the paper does not train D fully at each step. Instead, it alternates k steps for D with one step for G [3].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer matches the right answer: the minimum is reached if and only if p_g = p_data, and its value is -log 4. Each citation supports the sentence that cites it.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "gan-helvetica",
+   "q": "What failure can happen if the GAN generator is trained too much without updating the discriminator?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 7
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 1,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 3
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 2,
+     "page": 3
+    },
+    {
+     "paper_id": 2,
+     "page": 8
+    },
+    {
+     "paper_id": 2,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "If the generator (G) is trained too much without updating the discriminator (D), G can \"collapse\": it maps too many different noise inputs (z) to the same output (x). Then its samples are not diverse enough to model the real data distribution. The paper calls this \"the Helvetica scenario\" [1]. This problem is often called \"mode collapse\" today.\n\nSome more details from the GAN paper:\n\n- **Why it matters:** One main disadvantage of GANs is that D must stay \"synchronized well\" with G during training. This means the two networks must be updated in balance [1].\n- **A comparison:** The authors say this is similar to Boltzmann machines (an older type of generative model), where the \"negative chains\" must be kept up to date between learning steps [1].\n- **Listed as a weakness:** In the paper's comparison table, the training challenge for adversarial models is \"synchronizing the discriminator with the generator,\" with the note \"Helvetica\" [6].\n- **How training keeps the balance:** The training algorithm alternates between the two networks. It first does k update steps on D, then one update step on G. The authors used k = 1 in their experiments [2].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    6
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly identifies the Helvetica scenario, in which G maps too many z values to the same x. All of the citations support the statements they are attached to. The sentence calling this \"mode collapse\" has no citation, so it does not affect the citation check.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "gan-eval",
+   "q": "How were GAN samples evaluated quantitatively in the original paper?",
+   "found": [
+    {
+     "paper_id": 1,
+     "page": 1
+    },
+    {
+     "paper_id": 2,
+     "page": 10
+    },
+    {
+     "paper_id": 1,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 1,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 0.0,
+   "passage": 0.0,
+   "answer": "The original GAN paper measured sample quality with a Parzen window estimate. A Parzen window is a simple way to build a probability density by placing a small Gaussian \"bump\" on each sample. The authors used it to estimate the log-likelihood of the test data [2][1].\n\n**How it worked**\n\n- They drew samples from the trained generator G. Then they fit a Gaussian Parzen window to these samples [2].\n- Next they computed the log-likelihood of the real test set under this fitted density. Higher means the generated samples cover the real data better [2].\n- The width of each Gaussian bump (σ) was chosen by cross-validation on the validation set [1].\n- This method comes from Breuleux et al. It had been used before for other generative models whose exact likelihood cannot be computed [1][4].\n\n**Results (Table 1)**\n\n| Model | MNIST | TFD |\n|---|---|---|\n| DBN | 138 ± 2 | 1909 ± 66 |\n| Stacked CAE | 121 ± 1.6 | 2110 ± 50 |\n| Deep GSN | 214 ± 1.1 | 1890 ± 29 |\n| Adversarial nets | 225 ± 2 | 2057 ± 26 |\n\nOn MNIST, the standard error was computed across test examples. On TFD (the Toronto Face Dataset), it was computed across the folds of the dataset, with a separate σ chosen for each fold [1].\n\n**Limits the authors admitted**\n\n- The estimate has fairly high variance. It also works poorly in high-dimensional spaces. The authors still called it \"the best method available to our knowledge\" [4].\n- They said that models which can produce samples but cannot compute likelihood directly need better evaluation methods [4].\n- They also showed sample images (Figures 2 and 3). They did not claim these were better than other methods, only \"at least competitive\" [4].\n\n**Why this approach was needed**\n\nGANs do not represent p(x), the probability of a data point, directly. So it can only be approximated, for example with Parzen density estimation [3].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer matches the reference: the authors fit a Gaussian Parzen window to samples from G and reported the log-likelihood of the test data. Every citation is backed by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "vit-patches",
+   "q": "How does the Vision Transformer turn an image into a sequence?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 9
+    },
+    {
+     "paper_id": 7,
+     "page": 1
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 8,
+     "page": 10
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 8
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 0.0,
+   "answer": "The Vision Transformer (ViT) cuts the image into small square pieces called **patches**. It flattens each patch into a vector and projects it to a fixed size. Then it adds position information and a special classification token, so the image becomes a 1D sequence that a standard Transformer can read [1][2][5].\n\n**Step by step:**\n\n1. **Split into patches.** A standard Transformer expects a 1D sequence of token embeddings (vectors that represent the input pieces). So the image is reshaped into a sequence of flattened 2D patches [5].\n   - The image has size H × W (height × width) and C channels, for example 3 for color.\n   - Each patch is P × P pixels.\n   - The number of patches is N = HW / P². This N is also the length of the input sequence [5].\n\n2. **Flatten and project.** Each patch is flattened into a vector of length P²·C. A trainable linear projection then maps it to D dimensions, the constant vector size used in all Transformer layers. The results are called **patch embeddings** [2]. The paper also shows what this layer learns: its filters look like basic patterns for describing the fine structure inside a patch [4].\n\n3. **Add a classification token.** A learnable embedding is placed at the start of the sequence, like BERT's [class] token. Its output at the last layer serves as the representation of the whole image, and a classification head is attached to it [1][2].\n\n4. **Add position embeddings.** Learned position embeddings are added to the patch embeddings so the model knows where each patch came from [2][4]. At the start of training, these embeddings carry no information about 2D layout. The model must learn the spatial relations between patches from scratch [3].\n\nThe finished sequence is then fed into a standard Transformer encoder [1].\n\n**Hybrid variant:** Instead of raw pixel patches, the patches can be taken from a feature map produced by a CNN (convolutional neural network). In a special case, the patches are 1×1, so the feature map is simply flattened and projected to the Transformer dimension [3].\n\n**Link to BERT:** This design copies ideas from text models. BERT also puts a special [CLS] token first and uses its final state for classification [7]. BERT also builds each input by summing token and position embeddings, plus a segment embedding [6][8]. ViT keeps close to the original Transformer on purpose, so existing NLP implementations can be reused almost unchanged [5].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "error": "",
+   "cites_evidence": false,
+   "correct": true,
+   "why": "The answer is correct. It says ViT splits the image into fixed-size patches, linearly projects each one, adds position embeddings and feeds the sequence to a standard Transformer encoder, which matches the right answer. Every citation is supported by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "vit-bias",
+   "q": "Why does ViT do worse than ResNets on mid-sized datasets like ImageNet without strong regularization?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 1
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 1
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "ViT does worse because it has fewer built-in \"assumptions\" about images than a CNN like ResNet. Without those assumptions, it needs much more data to learn well. On a mid-sized dataset like ImageNet, there is not enough data to make up for this [1][2].\n\n**What is missing in ViT.** The paper calls these built-in assumptions *inductive biases*. An inductive bias is a rule built into a model's design that helps it learn from less data. CNNs have two important ones:\n\n- **Locality**: nearby pixels are related.\n- **Translation equivariance**: if an object moves in the image, the model's features move with it.\n\nTransformers lack these, so they \"do not generalize well when trained on insufficient amounts of data\" [1][2].\n\n**How this shows in ViT's design.** In a CNN, locality, 2D neighborhood structure, and translation equivariance are built into every layer [4]. In ViT, only the MLP layers are local and translation equivariant. The self-attention layers are *global*, meaning every image patch can look at every other patch [4]. ViT uses 2D image structure in only two places:\n\n1. When it cuts the image into patches.\n2. When it adjusts the position embeddings for images of a different resolution at fine-tuning time [4][5].\n\n**Scale changes the picture.** When ViT is pre-trained on larger datasets (14M–300M images), it reaches or beats state-of-the-art results. The authors conclude that \"large scale training trumps inductive bias\" [2]. Their experiments support this. When pre-trained on the smallest dataset (ImageNet), large ViT models even do worse than smaller ViT-Base models, despite some regularization [3]. Regularization means techniques that reduce overfitting; here they tuned weight decay, dropout, and label smoothing [3].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly says that ViT lacks the inductive biases built into CNNs, namely locality and translation equivariance, so it needs more data to generalize. Each citation supports the sentence it is attached to.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "vit-jft",
+   "q": "What is the largest dataset ViT was pre-trained on?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The largest dataset ViT (Vision Transformer) was pre-trained on is **JFT-300M**. This is an in-house (private) dataset with about 300 million images [1][2].\n\nThe authors pre-trained ViT on three datasets of growing size [3]:\n\n| Dataset | Notes |\n|---|---|\n| ImageNet | The smallest one [3][5] |\n| ImageNet-21k | Public and mid-sized [1] |\n| JFT-300M | In-house and the largest [1] |\n\nThe paper describes the larger datasets as having \"14M-300M images\" [1].\n\nDataset size mattered a lot:\n\n- On the smallest dataset (ImageNet), the larger ViT-Large models did worse than the smaller ViT-Base models [3][5].\n- On ImageNet-21k, the two sizes performed about the same [5].\n- Only with JFT-300M did the larger models show their full benefit [5].\n- ViT models pre-trained on JFT-300M beat ResNet-based baselines on all datasets tested. ResNets are a common type of convolutional network. ViT also used much less computing power to pre-train [4].\n\nThe authors sum this up as \"large scale training trumps inductive bias\" [1]. An *inductive bias* is a built-in assumption about the data. For example, convolutional networks assume that nearby pixels are related [1].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly names JFT-300M as the largest pre-training dataset. Each cited passage supports the sentence that cites it. [1] covers the in-house JFT-300M, the public ImageNet-21k, the 14M-300M range, the inductive-bias quote and locality. [2] shows JFT-300M with a 300M-sample axis. [3] covers the three datasets of growing size and ViT-Large underperforming on ImageNet. [4] covers ViT beating ResNet baselines with less compute. [5] covers the comparisons on ImageNet-21k and JFT-300M.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "vit-best",
+   "q": "What ImageNet accuracy did the best ViT model reach?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 2
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "The best Vision Transformer (ViT) model reached **88.55% accuracy on ImageNet** [1]. ImageNet is a large, widely used benchmark dataset for image classification.\n\nSome more details:\n\n- **How it was trained:** The model was first trained on a very large dataset. This step is called \"pre-training\". The paper used either the public ImageNet-21k dataset or Google's in-house JFT-300M dataset. The model was then adapted (\"transferred\") to ImageNet [1].\n- **Other results from the same best model:** 90.72% on ImageNet-ReaL, 94.55% on CIFAR-100, and 77.63% on the VTAB suite of 19 tasks [1].\n- **A small note:** The paper says a slightly improved result of 88.5% was later reported by Touvron et al. (2020) [4].\n- **Why scale matters:** ViT does well only when pre-trained on enough data. When pre-trained on the smallest dataset (ImageNet alone), the large ViT models did worse than the base ViT models [2]. They also did worse than ResNet models, which are convolutional neural networks (CNNs) [3]. On the larger datasets, ViT overtakes them [3][5].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer is correct: it gives 88.55% on ImageNet, which matches the right answer. Every citation backs the sentence it is attached to. [1] gives the 88.55% figure, the pre-training datasets and the other benchmark results. [4] mentions the 88.5% result from Touvron et al. [2] shows ViT-L doing worse than ViT-B when pre-trained on ImageNet alone. [3] and [5] show ViT doing worse than BiT ResNets on small datasets and overtaking them on larger ones.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "vit-cls",
+   "q": "How does ViT produce a single representation for classification?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 0.0,
+   "passage": 0.0,
+   "answer": "ViT adds one extra learnable vector, called a \"classification token\" or [class] token, to the start of the input sequence. After the Transformer encoder processes the sequence, the output state of this token is used as the single image representation, and a classification head is attached to it [1][2].\n\n**Step by step:**\n\n1. **Split the image into patches.** The image is cut into fixed-size patches. Each patch is flattened (turned into one long vector) [2].\n2. **Embed the patches.** A trainable linear projection maps each flattened patch to a vector of size D. The paper calls these vectors \"patch embeddings\" [1].\n3. **Add the [class] token.** A learnable embedding is placed at the front of the sequence of patch embeddings. \"Learnable\" means the model adjusts its values during training [1][2].\n4. **Add position embeddings.** Position embeddings are added to the patch embeddings so the model keeps information about where each patch was in the image. ViT uses standard learnable 1D position embeddings [1][5].\n5. **Run the Transformer encoder.** The encoder has alternating layers of multi-head self-attention and MLP blocks. Self-attention lets each token, including the [class] token, collect information from all other tokens [5][4].\n6. **Read out the [class] token.** The state of the [class] token at the encoder output (written z⁰_L) serves as the image representation y [1].\n7. **Classify.** A classification head is attached to this output. During pre-training, the head is an MLP (a small neural network) with one hidden layer. During fine-tuning, it is a single linear layer [1].\n\n**Link to BERT.** The ViT authors say this idea is \"similar to BERT's [class] token\" [1]. Your BERT paper describes the same approach for text. The first token of every sequence is a special [CLS] token, and its final hidden state is used as the overall sequence representation for classification [6].\n\n**Contrast with ResNet.** Your ResNet paper uses a different method. Convolutional networks there end with global average pooling (averaging the feature maps) and then a fully-connected layer with softmax [8][9]. ViT instead uses a dedicated token for this purpose.",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    8,
+    9
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer says ViT prepends a learnable [class] embedding and uses its state at the encoder output as the image representation, which matches the right answer. Every citation is backed by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "vit-hybrid",
+   "q": "What is the hybrid architecture in the ViT paper?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    },
+    {
+     "paper_id": 6,
+     "page": 9
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "In the ViT (Vision Transformer) paper, the hybrid architecture is a model that gives the Transformer features from a CNN (convolutional neural network) instead of raw image patches [1]. The CNN processes the image first, and the Transformer then works on what the CNN produces [1].\n\n**How it works**\n\n- The CNN produces a *feature map*. This is a grid of learned features that covers the image [1].\n- Small patches are cut from this feature map. Then the same patch embedding projection (Eq. 1, a learned linear layer) used in the normal ViT is applied to them [1].\n- In a special case, each patch is only 1×1 in size. The input sequence is then made by simply flattening the feature map's spatial grid and projecting each position to the Transformer's size [1].\n- The classification token and the position embeddings are added in the same way as in the standard ViT [1].\n\n**How it is named and tested**\n\nIn the scaling study, the hybrids use a ResNet-50 backbone, for example \"R50+ViT-B/16\" [2]. Note one detail: for hybrids, the number at the end of the name is not the patch size. It is the total downsampling ratio of the ResNet backbone, meaning how much the ResNet shrinks the image [2].\n\n**How it performs**\n\n- At small compute budgets, hybrids do slightly better than pure ViT [5][3].\n- For larger models, this advantage disappears [5][3].\n- The authors call this \"somewhat surprising.\" They expected the CNN's local feature processing to help ViT at every size [5].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer says the hybrid model builds its input sequence from CNN feature maps instead of raw image patches, which matches the right answer. Each cited passage supports the sentence that cites it: [1] covers how the hybrid works, [2] the R50 naming and downsampling ratio, and [3] and [5] the performance trends.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "vit-pos",
+   "q": "Did 2D-aware position embeddings help ViT?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 9
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 7,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 6
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "No. The ViT paper found that 2D-aware position embeddings did not give significant gains, so the authors used simple learnable 1D position embeddings instead [1]. (A position embedding is a vector added to each image patch so the model knows where that patch sits in the image.)\n\n**What ViT uses.** ViT cuts an image into patches and turns each patch into a vector. It then adds a learned 1D position embedding to each patch vector [1][5]. \"1D\" means the patches are simply numbered in a sequence. The model is not told their row and column [1][4]. At the start of training, these embeddings carry no information about 2D position. All spatial relations between patches must be learned from scratch [4].\n\n**Why 2D-aware versions did not help.** After training, the learned 1D embeddings already capture the 2D layout of the image [3]:\n- Patches that are close together get more similar embeddings.\n- Patches in the same row or column get similar embeddings.\n- For larger grids, a wave-like (sinusoidal) pattern sometimes appears.\n\nThe authors say that because the model learns this 2D structure by itself, hand-crafted 2D-aware embeddings add nothing [3].\n\n**A similar finding in text.** The original Transformer paper had a related result. It replaced its fixed sine/cosine position encodings with learned ones and got nearly identical results [7]. Both papers suggest that the exact kind of position embedding matters little, although the Transformer test was on text, not images.\n\n**One limit.** The exact numbers for the 2D comparison are in ViT's Appendix D.4 [1][3]. That appendix is not among these passages, so I cannot give the figures.",
+   "coverage": "full",
+   "cited": [
+    1,
+    3,
+    4,
+    5,
+    7
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer says 2D-aware embeddings gave no significant gains over learnable 1D embeddings, which matches the right answer. Every citation backs the sentence it is attached to.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "lora-savings",
+   "q": "How much does LoRA reduce trainable parameters and memory compared to full fine-tuning of GPT-3?",
+   "found": [
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 8
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 8
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "Compared with full fine-tuning of GPT-3 175B using the Adam optimizer, LoRA reduces the number of trainable parameters by about 10,000 times. It also cuts GPU memory needs by about 3 times [1].\n\n**What LoRA does.** LoRA (Low-Rank Adaptation) keeps the original model weights \"frozen\", meaning they do not change during training. It adds small trainable matrices to each layer of the Transformer. These are called \"rank decomposition matrices\": pairs of small matrices whose product stands for the change to a large weight matrix [1][2]. For GPT-3, a very low rank (r = 1 or 2) is enough, even though the full size (d) is 12,288 [2].\n\n**The numbers for GPT-3 175B:**\n\n| What is measured | Full fine-tuning | LoRA |\n|---|---|---|\n| Trainable parameters | all 175B | about 10,000× fewer [1] |\n| GPU memory (VRAM) during training | 1.2 TB | 350 GB [3] |\n| Checkpoint size (saved file) | 350 GB | 35 MB (about 10,000× smaller) [3] |\n\nThe checkpoint figure is for rank r = 4, with LoRA applied only to the query and value projection matrices (Wq and Wv) [3]. Most experiments in the paper use only these two matrices [5].\n\n**Why memory drops.** With the Adam optimizer, training normally stores extra \"optimizer states\" for every parameter. LoRA does not need these for the frozen weights. So VRAM use falls by up to 2/3 when r is much smaller than the model width [3].\n\n**How to count LoRA's parameters.** The number depends on the rank r, the model width, and how many weight matrices get LoRA: |Θ| = 2 × (number of adapted matrices) × d_model × r [5].\n\n**Other benefits.** Despite training far fewer parameters, LoRA matches or beats full fine-tuning in quality on RoBERTa, DeBERTa, GPT-2, and GPT-3 [1]. It also adds no extra delay at inference, unlike adapters [1]. The smaller memory needs mean you can train with far fewer GPUs [3]. You can also switch between tasks cheaply by swapping only the small LoRA weights [2][3].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gives both expected facts: about 10,000× fewer trainable parameters and about 3× less GPU memory. Every citation is backed by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "lora-latency",
+   "q": "Does LoRA add inference latency?",
+   "found": [
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 12
+    },
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 4
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "No. LoRA adds no extra inference latency, as long as its weights are merged into the main model before deployment [2][3][5]. This is a key difference from adapter layers, which do add latency [1][2].\n\n**Why there is no extra delay.** LoRA (Low-Rank Adaptation) keeps the original pretrained weights frozen. It trains two small matrices, called B and A, for each layer [2]. When you deploy the model, you can compute one combined weight, W = W0 + BA, and then run inference as usual [5]. W0 and BA have the same shape, so the merged model has the same size and speed as a fully fine-tuned model [3][5]. The authors say this \"by construction\" adds no latency [3].\n\n**Switching tasks is cheap.** To move to another task, you subtract BA to get back W0. Then you add a different pair, B′A′. This is quick and needs very little memory [5]. So many custom models can be swapped in and out on one machine [4].\n\n**The trade-off (a limitation).** Merging has a cost. If A and B are merged into W, it is not easy to put inputs for *different* tasks into the same batch in one forward pass [4]. You can choose to keep the weights unmerged and pick the LoRA modules for each sample in the batch. But this option is meant for cases where latency is not critical [4]. So the \"no extra latency\" result depends on merging the weights.\n\n**Comparison with adapters.** Adapters also use a small \"bottleneck\" structure. However, their layers cannot be merged into the main weights, so they do add latency at inference time [1].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer matches the right answer: there is no extra latency because the low-rank matrices can be merged into the frozen weights. Each citation backs the sentence that cites it.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "lora-which",
+   "q": "Which weight matrices did LoRA adapt in its GPT-3 experiments?",
+   "found": [
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 10
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 0.0,
+   "answer": "In its GPT-3 experiments, LoRA adapted only the attention weights in the self-attention module, and its main setting adapted the query (Wq) and value (Wv) matrices [5][1]. The MLP modules were frozen, which means they were not trained at all [2].\n\n**Why only attention weights.** A Transformer layer has four weight matrices in its self-attention module: query (Wq), key (Wk), value (Wv) and output (Wo). It also has two matrices in its MLP (feed-forward) module [2]. The authors chose to adapt only the attention weights, \"for simplicity and parameter-efficiency\" [2]. They left the MLP layers, LayerNorm layers and biases for future work [5].\n\n**Testing which attention matrices to adapt.** On GPT-3 175B, they fixed a budget of 18M trainable parameters and tried different combinations across all 96 layers [1]. With a fixed budget, adapting more matrix types means each one gets a lower rank (r). The rank sets how many new parameters each low-rank update has [1].\n\n| Weights adapted | Rank r | WikiSQL | MultiNLI |\n|---|---|---|---|\n| Wq | 8 | 70.4 | 91.0 |\n| Wk | 8 | 70.0 | 90.8 |\n| Wv | 8 | 73.0 | 91.0 |\n| Wo | 8 | 73.2 | 91.3 |\n| Wq, Wk | 4 | 71.4 | 91.3 |\n| Wq, Wv | 4 | 73.7 | 91.3 |\n| Wq, Wk, Wv, Wo | 2 | 73.7 | 91.7 |\n\nThe authors conclude that adapting both Wq and Wv \"gives the best performance overall\" [1].\n\n**Main configuration.** With r = 4 and only the query and value matrices adapted, the saved checkpoint shrank about 10,000×, from 350GB to 35MB [5].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer says LoRA adapted only the attention weights and found that adapting both Wq and Wv works best. This matches the right answer. Every citation is backed by its passage: [1] gives the budget, the Table 5 results and the Wq+Wv conclusion. [2] covers the four attention matrices and the frozen MLP. [5] covers the future-work note and the r=4 Wq/Wv checkpoint reduction.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "lora-init",
+   "q": "How are LoRA's matrices A and B initialized?",
+   "found": [
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 2
+    },
+    {
+     "paper_id": 8,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 9
+    },
+    {
+     "paper_id": 2,
+     "page": 2
+    },
+    {
+     "paper_id": 2,
+     "page": 3
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 0.0,
+   "answer": "In LoRA, matrix A starts with random Gaussian values, and matrix B starts at zero [1]. Because B is zero, the product ∆W = BA is also zero when training begins [1].\n\n**Some background.** LoRA (Low-Rank Adaptation) keeps the original pre-trained weight matrix W0 frozen. \"Frozen\" means it does not change during training [1]. LoRA writes the weight *update* as a product of two small matrices: ∆W = BA [1]. Here B has size d×r and A has size r×k, and the \"rank\" r is much smaller than d and k [1]. Only A and B are trained [1].\n\n**Why this initialization matters.** The new forward pass is h = W0x + BAx [1]. ∆W starts at zero, so at the start the model gives exactly the same output as the original pre-trained model. Training then gradually moves it away from that starting point. (This is a simple consequence of the formula in [1]. The passage does not spell out this reason itself.)\n\n**A related detail: scaling.** The output of the update, ∆Wx, is multiplied by α/r, where α is a constant [1][5]. The authors say that, with the Adam optimizer, tuning α is roughly the same as tuning the learning rate, if the initialization is scaled appropriately [5]. So they set α to the first r they try and do not tune it [5]. This scaling reduces the need to re-tune hyperparameters (training settings) when r changes [5].",
+   "coverage": "full",
+   "cited": [
+    1,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly says that A is initialized with random Gaussian values and B with zero, so ∆W starts at zero. Every citation is supported by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "lora-hypothesis",
+   "q": "What hypothesis about weight updates motivates LoRA?",
+   "found": [
+    {
+     "paper_id": 8,
+     "page": 9
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 4
+    },
+    {
+     "paper_id": 8,
+     "page": 1
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 2,
+     "page": 8
+    },
+    {
+     "paper_id": 4,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 3,
+     "page": 8
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "LoRA is based on the idea that the *change* to the weights during fine-tuning has a low \"intrinsic rank.\" In other words, the update can be described well by a small, simple matrix, even if the original weights are large and complex [1][3].\n\n**Where the idea comes from.** The weight matrices in a neural network's dense layers are usually \"full-rank.\" That means they use their full size and cannot be easily compressed [1]. But earlier work by Aghajanyan et al. (2020) showed that pre-trained language models have a low \"intrinsic dimension.\" This means they can still learn a new task well even when training is limited to a much smaller subspace (a smaller set of directions) [1]. The LoRA authors took this as inspiration. They guessed that the weight *updates* during adaptation are also low-rank [1][3].\n\n**How the hypothesis is used.** The update ΔW to a pre-trained weight matrix W₀ is written as a product of two small matrices: ΔW = BA [3].\n- The size of B is d×r, and the size of A is r×k.\n- The rank r is much smaller than d or k [3].\n- W₀ stays frozen (it is not trained). Only A and B are trained [3].\n- At the start, B is set to zero, so ΔW = BA is zero when training begins [3].\n\n**Evidence that the hypothesis holds.** For GPT-3 175B, a very low rank (r = 1 or 2) was enough, even though the full rank d is 12,288 [5]. Because of this, LoRA can cut the number of trainable parameters by up to 10,000 times compared with full fine-tuning. It still matches or beats full fine-tuning in quality [2].",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer correctly says that LoRA assumes the weight updates during adaptation have a low intrinsic rank. Each citation is backed by its passage: [1] covers the full-rank weights, Aghajanyan's intrinsic dimension and the hypothesis; [3] covers the BA decomposition, the matrix sizes and the initialization; [5] covers r = 1 or 2 with d = 12,288; [2] covers the 10,000-times reduction and the on-par or better quality.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "x-deep",
+   "q": "How do residual connections and batch normalization each make deep networks easier to train?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 5
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 2
+    },
+    {
+     "paper_id": 5,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 7
+    }
+   ],
+   "paper": 1.0,
+   "page": 0.5,
+   "passage": 0.5,
+   "answer": "They help in different ways. **Batch normalization** keeps the inputs to each layer stable during training, so you can use higher learning rates and the network trains faster [1][6]. **Residual connections** let a block of layers learn only a small change on top of its input, which is easier to optimize in very deep networks [8][7].\n\n**Batch normalization (BN)**\n\n- **The problem it targets:** During training, the weights of earlier layers change. So the distribution (the spread and center) of each layer's inputs keeps changing. The authors call this *internal covariate shift* [1][3]. It slows training, because it forces small learning rates and careful starting weights. It also makes networks with *saturating nonlinearities* (functions like sigmoid that flatten out, so gradients become tiny) hard to train [1][2].\n- **What it does:** It adds a normalization step inside the model. The step fixes the mean and variance of each layer's inputs, using statistics from each training mini-batch [1][6].\n- **Why it helps:**\n  - Gradients depend less on the scale of the weights or their starting values. This allows much higher learning rates without the training *diverging* (blowing up) [6].\n  - It stops the network from getting stuck in the saturated, flat regions of the nonlinearities [6][2].\n  - It also acts as a *regularizer* (it reduces overfitting) and reduces the need for Dropout [6].\n- **Result reported:** On an ImageNet network, it matched the original accuracy using only 7% of the training steps [3].\n\n**Residual connections (ResNet)**\n\n- **The problem it targets:** When networks get very deep, accuracy saturates and then drops. This is called the *degradation problem*. It is not caused by overfitting, because the *training* error also goes up [9]. The authors suggest that solvers find it hard to make many nonlinear layers learn an *identity mapping* (output = input) [7].\n- **What it does:** A block of layers does not learn the full target function H(x). Instead it learns the *residual* F(x) = H(x) − x. A *shortcut connection* (a path that skips layers) then adds the input back, so the output is F(x) + x [8][10].\n- **Why it helps:**\n  - If the identity mapping is the best choice, the layers only need to push their weights toward zero [7][4].\n  - More generally, if the best function is close to the identity, it is easier to learn a small change than a whole new function [10]. Experiments show the learned residuals are usually small, which supports this idea [10].\n  - The shortcuts add no extra parameters and no extra computation. The network still trains normally with SGD (stochastic gradient descent) [4].\n\n**How the two relate**\n\nThe ResNet paper says normalization layers (citing work like BN) had already largely solved vanishing and exploding gradients. That is what let deep networks start to train at all [9]. Residual connections then fix a different problem that appears after that: degradation as depth keeps growing [9]. So in this view, the two methods address different obstacles and work well together.",
+   "coverage": "full",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer covers both key points. Residual connections use identity shortcuts so blocks learn a residual function, which addresses the degradation problem. Batch normalization normalizes layer inputs per mini-batch, which reduces internal covariate shift and allows higher learning rates. Every citation is backed by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "x-pretrain",
+   "q": "What were BERT and ViT pre-trained on?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 7,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 1
+    }
+   ],
+   "paper": 1.0,
+   "page": 1.0,
+   "passage": 1.0,
+   "answer": "BERT was pre-trained on text: BooksCorpus and English Wikipedia [1]. ViT (Vision Transformer) was pre-trained on image datasets of different sizes: ImageNet, ImageNet-21k, and JFT-300M [6].\n\n**BERT (language model)**\n\n- **Data:** BooksCorpus (about 800 million words) and English Wikipedia (about 2,500 million words) [1].\n- From Wikipedia, only the plain text passages were kept. Lists, tables, and headers were removed [1].\n- The authors say it is important to use a *document-level* corpus (whole documents, not shuffled single sentences). This lets the model learn from long, continuous stretches of text [1].\n- **Training tasks:** BERT learned from this text with two tasks:\n  - **Masked language model (MLM):** some words are hidden, and the model must guess them [9]. 15% of word positions are chosen. A chosen word is replaced by a [MASK] token 80% of the time, by a random word 10% of the time, and left unchanged 10% of the time [10].\n  - **Next sentence prediction (NSP):** the model sees two sentences, A and B. It must decide if B really follows A. This is true 50% of the time, and B is a random sentence the other 50% [8].\n\n**ViT (image model)**\n\n- **Data:** the authors pre-trained ViT on three datasets of growing size: ImageNet (the smallest), ImageNet-21k, and JFT-300M [6]. ImageNet-21k is public. JFT-300M is an in-house (private) dataset [5]. The larger datasets hold about 14 million to 300 million images [5].\n- **Dataset size mattered a lot:**\n  - On ImageNet alone, large ViT models did worse than smaller ViT models [6].\n  - On ImageNet-21k, large and small models did about the same [4].\n  - Only on JFT-300M did the larger models show their full benefit [4].\n- The authors explain this with \"inductive bias.\" This means the built-in assumptions a model makes about its data. ViT has fewer built-in assumptions about images than CNNs (convolutional neural networks, the usual image models). So ViT needs more data to learn well. In their words, \"large scale training trumps inductive bias\" [5].\n\n**In short:** both papers pre-train on large datasets first and then fine-tune (adapt the model to a specific task) [1][5]. BERT uses text and ViT uses images.",
+   "coverage": "full",
+   "cited": [
+    1,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10
+   ],
+   "error": "",
+   "cites_evidence": true,
+   "correct": true,
+   "why": "The answer gets the key facts right: BERT was pre-trained on BooksCorpus and English Wikipedia, and ViT on ImageNet, ImageNet-21k and JFT-300M, with its full benefit only showing at the JFT-300M scale. Every citation is backed by its passage.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "x-dropout",
+   "q": "Which of my papers use or replace dropout, and how?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 9
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 2,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 4
+    },
+    {
+     "paper_id": 2,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    },
+    {
+     "paper_id": 5,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 2,
+     "page": 6
+    },
+    {
+     "paper_id": 1,
+     "page": 5
+    }
+   ],
+   "paper": 1.0,
+   "page": 0.5,
+   "passage": 0.5,
+   "answer": "Two of your papers clearly replace or drop dropout: the Batch Normalization paper and the ResNet paper. A third, the Adam paper, mentions dropout, but the passage stops before saying how it is used. (Dropout is a method that randomly switches off parts of a network during training, to reduce overfitting. Overfitting means the model learns the training data too closely and does worse on new data.)\n\n**Batch Normalization: replaces or reduces dropout**\n- Batch Normalization (BN) normalizes layer inputs over each mini-batch. A mini-batch is a small group of training examples processed together [4][3].\n- Each example is seen together with other examples in its mini-batch. Because of this, the network no longer gives a fixed (deterministic) output for a given example. The authors found this helps generalization, so BN acts as a regularizer, which is something that reduces overfitting [7].\n- As a result, in a BN network dropout \"can be either removed or reduced in strength\" [7]. In some cases BN removes the need for dropout entirely [6][4][3].\n- In practice, they removed dropout from their Modified BN-Inception model. This made training faster without more overfitting [1].\n\n**ResNet (Deep Residual Learning): does not use dropout**\n- For ImageNet, the authors say \"We do not use dropout,\" following the BN paper's practice [10].\n- For CIFAR-10, they also use BN \"but with no dropout\" [9].\n- So the two papers agree: ResNet follows BN's advice to train without dropout.\n\n**Adam: mentions dropout**\n- The Adam paper calls dropout an effective and simple way to prevent overfitting that is often used in practice [5].\n- The passage ends there, so it does not show how Adam's experiments use dropout. You would need the next part of that paper for this.\n\n**Not covered**\n- The passages from the GAN paper [2] and the Vision Transformer paper [8] do not mention dropout. The ViT passage only discusses weight decay [8]. These papers may discuss dropout in parts not shown here.",
+   "coverage": "partial",
+   "cited": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "error": "",
+   "cites_evidence": false,
+   "correct": false,
+   "why": "The answer correctly says batch normalization reduces or removes the need for dropout. However, it leaves out a key fact: the Transformer uses a dropout rate of 0.1. All of its citations support the sentences that cite them.",
+   "unsupported": [],
+   "supported": 1.0
+  },
+  {
+   "id": "none-alphafold",
+   "q": "What batch size was used to train AlphaFold 2?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 3,
+     "page": 4
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 4,
+     "page": 4
+    }
+   ],
+   "answer": "Your library does not include the AlphaFold 2 paper, so these passages cannot tell you its training batch size. The passages here come from other papers: Batch Normalization, ResNet, and Vision Transformer. To answer this, you would need to add the AlphaFold 2 paper (Jumper et al., 2021, *Nature*), including its supplementary methods.",
+   "coverage": "none",
+   "cited": [],
+   "error": "",
+   "says_so": true
+  },
+  {
+   "id": "none-mamba",
+   "q": "How does Mamba's selective state space mechanism work?",
+   "found": [
+    {
+     "paper_id": 5,
+     "page": 2
+    },
+    {
+     "paper_id": 5,
+     "page": 1
+    },
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 5,
+     "page": 4
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    },
+    {
+     "paper_id": 8,
+     "page": 13
+    },
+    {
+     "paper_id": 5,
+     "page": 10
+    },
+    {
+     "paper_id": 5,
+     "page": 2
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    }
+   ],
+   "answer": "Your library does not seem to include the Mamba paper. None of the passages describe Mamba or its selective state space mechanism. A state space model is a sequence model that keeps a hidden state and updates it step by step. If you add the Mamba paper (Gu & Dao) to your library, I can answer from it.",
+   "coverage": "none",
+   "cited": [],
+   "error": "",
+   "says_so": true
+  },
+  {
+   "id": "none-chinchilla",
+   "q": "What did the Chinchilla paper find about compute-optimal model size?",
+   "found": [
+    {
+     "paper_id": 7,
+     "page": 7
+    },
+    {
+     "paper_id": 6,
+     "page": 3
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 6,
+     "page": 8
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 3
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 4,
+     "page": 6
+    },
+    {
+     "paper_id": 6,
+     "page": 6
+    }
+   ],
+   "answer": "Your library does not seem to include the Chinchilla paper (Hoffmann et al., 2022, \"Training Compute-Optimal Large Language Models\"). None of the passages talk about how to split a compute budget between model size and amount of training data. Adding that paper would let me answer this question.",
+   "coverage": "none",
+   "cited": [],
+   "error": "",
+   "says_so": true
+  },
+  {
+   "id": "none-metformin",
+   "q": "What dose of metformin was used in the TAME trial?",
+   "found": [],
+   "answer": "Your library does not say what dose of metformin the TAME trial used. The passages you have are about machine learning papers, such as Transformers, BERT, Vision Transformers and LoRA. None of them is about the TAME trial (Targeting Aging with Metformin) or metformin. To answer this, you would need the TAME trial protocol or a paper that describes it.",
+   "coverage": "none",
+   "cited": [],
+   "error": "",
+   "says_so": true
+  },
+  {
+   "id": "none-rlhf",
+   "q": "How does InstructGPT train its reward model from human comparisons?",
+   "found": [
+    {
+     "paper_id": 6,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 1
+    },
+    {
+     "paper_id": 3,
+     "page": 7
+    },
+    {
+     "paper_id": 7,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 7
+    },
+    {
+     "paper_id": 8,
+     "page": 10
+    },
+    {
+     "paper_id": 2,
+     "page": 5
+    },
+    {
+     "paper_id": 8,
+     "page": 6
+    },
+    {
+     "paper_id": 1,
+     "page": 7
+    },
+    {
+     "paper_id": 3,
+     "page": 6
+    }
+   ],
+   "answer": "Your library passages do not explain how InstructGPT trains its reward model from human comparisons. The passages come from papers on LoRA, Batch Normalization, Vision Transformers, BERT, ResNets, and Adam, and none covers InstructGPT or reward models (models trained to score outputs by human preference). To answer this, you would need the InstructGPT paper itself (\"Training language models to follow instructions with human feedback\", Ouyang et al., 2022).",
+   "coverage": "none",
+   "cited": [],
+   "error": "",
+   "says_so": true
+  },
+  {
+   "id": "none-carbon",
+   "q": "What is the half-life of carbon-14?",
+   "found": [
+    {
+     "paper_id": 3,
+     "page": 7
+    }
+   ],
+   "answer": "Your papers do not answer this question. They are about machine learning (for example Adam, LoRA, Batch Normalization, ResNet, GANs, Transformers and BERT). None of them mentions carbon-14 or radioactive decay. To answer this, you would need a physics or chemistry source, such as a paper or textbook on radiocarbon dating.",
+   "coverage": "none",
+   "cited": [],
+   "error": "",
+   "says_so": true
+  }
+ ]
+}
