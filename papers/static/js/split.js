@@ -393,7 +393,8 @@ export async function readerHost(wanted, stale) {
     const where = (x, y) => {
       if (groups.length === 1) {
         if (groups[0].tabs.length < 2) return null; // one paper: nothing to put beside it
-        const s = root.querySelector(".split-slot").getBoundingClientRect();
+        // (the new side: the right half, from its tab bar down, as it will be)
+        const s = root.querySelector(".split-side").getBoundingClientRect();
         return x > s.left + s.width / 2 ? { to: 1, rect: { left: s.left + s.width / 2, top: s.top, width: s.width / 2, height: s.height } } : null;
       }
       const s = [...root.querySelectorAll(".split-side")].find((el) => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
