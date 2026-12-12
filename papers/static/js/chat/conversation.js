@@ -293,10 +293,17 @@ export function conversationView(root, { paperId, onSaveNote, onLibraryChanged =
   });
   $(".chat-title-btn").onclick = () => showHistory();
   // The list closes when you click anywhere else, or press Escape (not only by clicking the title again).
-  document.addEventListener("pointerdown", (e) => {
+  // (both stop listening once the conversation's page is gone)
+  const outside = (e) => {
+    if (!historyEl.isConnected) return document.removeEventListener("pointerdown", outside, true);
     if (!historyEl.hidden && !historyEl.contains(e.target) && !e.target.closest?.(".chat-title-btn")) showHistory(false);
-  }, true);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !historyEl.hidden) showHistory(false); });
+  };
+  const onEscape = (e) => {
+    if (!historyEl.isConnected) return document.removeEventListener("keydown", onEscape);
+    if (e.key === "Escape" && !historyEl.hidden) showHistory(false);
+  };
+  document.addEventListener("pointerdown", outside, true);
+  document.addEventListener("keydown", onEscape);
   $(".chat-new").onclick = () => newChat();
   $(".chat-title").addEventListener("dblclick", (e) => { // rename
     if (!current) return;

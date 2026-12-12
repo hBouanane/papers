@@ -309,7 +309,8 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onCit
     closeMenu();
     pick?.(it);
   });
-  document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); }, true);
+  const menuOutside = (e) => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); };
+  document.addEventListener("pointerdown", menuOutside, true);
   const menuKeys = (e) => {
     if (menu.hidden) return false;
     const n = menu._choosable?.length || 0;
@@ -813,6 +814,7 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onCit
       document.removeEventListener("selectionchange", placeBar);
       document.removeEventListener("selectionchange", placeTableTools);
       removeEventListener("scroll", hideFloating, true);
+      document.removeEventListener("pointerdown", menuOutside, true);
       [bar, menu, grip, drop, tableTools, figureTools].forEach((el) => el.remove());
       comments.destroy();
       ai.destroy();

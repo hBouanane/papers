@@ -85,7 +85,11 @@ export function combobox(container, { options, value = "", placeholder = "Choose
     const li = e.target.closest("[data-i]");
     if (li) choose(shown[+li.dataset.i]);
   });
-  document.addEventListener("click", (e) => { if (!container.contains(e.target)) close(); });
+  const outside = (e) => { // (gone with its page: it stops listening)
+    if (!container.isConnected) return document.removeEventListener("click", outside);
+    if (!container.contains(e.target)) close();
+  };
+  document.addEventListener("click", outside);
   paintButton();
   return { get value() { return current; } };
 }
