@@ -2,8 +2,20 @@
 
 What changed in each release. Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## 0.7.0rc1
 
+- **A calmer, lighter look**: one design system throughout, set in Inter with clean line icons. A sidebar with your
+  goals and conversations shrinks to icons with its own button, and opens wide while you point at it. Pages sit on
+  rounded sheets, and the reader is a sheet of its own beside the notes and the ask panel, each resizable.
+- **Read several papers at once**: open papers are tabs at the top of the reader, with a back button to wherever you
+  came from. The reader's tools sit in one quiet row you can keep showing or reveal only when you point at its handle.
+- **Notes like a page**: each paper has a notes page that opens beside it. Write freely, with headings, lists,
+  quotes, checklists and highlights from a bar at its foot. Your notes are searchable with the rest of the paper.
+- **Choose what the AI makes for each paper**: in Settings, set each part (summary, guide, words, quiz, references) to
+  *Automatic*, *When I ask* or *Hidden*. A part you turn on later is made for an older paper when you open it, not
+  for all your papers at once.
+- **Setup asks how to search**: on this computer, by meaning with Papers' own small model (installed for you), or by
+  keywords, with nothing to install.
 - **Check any answer in one click**: a citation opens the paper with the cited passage marked on its page (in the PDF
   and the Text view), found even across ligatures, hyphens and page breaks. Recall's passages and the comparison
   table's pages open the same way.
@@ -11,7 +23,7 @@ What changed in each release. Versions follow [semantic versioning](https://semv
   the answer says so above it, and an unanswerable question gets a short "not in your papers" instead of a tour of
   unrelated passages.
 - **Ask in a panel beside the page**: the conversation docks at the right while you keep browsing; its top bar lists
-  your conversations (kept in this browser), starts a new one, widens to the guide-like reading, or folds away. The
+  your conversations (kept in this browser), starts a new one, or folds away; drag its edge to make it wider. The
   search behind each answer is one folded line. Up to 5 passages come from one paper instead of 3, which found the
   right page for 93% of the evaluation's questions instead of 81%.
 - **Compare a goal's papers**: a table with one row per paper and one column per question (problem, method, data,
