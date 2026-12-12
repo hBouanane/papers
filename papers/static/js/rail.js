@@ -2,13 +2,13 @@
 // conversation, its questions and the sections of the answers), the part on screen, and the part's name while you
 // move. Hover it and every part's name floats out beside its own mark, where it really is in the text, so you see how
 // the parts are spread; the one you're in stands out. Click a name or a mark, or anywhere on the rail (and drag).
-//   createRail(railEl, scroller, { items: () => [{ el, label, kind?: "question" | "section" }] })
+//   createRail(railEl, scroller, { items: () => [{ el, label, kind?: "question" | "section" }], onPick?(index, clickedEl) })
 //   (an item can give `at`, a share of the whole scroll from 0 to 1, in place of `el`: a place known only roughly)
 import { esc } from "./core.js";
 
 const GAP = 24; // the least room between two names, in px
 
-export function createRail(rail, scroller, { items }) {
+export function createRail(rail, scroller, { items, onPick = null }) {
   rail.classList.add("rail");
   rail.innerHTML = `<span class="rail-track"></span><span class="rail-thumb"></span><div class="rail-marks"></div>
     <span class="rail-label" aria-live="polite"></span>
@@ -133,7 +133,13 @@ export function createRail(rail, scroller, { items }) {
   });
   rail.addEventListener("pointerdown", (e) => {
     const pick = e.target.closest("[data-rail]");
-    if (pick) { e.preventDefault(); close(); return go(Number(pick.dataset.rail)); }
+    if (pick) {
+      e.preventDefault();
+      const i = Number(pick.dataset.rail);
+      if (onPick) { onPick(i, pick); close(); return; } // the page decides how to get there (and measures the click first)
+      close();
+      return go(i);
+    }
     if (e.target.closest(".rail-float")) return;
     const to = (ev) => {
       const b = rail.getBoundingClientRect();

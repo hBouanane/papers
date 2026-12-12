@@ -232,10 +232,11 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     get page() { return view.currentPageNumber; },
     // Scroll so that a point on a page (y as a fraction of its height) is near the top of the screen
     // ({ smooth: true }: a calm glide there, glide.js).
-    showPoint(pageNumber, y = 0, { smooth = false } = {}) {
+    // ({ offset }: how far below the top of the view the point lands, in px)
+    showPoint(pageNumber, y = 0, { smooth = false, offset = 120 } = {}) {
       const div = container.querySelector(`.page[data-page-number="${pageNumber}"]`);
       if (!div) return Promise.resolve();
-      const top = container.scrollTop + div.getBoundingClientRect().top - container.getBoundingClientRect().top + y * div.clientHeight - 120;
+      const top = container.scrollTop + div.getBoundingClientRect().top - container.getBoundingClientRect().top + y * div.clientHeight - offset;
       if (smooth) return glide(container, top);
       container.scrollTop = top;
       return Promise.resolve();

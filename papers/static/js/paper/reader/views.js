@@ -6,6 +6,7 @@ import { drawPdf, drawPdfPage, drawPdfQuotes, drawText } from "../../highlights.
 import { markPdfPassage, markTextPassage, takePassage } from "../../passage.js";
 import { openPdf } from "../../pdfview.js";
 import { createRail } from "../../rail.js";
+import { liftChip } from "./fly.js";
 import { pdfPagesDark } from "../../readprefs.js";
 import { renderPaperText } from "../../textview.js";
 import { paintView } from "./progress.js";
@@ -68,6 +69,8 @@ export function createViews(r, { notes, vocab, fitBar }) {
     if (!railParts.length) { el.innerHTML = ""; return; }
     rail = createRail(el, scroller, {
       items: () => railParts.map((p) => ({ ...p, el: p.el || scroller.querySelector(`.page[data-page-number="${p.page}"]`) })),
+      // a name picked on the rail: to that section exactly, marked (railParts keeps the page, not the page's box)
+      onPick: (i, from) => goToSection(railParts[i], from),
     });
     rail.refresh();
     setTimeout(() => rail?.refresh(), 1500); // again once the pages have their sizes
@@ -131,18 +134,43 @@ export function createViews(r, { notes, vocab, fitBar }) {
 
   // A passage an answer cited (passage.js): marked on its page and the next one (a passage can run on), and
   // shown the first time it's found.
+  // A section's heading lands right at the top; a passage a little lower, with what leads into it above.
+  const offsetOf = (c) => (c.kind === "section" ? 28 : 120);
+  // Got there: the glide ends, the chip (what you clicked) flies onto the mark, and the mark shows.
+  const arrive = async (c, glideThere) => {
+    await glideThere();
+    if (r.cited !== c) return;
+    const target = scroller.querySelector(".hl-cited .hl-cite, mark.cite-mark");
+    if (c.chip) await c.chip.land(target?.getBoundingClientRect());
+    c.revealed = true;
+    scroller.querySelectorAll(".is-waiting").forEach((x) => x.classList.remove("is-waiting"));
+  };
+  const styleMarks = (c, marks) => marks.forEach((m) => {
+    m.classList.toggle("is-section", c.kind === "section");
+    if (c.chip && !c.revealed) m.classList.add("is-waiting");
+  });
   const markCitedPage = (n, layer) => {
     const c = r.cited;
     if (!c || (c.page && n !== c.page && n !== c.page + 1)) return;
     const at = markPdfPassage(layer, c.text);
-    if (at && !c.found) { c.found = true; setTimeout(() => r.pdf?.showPoint(at.page, at.y, { smooth: !!c.smooth }), 60); }
+    if (!at) return;
+    styleMarks(c, [layer.closest(".page").querySelector(".hl-cited")].filter(Boolean));
+    if (!c.found) {
+      c.found = true;
+      setTimeout(() => arrive(c, () => r.pdf?.showPoint(at.page, at.y, { smooth: !!c.smooth, offset: offsetOf(c) })), 60);
+    }
   };
   const showCited = (cited) => {
+    if (r.cited && r.cited !== cited) r.cited.chip?.drop();
     r.cited = cited;
     scroller.querySelectorAll(".hl-cited").forEach((l) => l.remove()); // one passage marked at a time
     if (r.view === "text") {
       const mark = markTextPassage(scroller.querySelector("#article"), cited.text);
-      if (mark) { cited.found = true; r.scrollToElement(mark, { smooth: !!cited.smooth, offset: 120 }); }
+      if (mark) {
+        cited.found = true;
+        styleMarks(cited, [...scroller.querySelectorAll("mark.cite-mark")]);
+        arrive(cited, () => r.scrollToElement(mark, { smooth: !!cited.smooth, offset: offsetOf(cited) }));
+      }
     } else {
       scroller.querySelectorAll(".page[data-page-number] .textLayer").forEach((layer) => {
         if (layer.childElementCount) markCitedPage(Number(layer.closest(".page").dataset.pageNumber), layer);
@@ -151,6 +179,7 @@ export function createViews(r, { notes, vocab, fitBar }) {
       if (!cited.found && cited.page && cited.smooth) r.pdf?.showPoint(cited.page, 0, { smooth: true });
     }
     setTimeout(() => {
+      if (r.cited === cited && !cited.found) cited.chip?.drop();
       if (r.cited === cited && !cited.found && !cited.quiet) toast(cited.page ? `Opened at page ${cited.page}; the exact passage couldn't be marked.` : "Couldn't find the exact passage in this view.");
     }, 3000);
   };
@@ -266,6 +295,26 @@ export function createViews(r, { notes, vocab, fitBar }) {
 
   // Mark a passage where the paper is shown (a section's heading, a figure's caption) and bring it into view.
   // a citation in an answer (reader/cite.js): glide there and mark it
-  const markPassage = (text, page = null) => text && showCited({ text, page, quiet: true, smooth: true });
-  return { show, reopen, restore, jumpToNote, bind, openGuide, toPaper, useGuide, markPassage, refreshJump: () => r.guideOn && fillJump(guide.sections()) };
+  // ({ kind: "section" }: a heading, marked as one and placed at the top; { chip }: what was clicked, fly.js)
+  const markPassage = (text, page = null, { kind = "passage", chip = null } = {}) => text && showCited({ text, page, quiet: true, smooth: true, kind, chip });
+  // A heading in the Text view: glide to it, the chip lands on it, it lights up as a section.
+  const showHeading = async (h, { chip = null } = {}) => {
+    scroller.querySelectorAll(".is-flash").forEach((x) => x.classList.remove("is-flash", "is-section"));
+    await r.scrollToElement(h, { smooth: true, offset: 28 });
+    const words = document.createRange();
+    words.selectNodeContents(h);
+    if (chip) await chip.land(words.getBoundingClientRect());
+    void h.offsetWidth; // start its mark again
+    h.classList.add("is-flash", "is-section");
+  };
+  // A section picked on the rail: there exactly, the same way a citation in the chat goes (and marked the same way).
+  const goToSection = (part, from) => {
+    const chip = liftChip(from, part.label);
+    if (part.el && r.view === "text") return showHeading(part.el, { chip });
+    if (part.page) return markPassage(part.label, part.page, { kind: "section", chip });
+    if (part.at != null) return Promise.resolve(r.scrollToPosition(Math.max(0, part.at - 0.01), { smooth: true }))
+      .then(() => setTimeout(() => markPassage(part.label, null, { kind: "section", chip }), 120));
+    chip.drop();
+  };
+  return { show, reopen, restore, jumpToNote, bind, openGuide, toPaper, useGuide, markPassage, showHeading, refreshJump: () => r.guideOn && fillJump(guide.sections()) };
 }

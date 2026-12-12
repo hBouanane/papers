@@ -4,6 +4,7 @@
 // heading marked; [Fig. 1] and [Table 2] to the page they're on (from the figures cut out of the PDF, else their caption
 // in the text), their caption marked.
 import { api, toast } from "../../core.js";
+import { liftChip } from "./fly.js";
 
 export function citeHandler(r, views) {
   let figures = null; // the paper's figures and tables, with their pages (asked once)
@@ -21,16 +22,19 @@ export function citeHandler(r, views) {
     return line.slice(0, max).trim();
   };
   // Marked where it is: the paper glides to it (to its page first when that isn't drawn yet), then it lights up.
-  const mark = (passage, page = null) => passage && views.markPassage(passage, page);
+  let chip = null; // what was clicked, lifted until it can land on what it points to (fly.js)
+  const mark = (passage, page = null, kind = "passage") => passage ? views.markPassage(passage, page, { kind, chip }) : chip?.drop();
   // Marked once the glide to its place in the text has settled (the pages there are drawn by then).
-  const markAfter = (passage, glided) => passage && Promise.resolve(glided).then(() => setTimeout(() => views.markPassage(passage), 120));
+  const markAfter = (passage, glided, kind = "passage") => Promise.resolve(glided).then(() => setTimeout(() => mark(passage, null, kind), 120));
 
-  return async (kind, ref) => {
+  return async (kind, ref, _ctx, from = null) => {
     const n = (ref.match(/\d+(?:\.\d+)*/) || [])[0];
     if (!n) return;
+    chip = from ? liftChip(from, ref) : null;
     await inPaper();
     if (kind === "page") {
       if (!r.pdf && r.paper.has_pdf) await views.reopen("pdf");
+      chip?.drop();
       return r.pdf ? r.pdf.showPoint(Number(n), 0, { smooth: true }) : toast("Page numbers point into the PDF, and this paper has none.");
     }
     if (kind === "figure" || kind === "table") {
@@ -42,9 +46,11 @@ export function citeHandler(r, views) {
       if (f?.page && r.paper.has_pdf) {
         if (!r.pdf) await views.reopen("pdf");
         if (caption) return mark(caption, f.page);
+        chip?.drop();
         return r.pdf.showPoint(f.page, 0, { smooth: true });
       }
       if (at >= 0) return markAfter(caption, toShare(at));
+      chip?.drop();
       return toast(`Couldn't find ${kind === "table" ? "Table" : "Figure"} ${n} in this paper.`);
     }
     if (kind === "section") {
@@ -58,22 +64,18 @@ export function citeHandler(r, views) {
       if (r.view === "text") {
         const h = [...r.scroller.querySelectorAll("#article h2, #article h3, #article h4")].find((x) => starts(x.textContent))
           || [...r.scroller.querySelectorAll("#article p")].find((x) => inText.test(x.textContent));
-        if (h) {
-          r.scrollToElement(h, { smooth: true, offset: 120 });
-          r.scroller.querySelectorAll(".is-flash").forEach((x) => x.classList.remove("is-flash"));
-          void h.offsetWidth; // start the mark's fade again
-          h.classList.add("is-flash");
-          return;
-        }
+        if (h) return views.showHeading(h, { chip });
       } else if (r.pdf) {
         const o = r.pdf.outline.find((x) => starts(x.title));
         const page = o ? await r.pdf.pageOf(o.dest) : null;
-        if (page) return mark(o.title, page);
-        if (o) { r.pdf.goTo(o.dest); return setTimeout(() => views.markPassage(o.title), 350); }
+        if (page) return mark(o.title, page, "section");
+        if (o) { r.pdf.goTo(o.dest); return setTimeout(() => mark(o.title, null, "section"), 350); }
       }
-      if (at >= 0) return markAfter(heading, toShare(at));
+      if (at >= 0) return markAfter(heading, toShare(at), "section");
+      chip?.drop();
       return toast(`Couldn't find section ${n} in this paper.`);
     }
+    chip?.drop();
     toast("That points to an equation; look near the passage the answer is about.");
   };
 }

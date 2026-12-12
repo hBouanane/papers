@@ -417,7 +417,7 @@ async function drawCompare(stage, spec, ctx) {
 const DRAW = { diagram: drawDiagram, chart: drawChart, math: drawMath, figure: drawFigure, compare: drawCompare };
 
 export async function drawVisuals(root, ctx = {}) {
-  root.querySelectorAll(".cite").forEach((b) => { b.onclick = () => ctx.onCite?.(b.dataset.cite, b.dataset.ref, ctx); });
+  root.querySelectorAll(".cite").forEach((b) => { b.onclick = () => ctx.onCite?.(b.dataset.cite, b.dataset.ref, ctx, b); });
   for (const el of root.querySelectorAll("figure.visual[data-visual]:not([data-drawn])")) {
     el.dataset.drawn = "1";
     el.querySelector(".visual-open").onclick = () => ctx.onOpen?.(el.dataset.visual, el.dataset.spec);
