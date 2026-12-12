@@ -18,9 +18,9 @@ export function setupProgress(r) {
   const { id, paper: p, $, scroller } = r;
   const words = p.text ? p.text.split(/\s+/).length : (r.pdf?.pageCount || 10) * 400;
   // Reading time counts only while you're really there (tracker.js), and not at all if you turned it off in Settings.
-  // (the paper beside another counts its parts read, not time: you're reading one at a time, and the main one counts it)
-  const countTime = !document.body.classList.contains("is-beside")
-    && (() => { try { return localStorage.getItem("papers.countTime") !== "off"; } catch { return true; } })();
+  // (in a split, only the side you're using counts time: you read one at a time)
+  const timeOn = (() => { try { return localStorage.getItem("papers.countTime") !== "off"; } catch { return true; } })();
+  const countTime = () => timeOn && !document.body.classList.contains("is-unfocused");
   const tracker = startTracker({ scroller, paper: p, words, onRead: () => paintStrip(), countTime });
   // Papers tracked the old way keep their percentage until real reading overtakes it (same rule as the server).
   const legacy = p.read_slices ? 0 : p.progress;
@@ -60,7 +60,7 @@ export function setupProgress(r) {
   const showToday = async () => {
     const s = await api("/streak").catch(() => null);
     if (!s || !$("#today-ring")) return;
-    if (!$("#today-ring .bar-time[open]")) $("#today-ring").innerHTML = countTime ? todayRing(s, (p.read_seconds || 0) / 60) : "";
+    if (!$("#today-ring .bar-time[open]")) $("#today-ring").innerHTML = timeOn ? todayRing(s, (p.read_seconds || 0) / 60) : "";
     if (metBefore === false && s.met_today) {
       celebrate();
       toast(`Today's goal reached: ${s.goal} minutes.${s.streak > 1 ? ` ${s.streak} days in a row!` : " A streak begins."}`);
@@ -83,7 +83,7 @@ export function setupProgress(r) {
     setTimeout(() => el.remove(), 260);
   };
   const checkAway = () => {
-    if (away || !countTime || tracker.mode !== "read" || document.hidden || !tracker.away()) return;
+    if (away || !countTime() || tracker.mode !== "read" || document.hidden || !tracker.away()) return;
     away = document.createElement("div");
     away.className = "reader-away-card";
     away.setAttribute("role", "dialog");

@@ -35,7 +35,6 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   };
   const syncNotesBtn = () => $("#toggle-notes-page").classList.toggle("is-on", out === "doc" || (isOpen() && selected() === "doc"));
   const setOpen = (open, pane) => {
-    if (open && document.body.classList.contains("beside-open")) dispatchEvent(new Event("beside-close")); // the room goes back
     if (pane && pane === out) { // it has a pane of its own: that's where it shows
       if (open) showSide(true);
       return;
@@ -57,7 +56,6 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   const settle = () => requestAnimationFrame(() => dispatchEvent(new Event("resize"))); // rails and the paper measure again
   const takeOut = (name) => {
     if (out === name || !ORDER.includes(name)) return;
-    if (document.body.classList.contains("beside-open")) dispatchEvent(new Event("beside-close"));
     if (out) putBack(out, { show: false });
     setFull(null, false);
     out = name;
@@ -209,6 +207,10 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   side.addEventListener("click", fullClick);
   addEventListener("route", function endFull() { setFull(null, false); removeEventListener("route", endFull); });
   const toggle = () => setOpen(!isOpen());
+  // In a side of a split (split.js), the side's own buttons ask for the panel and the notes.
+  const onCommand = (e) => { if (e.detail === "panel") toggle(); else if (e.detail === "notes") setOpen(!(isOpen() && selected() === "doc"), "doc"); };
+  addEventListener("reader-command", onCommand);
+  addEventListener("route", function stopCommands() { removeEventListener("reader-command", onCommand); removeEventListener("route", stopCommands); });
   $("#toggle-notes").onclick = toggle;
   $("#close-notes").onclick = () => setOpen(false);
 
@@ -239,8 +241,6 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
 
   return {
     setOpen,
-    // the panel and the pane beside it make way (a second paper beside this one, reader/beside.js)
-    makeWay() { setOpen(false); if (out) putBack(out, { show: false }); },
     toggle,
     // A conversation picked in the sidebar: open it in the Ask panel.
     async openConversation(cid) { setOpen(true, "ask"); await chat.open(cid); },

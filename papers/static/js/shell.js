@@ -207,13 +207,18 @@ async function drawToday() {
 // The open papers, as tabs in the reader's top row ([data-open-tabs]); a page with the reader calls this after drawing.
 export function drawTabs() {
   const on = (here.match(/^\/papers\/(\d+)/) || [])[1];
-  const beside = document.body.dataset.besideId; // a paper read beside this one has its tab over there (reader/beside.js)
-  document.querySelectorAll("[data-open-tabs]").forEach((box) => { box.innerHTML = tabs.filter((t) => String(t.id) !== beside).map((t) => `<a class="tab${String(t.id) === on ? " active" : ""}" href="/papers/${t.id}/read" title="${esc(t.title)}" draggable="false">
+  document.querySelectorAll("[data-open-tabs]").forEach((box) => { box.innerHTML = tabs.map((t) => `<a class="tab${String(t.id) === on ? " active" : ""}" href="/papers/${t.id}/read" title="${esc(t.title)}" draggable="false">
       ${icon("document", 14)}<span>${esc(t.title)}</span>
       <button type="button" class="tab-x" data-tab-close="${t.id}" title="Close" aria-label="Close ${esc(t.title)}">${icon("close", 13)}</button></a>`).join(""); });
 }
 
+// The reader's tabs (split.js moves them between the two sides of a split).
+export const tabsList = () => tabs.map((t) => ({ ...t }));
+export function setTabs(list) { tabs = list.slice(-8); keep(); drawTabs(); }
+
 export function openTab(id, title) {
+  // a reader in a side of a split (split.js) has its tabs over there
+  if (document.body.classList.contains("is-beside") && parent !== window) { parent.__splitOpened?.(window, id, title); return; }
   const at = tabs.findIndex((t) => t.id === id);
   if (at >= 0) tabs[at].title = title;
   else tabs = [...tabs, { id, title }].slice(-8);

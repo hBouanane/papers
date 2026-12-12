@@ -107,10 +107,12 @@ export function initAskBar() {
     pill.querySelector(".lib-ask-ctx").innerHTML = ctx
       ? `<span class="ask-ctx" title="Asking about ${esc(ctx.label)}">${esc(ctx.label.length > 28 ? ctx.label.slice(0, 26) + "…" : ctx.label)}
           <button type="button" data-ctx-off title="Ask the whole library instead" aria-label="Ask the whole library instead">${icon("close", 12)}</button></span>`
-      : context ? `<button type="button" class="ask-ctx is-off" data-ctx-on title="Ask about ${esc(context.label)} only">+ ${esc(context.kind === "goal" ? "this goal" : "this paper")}</button>` : "";
+      : context ? `<button type="button" class="ask-ctx is-off" data-ctx-on title="Ask about ${esc(context.label)} only">+ ${esc(context.kind === "goal" ? "this goal" : context.kind === "papers" ? "both papers" : "this paper")}</button>` : "";
     input.placeholder = open && turns.length ? "Ask a follow-up…"
-      : ctx?.kind === "paper" ? "Ask about this paper…" : ctx?.kind === "goal" ? "Ask about this goal's papers…" : "Ask your whole library…";
-    line.label(ctx?.kind === "paper" ? "Ask about this paper" : ctx?.kind === "goal" ? "Ask about this goal" : "Ask your library");
+      : ctx?.kind === "paper" ? "Ask about this paper…" : ctx?.kind === "goal" ? "Ask about this goal's papers…"
+        : ctx?.kind === "papers" ? "Ask about both papers…" : "Ask your whole library…";
+    line.label(ctx?.kind === "paper" ? "Ask about this paper" : ctx?.kind === "goal" ? "Ask about this goal"
+      : ctx?.kind === "papers" ? "Ask about both papers" : "Ask your library");
     const p = pill.querySelector("[data-panel]");
     p.classList.toggle("is-on", open);
     p.title = open ? "Close the conversation panel" : "Open the conversation panel";

@@ -3,14 +3,16 @@
 // come first, and the ones already open as tabs say so (picking one just switches to it). A pasted paper link adds
 // the paper and opens it; "Upload a PDF" does the same with a file.
 //
-//   openPaperFinder(anchor, { openIds })   anchor: the + button; openIds: the papers open as tabs
+//   openPaperFinder(anchor, { openIds, onPick })   anchor: the + button; openIds: the papers open as tabs;
+//   onPick(id, title): where the paper opens (a side of a split, split.js); without it, the reader
 import { addFromLink, api, cite, esc, go, looksLikePaperLink, pct, toast, uploadPdfs } from "../core.js";
 import { icon } from "../icons.js";
 
 let papers = null; // the library, loaded once per visit and refreshed in the background each time the finder opens
 let shut = null; // closes the finder that is open
 
-export async function openPaperFinder(anchor, { openIds = [] } = {}) {
+export async function openPaperFinder(anchor, { openIds = [], onPick = null } = {}) {
+  const openIt = (p) => (onPick ? onPick(p.id, p.title) : go(`/papers/${p.id}/read`));
   if (shut) return shut();
   const box = document.createElement("div");
   box.className = "finder";
@@ -62,9 +64,9 @@ export async function openPaperFinder(anchor, { openIds = [] } = {}) {
     const p = shown[i];
     if (!p) return;
     close();
-    if (!p.link) return go(`/papers/${p.id}/read`);
+    if (!p.link) return openIt(p);
     toast("Adding the paper from that link…");
-    try { go(`/papers/${(await addFromLink(p.link)).id}/read`); } catch (e) { toast(e.message); }
+    try { openIt(await addFromLink(p.link)); } catch (e) { toast(e.message); }
   };
 
   input.addEventListener("input", () => { at = 0; draw(); });
@@ -88,7 +90,7 @@ export async function openPaperFinder(anchor, { openIds = [] } = {}) {
     close();
     const { added, errors } = await uploadPdfs([file], null, toast);
     if (errors.length) toast(errors.join(" "));
-    else if (added[0]) go(`/papers/${added[0].id}/read`);
+    else if (added[0]) openIt(added[0]);
   });
 
   // Closes on a click outside, on Escape, when the window is resized, and when you go to another page.

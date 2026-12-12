@@ -85,7 +85,11 @@ export function tabDrag({ panel, side, out, takeOut, putBack, isOpen }) {
       tab.removeEventListener("pointermove", move);
       tab.removeEventListener("pointerup", end);
       tab.removeEventListener("pointercancel", end);
-      if (moved) addEventListener("click", (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
+      if (moved) { // the click that ends a drag isn't a click (and only that one: it comes at once, or not at all)
+      const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
+      addEventListener("click", eat, { capture: true, once: true });
+      setTimeout(() => removeEventListener("click", eat, { capture: true }), 80);
+    }
       if (!free) { // back into place, with a little give
         tab.classList.remove("is-pulling");
         tab.classList.add("is-settling");

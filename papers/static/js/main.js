@@ -12,6 +12,7 @@ import { guidePage, latestGuidePage, readerPage } from "./paper/reader.js";
 import { quizPage } from "./paper/review.js";
 import "./theme.js";
 import { initShell, shellFor } from "./shell.js";
+import { frameHooks, initSplit, inSplit, splitPage } from "./split.js";
 
 const routes = [
   [/^\/$/, libraryPage, "library"],
@@ -27,6 +28,7 @@ const routes = [
   [/^\/recall$/, recallPage, "recall"],
   [/^\/map$/, mapPage, "map"],
   [/^\/settings$/, settingsPage, "settings"],
+  [/^\/split$/, splitPage, "library"],
 ];
 
 let cleanup = null;
@@ -76,6 +78,9 @@ document.addEventListener("click", (e) => {
   if (a.target && a.target !== "_self" || a.hasAttribute("download")) return;
   const url = new URL(a.href, location.href);
   if (url.origin !== location.origin || !routes.some(([re]) => re.test(url.pathname))) return;
+  // two papers side by side (split.js): a paper picked in the sidebar opens in the side you used last
+  const read = url.pathname.match(/^\/papers\/(\d+)\/read$/);
+  if (read && inSplit() && window.__splitOpen) { e.preventDefault(); window.__splitOpen(Number(read[1])); return; }
   e.preventDefault();
   if (url.pathname + url.search !== location.pathname + location.search) go(url.pathname + url.search);
   else if (url.hash) location.hash = url.hash;
@@ -86,6 +91,8 @@ window.addEventListener("popstate", render);
 window.addEventListener("route", render);
 // A paper read beside another (reader/beside.js) is this app in a frame: just the reader, no sidebar, no tabs.
 if (new URLSearchParams(location.search).has("beside")) document.body.classList.add("is-beside");
+frameHooks();
+initSplit();
 initShell();
 initAskBar();
 render();

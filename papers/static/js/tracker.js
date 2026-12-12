@@ -36,7 +36,7 @@ export function startTracker({ scroller, paper, words, onRead, countTime = true 
     lastT = now;
     lastTop = scroller.scrollTop;
     if (mode !== "read" || document.hidden || Date.now() - lastInput > IDLE_MS || screensPerSecond > FAST) return;
-    if (countTime) activeMs += Math.min(seconds, 2) * 1000; // here and reading (a long pause between ticks isn't reading)
+    if (typeof countTime === "function" ? countTime() : countTime) activeMs += Math.min(seconds, 2) * 1000; // here and reading (a long pause between ticks isn't reading)
     // Reading happens in the middle of the screen, not at its edges.
     const height = scroller.scrollHeight;
     const first = Math.max(0, Math.floor(((scroller.scrollTop + screen * 0.15) / height) * SLICES));
