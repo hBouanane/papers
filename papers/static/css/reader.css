@@ -372,8 +372,8 @@ body.notes-open .reader-route { display: none; }
   opacity: 0; transform: translateY(0) scale(.92); transition: opacity .18s ease, transform .28s cubic-bezier(.2, .8, .2, 1); }
 .cite-fly.is-up { opacity: 1; transform: translateY(-8px) scale(1); }
 .cite-fly.is-flying { transform: none; color: transparent; background: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: none;
-  transition: left .46s cubic-bezier(.65, 0, .35, 1), top .46s cubic-bezier(.65, 0, .35, 1), width .46s cubic-bezier(.65, 0, .35, 1),
-    height .46s cubic-bezier(.65, 0, .35, 1), transform .46s ease, color .2s ease, background .46s ease, box-shadow .3s ease; }
+  transition: left .8s cubic-bezier(.65, 0, .35, 1), top .8s cubic-bezier(.65, 0, .35, 1), width .8s cubic-bezier(.65, 0, .35, 1),
+    height .8s cubic-bezier(.65, 0, .35, 1), transform .8s ease, color .35s ease, background .8s ease, box-shadow .5s ease; }
 .cite-fly.is-gone { opacity: 0; transition: opacity .25s ease; }
 /* a mark waiting for its chip to land */
 .hl-cited.is-waiting .hl-cite, mark.cite-mark.is-waiting { opacity: 0; animation-play-state: paused; }
@@ -381,11 +381,14 @@ body.notes-open .reader-route { display: none; }
    paper's words (marked under their letters). */
 .hl-cited.is-section .hl-cite { background: color-mix(in srgb, var(--ink) 12%, transparent); border-radius: 6px; mix-blend-mode: normal;
   outline: 1.5px solid color-mix(in srgb, var(--ink) 62%, transparent); outline-offset: 1px;
-  animation: section-in .42s cubic-bezier(.2, .8, .2, 1) both, cite-ripple 1.2s ease-out .25s 1; }
+  animation: section-in .8s cubic-bezier(.2, .8, .2, 1) both, section-glow 2.4s ease-out .5s 1; }
 mark.cite-mark.is-section, .article-body .is-flash.is-section { background-image: none; background-color: color-mix(in srgb, var(--ink) 12%, transparent);
   border-radius: 6px; outline: 1.5px solid color-mix(in srgb, var(--ink) 62%, transparent); outline-offset: 2px;
-  animation: section-in .42s cubic-bezier(.2, .8, .2, 1) both, cite-ripple 1.2s ease-out .25s 1; }
-@keyframes section-in { from { opacity: 0; transform: scale(.97); } }
+  animation: section-in .8s cubic-bezier(.2, .8, .2, 1) both, section-glow 2.4s ease-out .5s 1; }
+@keyframes section-in { from { opacity: 0; transform: scale(.96); } }
+/* one slow, soft glow that breathes out from the heading and fades */
+@keyframes section-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 40%, transparent); }
+  45% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--ink) 14%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
 .bar-more-moved > #today-ring, .bar-more-moved > #pct { display: block; height: auto; padding: 4px 6px; }
 .bar-more-moved > #pct { font: 500 var(--t-sm) var(--ui); color: var(--graphite); }
 .bar-more-moved .bar-time-head { display: none; }

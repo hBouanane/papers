@@ -241,6 +241,26 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
       container.scrollTop = top;
       return Promise.resolve();
     },
+    // Where some text starts on a page, as a share of the page's height from its top (null if it isn't there), read
+    // from the page's text without drawing it: so the paper can glide straight there, in one movement.
+    async locate(pageNumber, text) {
+      try {
+        const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+        const want = norm(text).slice(0, 28);
+        if (want.length < 4) return null;
+        const page = await doc.getPage(pageNumber);
+        const { items } = await page.getTextContent();
+        let all = "";
+        const starts = items.map((it) => { const at = all.length; all += norm(it.str || ""); return at; });
+        const pos = all.indexOf(want);
+        if (pos < 0) return null;
+        let i = starts.length - 1;
+        while (i > 0 && starts[i] > pos) i--;
+        const it = items[i], vp = page.getViewport({ scale: 1 });
+        const top = vp.convertToViewportPoint(it.transform[4], it.transform[5] + (it.height || 10))[1];
+        return Math.max(0, Math.min(1, top / vp.height));
+      } catch { return null; }
+    },
     // The page a destination of the PDF (from its outline) is on, or null.
     async pageOf(dest) {
       try {

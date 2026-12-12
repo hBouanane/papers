@@ -319,10 +319,19 @@ body:has(.recall-backdrop.searching) .recall-extras { opacity: .12; pointer-even
 }
 @media (max-width: 899px) { .beside { left: var(--ry); width: auto; z-index: 42; box-shadow: var(--shadow-pop); } }
 body.beside-open :is(.notes, .notes-page) { display: none; }
-/* a tab's "Read beside" button: shows with its × when you point at the tab */
-.tab .tab-beside { opacity: 0; }
-.tab:hover .tab-beside { opacity: .7; }
-.tab .tab-beside:hover { opacity: 1; }
+/* Swapped: the paper beside on the left, yours on the right (nothing is drawn again, only moved) */
+@media (min-width: 900px) {
+  body.reading.beside-open.beside-swapped :is(.reader-scroll, .reader-bar) { left: calc(var(--rx) + var(--bw) + var(--pane-gap)); right: var(--ry); }
+  body.reading.beside-open.beside-swapped .paper-rail { right: calc(var(--ry) + 6px); }
+  body.reading.beside-open.beside-swapped .guide-rail { right: calc(var(--ry) + 14px); }
+  body.beside-swapped .beside { right: auto; left: var(--rx); }
+}
+/* a paper's tab pulled out of the strip (reader/beside.js): held back, then free */
+.open-tabs .tab, .beside-tab { touch-action: none; -webkit-user-drag: none; }
+.open-tabs .tab.is-pulling, .beside-tab.is-pulling { z-index: 3; transition: none; cursor: grabbing; box-shadow: 0 8px 22px -10px rgb(0 0 0 / .5); }
+.open-tabs .tab.is-settling, .beside-tab.is-settling { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.open-tabs .tab.is-lifted, .beside-tab.is-lifted { opacity: .35; }
+.beside-tab { text-decoration: none; cursor: grab; }
 /* the paper beside, inside its frame: only the reader (no sidebar, no tab strip, no library box) */
 body.is-beside { --side-w: 0px; --pane-gap: 0px; }
 body.is-beside :is(.sidebar, .lib-ask, .lib-ask-view, .reader-tabs, .side-show) { display: none !important; }

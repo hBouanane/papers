@@ -282,3 +282,16 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: none; transiti
 .ask-line:not(.is-line) > :not(.ask-line-label) { animation: pane-in .3s ease-out; }
 @media (prefers-reduced-motion: reduce) { .ask-line { transition: none; } }
 .guide-ask input, .guide-ask input:focus, .guide-ask input:focus-visible { border: 0 !important; box-shadow: none !important; background: transparent !important; outline: none; }
+
+/* Words and Highlights (reader/panel.js): the list scrolls inside, the reader's rail beside it in place of a scrollbar,
+   and they're set in the app's type (the paper's serif is for the paper itself). */
+.pane.pane-list { position: relative; display: flex; padding: 0; overflow: hidden; }
+.pane.pane-list[hidden] { display: none; }
+.pane-list > .pane-scroll { flex: 1; min-width: 0; overflow-y: auto; padding: 16px 28px 24px 18px; scrollbar-width: none; }
+.pane-list > .pane-scroll::-webkit-scrollbar { display: none; }
+.pane-rail { position: absolute; top: 18px; bottom: 18px; right: 6px; }
+.pane-rail .rail-float { width: min(320px, calc(var(--panel-w, 420px) - 80px)); }
+.pane-rail .rail-label { display: none; }
+:is(.notes, .notes-page) :is(#reader-vocab, #notes-list) :is(.term-name, q, blockquote, .note-quote, .note-hl) { font-family: var(--ui); }
+:is(.notes, .notes-page) #reader-vocab .term-name { font-size: var(--t-md); font-weight: 600; color: var(--heading); }
+:is(.notes, .notes-page) :is(#reader-vocab q, #notes-list .note-quote) { font-size: var(--t-sm); line-height: 1.55; }

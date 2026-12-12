@@ -140,7 +140,10 @@ export function createViews(r, { notes, vocab, fitBar }) {
   const arrive = async (c, glideThere) => {
     await glideThere();
     if (r.cited !== c) return;
-    const target = scroller.querySelector(".hl-cited .hl-cite, mark.cite-mark");
+    // the mark may still be on its way (its page's text being drawn): wait for it a little
+    let target = null;
+    for (let t = 0; t < 30 && !(target = scroller.querySelector(".hl-cited .hl-cite, mark.cite-mark")); t++) await new Promise((ok) => setTimeout(ok, 60));
+    if (r.cited !== c) return;
     if (c.chip) await c.chip.land(target?.getBoundingClientRect());
     c.revealed = true;
     scroller.querySelectorAll(".is-waiting").forEach((x) => x.classList.remove("is-waiting"));
@@ -157,7 +160,7 @@ export function createViews(r, { notes, vocab, fitBar }) {
     styleMarks(c, [layer.closest(".page").querySelector(".hl-cited")].filter(Boolean));
     if (!c.found) {
       c.found = true;
-      setTimeout(() => arrive(c, () => r.pdf?.showPoint(at.page, at.y, { smooth: !!c.smooth, offset: offsetOf(c) })), 60);
+      if (!c.placed) setTimeout(() => arrive(c, () => r.pdf?.showPoint(at.page, at.y, { smooth: !!c.smooth, offset: offsetOf(c) })), 60);
     }
   };
   const showCited = (cited) => {
@@ -176,7 +179,17 @@ export function createViews(r, { notes, vocab, fitBar }) {
         if (layer.childElementCount) markCitedPage(Number(layer.closest(".page").dataset.pageNumber), layer);
       });
       // not drawn yet: glide to its page; it's marked (and the last bit of the way taken) when its text is ready
-      if (!cited.found && cited.page && cited.smooth) r.pdf?.showPoint(cited.page, 0, { smooth: true });
+      // Not drawn yet: where it is on its page is read from the page's text, and the paper glides straight there in
+      // one movement (it's marked as its page is drawn on the way). Only when that can't be read: to its page first.
+      if (!cited.found && cited.page && cited.smooth && r.pdf) {
+        const pdf = r.pdf;
+        pdf.locate(cited.page, cited.text).then((y) => {
+          if (r.cited !== cited || cited.found || r.pdf !== pdf) return;
+          cited.placed = y !== null;
+          if (y !== null) arrive(cited, () => pdf.showPoint(cited.page, y, { smooth: true, offset: offsetOf(cited) }));
+          else pdf.showPoint(cited.page, 0, { smooth: true });
+        });
+      }
     }
     setTimeout(() => {
       if (r.cited === cited && !cited.found) cited.chip?.drop();

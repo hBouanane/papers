@@ -4,6 +4,7 @@
 import { conversationView } from "../../chat/conversation.js";
 import { api, renderVocab, toast } from "../../core.js";
 import { tabDrag } from "./tab-drag.js";
+import { createRail } from "../../rail.js";
 
 const WIDTH_KEY = "papers.panelWidth";
 const MIN = 340;
@@ -116,11 +117,11 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
     doc?.then((d) => d.setFull(full("doc")));
   };
   // The notes button on the strip: your notes in a click while the panel is closed (when it's open, its Notes tab is there).
-  // (it opens your notes alone beside the paper, in a pane of their own with just their tab; again to put them away)
-  $("#toggle-notes-page").onclick = () => (out === "doc" ? putBack("doc", { show: false }) : takeOut("doc"));
+  // (it opens the panel on Notes, with the other tabs beside it: drag Notes out to read it in a pane of its own)
+  $("#toggle-notes-page").onclick = () => (out === "doc" ? showSide(side.hidden) : setOpen(true, "doc"));
   // Things sent to the notes: a passage of the paper ("To notes" on a selection), an answer from the chat.
   const toNotes = async (e) => {
-    if (out !== "doc" && !(isOpen() && selected() === "doc")) { if (isOpen()) setOpen(true, "doc"); else takeOut("doc"); }
+    if (out !== "doc" && !(isOpen() && selected() === "doc")) setOpen(true, "doc");
     const d = await notesDocument();
     if (e.type === "notes-add-quote") await d.addQuote(e.detail.text, e.detail.page);
     else await d.addMarkdown(e.detail.md, e.detail.label);
@@ -217,6 +218,21 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
     if (localStorage.getItem("papers.notesPage") === "open") { start = "doc"; localStorage.removeItem("papers.notesPage"); }
     if (start) takeOut(start);
   } catch { /* none out */ }
+
+  // ----- Words and Highlights: the reader's rail beside each list, in place of its scrollbar -----
+  // (a mark for each word, by its name; for each highlight or note, by its first words)
+  const lists = [["words", ".word", (el) => el.querySelector(".term-name, dt")?.textContent],
+    ["notes", ".note-item", (el) => (el.querySelector(".note-quote, .note-body, p")?.textContent || "").trim().slice(0, 60)]]
+    .map(([name, sel, label]) => {
+      const pane = paneOf(name), scroller = pane.querySelector(".pane-scroll");
+      const rail = createRail(pane.querySelector(".pane-rail"), scroller, {
+        items: () => [...scroller.querySelectorAll(sel)].map((el) => ({ el, label: (label(el) || "").replace(/\s+/g, " ").trim(), kind: "section" })),
+      });
+      new MutationObserver(() => { clearTimeout(rail.t); rail.t = setTimeout(() => rail.refresh(), 150); })
+        .observe(scroller, { childList: true, subtree: true });
+      return rail;
+    });
+  panel.querySelector(".panel-tabs").addEventListener("click", () => setTimeout(() => lists.forEach((l) => l.refresh()), 50));
 
   // ----- Words -----
   const renderWords = () => renderVocab($("#reader-vocab"), r.paper, { compact: true });

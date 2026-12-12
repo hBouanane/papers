@@ -29,7 +29,7 @@ export function liftChip(from, label) {
       if (gone || !to) { drop(); return Promise.resolve(); }
       el.classList.add("is-flying");
       Object.assign(el.style, { left: `${to.left - 4}px`, top: `${to.top - 3}px`, width: `${to.width + 8}px`, height: `${to.height + 6}px` });
-      return new Promise((done) => setTimeout(() => { done(); drop(); }, 460));
+      return new Promise((done) => setTimeout(() => { done(); drop(); }, 820));
     },
     drop,
   };

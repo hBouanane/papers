@@ -74,8 +74,10 @@ export const readerHtml = (p, id, language) => `
       </div>
       <div class="pane pane-ask" data-pane="ask" id="chat"></div>
       <div class="pane pane-doc" data-pane="doc" hidden><div class="notes-page-body" id="notes-page-doc"></div></div>
-      <div class="pane" data-pane="words" hidden><div id="reader-vocab" class="reader-vocab"></div></div>
-      <div class="pane pane-notes" data-pane="notes" hidden><div id="notes-list"></div></div>
+      <div class="pane pane-list" data-pane="words" hidden><div class="pane-scroll"><div id="reader-vocab" class="reader-vocab"></div></div>
+        <nav class="pane-rail" aria-label="The words"></nav></div>
+      <div class="pane pane-list pane-notes" data-pane="notes" hidden><div class="pane-scroll"><div id="notes-list"></div></div>
+        <nav class="pane-rail" aria-label="Your highlights"></nav></div>
     </aside>
     <!-- a second pane, between the paper and the panel: a tab dragged out of the panel (one at a time) -->
     <section class="notes-page" id="notes-page" aria-label="Beside the panel" hidden>
