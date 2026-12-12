@@ -14,6 +14,7 @@ import { setupHighlighter } from "./reader/highlighter.js";
 import { bindKeys } from "./reader/keys.js";
 import { readerHtml } from "./reader/layout.js";
 import { citeHandler } from "./reader/cite.js";
+import { setupBeside } from "./reader/beside.js";
 import { setupPanel } from "./reader/panel.js";
 import { setupProgress } from "./reader/progress.js";
 import { setupRoute } from "./reader/route.js";
@@ -90,6 +91,8 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   let guide = null;
   const panel = setupPanel(r, { notes, cite, allowPages, onLibraryChanged: (kind) => libraryChanged(kind), onScreen: () => guide?.shown() });
   if (panelOpen) panel.setOpen(true);
+  // another paper beside this one (a tab's "Read beside"); not inside the frame of one that is itself beside
+  const beside = document.body.classList.contains("is-beside") ? null : setupBeside(r, { closePanes: () => panel.makeWay() });
   // Asked about a part of a live figure: that part comes with the next question, in the Ask panel.
   try {
     const asked = JSON.parse(sessionStorage.getItem(`papers.ask.${id}`) || "null");
@@ -172,6 +175,7 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
     bar.cleanup();
     r.pdf?.close();
     panel.cleanup();
+    beside?.cleanup();
     vocab.cleanup();
     visited.set(id, { ...was, saved: r.saved }); // after the progress was saved, so this is where you really were
   };

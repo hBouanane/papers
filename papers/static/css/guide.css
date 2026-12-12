@@ -266,7 +266,7 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: none; transiti
 .ask-line { height: 50px; justify-content: center; transition: width .4s cubic-bezier(.2, .8, .2, 1), height .35s cubic-bezier(.2, .8, .2, 1),
   padding .35s, background .3s, border-color .3s, box-shadow .3s, opacity .3s; }
 /* An easy target while it's a line; only then (open, it would sit over the box and take its clicks). */
-.ask-line.is-line::before { content: ""; position: absolute; inset: -18px -28px; }
+.ask-line.is-line::before { content: ""; position: absolute; inset: -8px -10px; } /* a little room to catch it, no more */
 .ask-line-label { display: none; align-items: center; gap: 8px; white-space: nowrap; font: 600 13px var(--ui); color: var(--graphite); pointer-events: none; }
 .ask-line-label kbd { min-width: 20px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--sheet); text-align: center;
   font: 600 11px var(--ui); color: var(--pencil); }

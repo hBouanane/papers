@@ -4,6 +4,7 @@
 //   todayCard(s)            the Library's card;  bindToday(box)  makes its goal changeable
 //   todayRing(s)            a small ring for the reader's bar
 import { api, esc, toast } from "../core.js";
+import { icon } from "../icons.js";
 
 const FLAME = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
   stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4 0 7-2.7 7-6.6 0-3.1-1.7-5.2-3.3-6.8.1 1.6-.6 3-1.9 3.6.3-3.2-1.4-6.4-4.3-8.2.3 2.6-.8
@@ -72,8 +73,22 @@ export function bindToday(box, redraw) {
   });
 }
 
-export function todayRing(s) {
-  if (!s?.goal) return "";
-  return `<span class="bar-today${s.met_today ? " is-met" : ""}" title="${s.today} of ${s.goal} minutes today${s.streak ? ` · ${s.streak}-day streak` : ""}">
-    ${ring(s.today, s.goal, 22, 3)}${s.streak ? `<span class="num">${s.streak}</span>` : ""}</span>`;
+// Minutes as people say them: "12 min", "1 h 5 min".
+export const spoken = (min) => (min < 60 ? `${Math.max(0, Math.round(min))} min` : `${Math.floor(min / 60)} h${Math.round(min % 60) ? ` ${Math.round(min % 60)} min` : ""}`);
+
+// Reading time, in the reader's bar: a clock and today's minutes (apart from how much of the paper you've read, which
+// sits beside it as "% read"). Open it for today against your goal, your streak, this paper and all your reading.
+export function todayRing(s, paperMinutes = 0) {
+  if (!s) return "";
+  const row = (label, value, extra = "") => `<div class="bar-time-row"><span>${label}</span><strong class="num">${value}</strong>${extra}</div>`;
+  return `<details class="menu bar-time${s.met_today ? " is-met" : ""}">
+    <summary class="bar-time-btn" title="Reading time" aria-label="Reading time: ${s.today} minutes today">${icon("clock", 15)}<span class="num">${spoken(s.today)}</span></summary>
+    <div class="menu-list sheet bar-time-list">
+      <p class="bar-time-head">Reading time</p>
+      ${row("Today", s.goal ? `${s.today} of ${s.goal} min` : spoken(s.today), s.goal ? ring(s.today, s.goal, 18, 3) : "")}
+      ${s.goal ? row("Days in a row", s.streak ? `${s.streak}` : "0", s.streak ? icon("flame", 14) : "") : ""}
+      ${row("This paper", spoken(paperMinutes))}
+      ${row("All your reading", spoken(s.total || 0))}
+      <p class="bar-time-note">Only time you're really reading counts.</p>
+    </div></details>`;
 }

@@ -82,6 +82,8 @@ export function initShell() {
     if (add) openPaperFinder(add, { openIds: tabs.map((t) => t.id) });
     const x = e.target.closest("[data-tab-close]");
     if (x) { e.preventDefault(); closeTab(Number(x.dataset.tabClose)); }
+    const beside = e.target.closest("[data-tab-beside]"); // that paper beside the one you're reading (reader/beside.js)
+    if (beside) { e.preventDefault(); e.stopPropagation(); dispatchEvent(new CustomEvent("read-beside", { detail: { id: Number(beside.dataset.tabBeside) } })); }
   });
   // Ctrl K (⌘K on a Mac), anywhere, even while typing: the search.
   addEventListener("keydown", (e) => {
@@ -208,6 +210,7 @@ export function drawTabs() {
   const on = (here.match(/^\/papers\/(\d+)/) || [])[1];
   document.querySelectorAll("[data-open-tabs]").forEach((box) => { box.innerHTML = tabs.map((t) => `<a class="tab${String(t.id) === on ? " active" : ""}" href="/papers/${t.id}/read" title="${esc(t.title)}">
       ${icon("document", 14)}<span>${esc(t.title)}</span>
+      ${on && String(t.id) !== on ? `<button type="button" class="tab-x tab-beside" data-tab-beside="${t.id}" title="Read beside this paper" aria-label="Read ${esc(t.title)} beside this paper">${icon("columns", 13)}</button>` : ""}
       <button type="button" class="tab-x" data-tab-close="${t.id}" title="Close" aria-label="Close ${esc(t.title)}">${icon("close", 13)}</button></a>`).join(""); });
 }
 

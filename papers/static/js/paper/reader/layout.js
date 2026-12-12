@@ -18,8 +18,8 @@ export const readerHtml = (p, id, language) => `
         <button type="button" class="reader-tab-add" title="Open another paper" aria-label="Open another paper" aria-haspopup="dialog">${icon("plus", 16)}</button>
         <button class="tool-btn reader-notes-btn" id="toggle-notes-page" title="Your notes (a page beside the paper)" aria-label="Your notes">${icon("note", 17)}</button>
         <button class="tool-btn reader-panel-btn" id="toggle-notes" title="Ask, words and notes (n)" aria-label="Ask, words and notes">${icon("panel", 18)}</button></div>
-      <button type="button" class="tools-handle" id="tools-handle" title="Point here for the tools; click to keep them shown"
-        aria-label="Keep the tools shown"><span aria-hidden="true"></span></button>
+      <button type="button" class="tools-handle" id="tools-handle" title="The tools: point here a moment to see them"
+        aria-label="Show the tools"><span aria-hidden="true"></span></button>
       <div class="reader-bar-inner">
         <div class="segmented small" role="group" aria-label="View" id="views">
           ${p.has_pdf ? `<button data-view="pdf">Original</button>` : ""}${p.text && (!p.has_pdf || textViewOn()) ? `<button data-view="text">Text</button>` : ""}<button data-view="guide" title="The in-depth guide: the whole paper explained">Guide</button></div>
@@ -37,10 +37,10 @@ export const readerHtml = (p, id, language) => `
           <input id="page-at" class="page-at num" inputmode="numeric" aria-label="Page"><span class="page-of num" id="page-of"></span>
           <button class="tool-btn" data-page-step="1" title="Next page" aria-label="Next page">${icon("right", 16)}</button></div>
         <span class="bar-gap"></span>
+        <span class="reader-pct num" id="pct" title="How much of the paper you've actually read. Fast scrolling and jumps don't count."></span>
         <span id="today-ring"></span>
-        <span class="reader-pct num" id="pct" title="How much you've actually read. Fast scrolling and jumps don't count."></span>
-        <button type="button" class="tool-btn" id="tools-hide" title="Hide the tools (point at the line under the tabs to see them)"
-          aria-label="Hide the tools">${icon("up", 16)}</button>
+        <button type="button" class="tool-btn tools-pin" id="tools-pin" aria-pressed="true" title="Unpin the tools: they hide until you point at the line under the tabs"
+          aria-label="Pin the tools">${icon("pin", 16)}</button>
         <details class="menu bar-more" id="bar-more"><summary class="tool-btn" title="More tools" aria-label="More tools">${icon("more", 17)}</summary>
           <div class="menu-list sheet bar-more-list" id="bar-more-list">
             <a class="bar-more-link" href="/papers/${id}">${icon("info", 15)} The paper's page</a>

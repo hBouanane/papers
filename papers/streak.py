@@ -54,4 +54,4 @@ def summary(today: date | None = None) -> dict:
     week = [{"day": (today - timedelta(days=i)).isoformat(), "minutes": minutes(today - timedelta(days=i)),
              "met": met(today - timedelta(days=i))} for i in range(6, -1, -1)]
     return {"goal": target, "today": minutes(today), "met_today": met(today), "streak": streak, "best": max(best, streak),
-            "week": week, "goals": GOALS}
+            "week": week, "goals": GOALS, "total": round(sum(days.values()) / 60)}  # total: minutes read, all days

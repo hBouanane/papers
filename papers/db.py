@@ -117,7 +117,7 @@ NEW_COLUMNS = {"refs": "text", "read_slices": "text", "mirror_path": "text", "ar
                "review_step": "integer default 0", "review_due": "text",
                "notes": "text default ''", "notes_mirror": "text", "glossary": "text",
                "made_by": "text", "notes_doc": "text default ''",
-               "notes_comments": "text default ''"}  # made_by: which model wrote the key points, words and questions ({skim: {model, provider}, ...})
+               "notes_comments": "text default ''", "read_seconds": "integer default 0"}  # read_seconds: real reading time on it  # made_by: which model wrote the key points, words and questions ({skim: {model, provider}, ...})
 JSON_FIELDS = ("skim", "quiz", "refs", "glossary", "made_by")
 
 

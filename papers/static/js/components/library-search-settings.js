@@ -26,7 +26,7 @@ export async function drawLibrarySearch(box, onSaved = () => {}) {
   const state = !s.meaning ? `<strong>Keywords only.</strong> ${progress}.`
     : s.meaning === "local" && !local.ready ? `<strong>Not ready:</strong> needs one install (below).`
       : needsKey ? `<strong>Not ready:</strong> ${esc(chosen.name.split(" (")[0])} needs its API key. Paste it below.`
-        : `<strong>Set up${s.chosen ? "" : " (the default)"}:</strong> ${esc(nice(s.model))} through ${esc(chosen.name)}. ${progress}.`;
+        : `<span class="ai-ok">Ready${s.chosen ? "" : " · the default"}</span> ${esc(nice(s.model))} through ${esc(chosen.name)}. ${progress}.`;
   box.innerHTML = `
     <div class="ai-state ${!s.meaning || (chosen?.ready && (s.meaning !== "local" || local.ready)) ? "ready" : "todo"}">${state}</div>
     ${s.error && !needsKey ? `<p class="error">${esc(s.error)}</p>` : ""}

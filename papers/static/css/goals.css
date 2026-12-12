@@ -249,11 +249,15 @@ label.rm-row { cursor: pointer; }
 /* The road behind the Goals page: a floor seen from above and to the side, papers lying on it along a dashed
    road with the three stages marked. Papers hover a little, each on its own beat; the dashes travel up the road.
    While a search runs everything lifts and the road runs faster. */
-.road-backdrop { perspective: 1600px; perspective-origin: 70% 30%;
+/* (it fades in as a whole: fading the plane itself would flatten it, the 3D only coming back when the fade ended, so
+   the stage numbers would jump from lying on the road to standing up) */
+.road-backdrop { perspective: 1600px; perspective-origin: 70% 30%; animation: road-fade 1.1s ease backwards;
   -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000 62%); mask-image: linear-gradient(90deg, transparent 40%, #000 62%); }
 .road-plane { position: absolute; right: max(-3vw, calc((100vw - 1120px) / 2 - 170px)); top: -100px; width: min(470px, 36vw); aspect-ratio: 50 / 100;
   transform: rotateX(57deg) rotateZ(30deg); transform-style: preserve-3d;
-  animation: glide-in-right 1.1s cubic-bezier(.2, .8, .2, 1) backwards; }
+  animation: road-glide 1.1s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes road-fade { from { opacity: 0; } }
+@keyframes road-glide { from { translate: 90px 0; } }
 .road-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .road-line path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 .road-bed { stroke: color-mix(in srgb, var(--ink) 16%, transparent); stroke-width: 34px; }

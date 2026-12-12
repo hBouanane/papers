@@ -72,6 +72,7 @@ if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash
 document.addEventListener("click", (e) => {
   const a = e.target.closest?.("a[href]");
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (a.contains(e.target.closest("button"))) { e.preventDefault(); return; } // a button on a link (a tab's ×, "Read beside") does its own thing
   if (a.target && a.target !== "_self" || a.hasAttribute("download")) return;
   const url = new URL(a.href, location.href);
   if (url.origin !== location.origin || !routes.some(([re]) => re.test(url.pathname))) return;
@@ -83,6 +84,8 @@ document.addEventListener("click", (e) => {
 try { new EventSource("/api/app/presence"); } catch { /* an old browser: Papers just keeps running */ }
 window.addEventListener("popstate", render);
 window.addEventListener("route", render);
+// A paper read beside another (reader/beside.js) is this app in a frame: just the reader, no sidebar, no tabs.
+if (new URLSearchParams(location.search).has("beside")) document.body.classList.add("is-beside");
 initShell();
 initAskBar();
 render();

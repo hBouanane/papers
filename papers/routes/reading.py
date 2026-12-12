@@ -49,6 +49,7 @@ def save_progress(paper_id: int, body: ProgressIn):
         position=min(max(body.position, 0.0), 1.0),
         progress=progress,
         read_slices="".join(bits),
+        read_seconds=(paper.get("read_seconds") or 0) + max(0, min(int(body.seconds or 0), 600)),  # this paper's reading time
         status="read" if paper["status"] == "read" else "reading",
     )
 

@@ -317,13 +317,37 @@ body.notes-open .reader-route { display: none; }
   background: none; cursor: pointer; }
 .tools-handle span { width: 44px; height: 4px; border-radius: 999px; background: var(--line); transition: width .15s, background .15s; }
 .tools-handle:hover span { width: 72px; background: var(--pencil); }
-.reader-bar.is-auto #tools-hide { display: none; }
-.reader-bar.is-auto .reader-bar-inner { position: absolute; top: 54px; left: 0; right: 0; z-index: 2; background: var(--desk);
-  border-bottom: 1px solid var(--line-soft); box-shadow: 0 8px 18px -14px rgb(0 0 0 / .3); opacity: 0; transform: translateY(-6px);
-  pointer-events: none; transition: opacity .16s ease .15s, transform .16s ease .15s; }
-.reader-bar.is-auto .tools-handle:hover + .reader-bar-inner, .reader-bar.is-auto .reader-bar-inner:hover,
-.reader-bar.is-auto .reader-bar-inner:focus-within, .reader-bar.is-auto .reader-bar-inner:has(details[open]),
-.reader-bar.is-auto .reader-bar-inner:has([aria-pressed="true"].hl-tool-btn) { opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
+/* Unpinned (bar.js): the row waits behind the line, then shows (is-peek) in exactly its pinned place and size, over
+   the top of the paper; the pin at its end pins it. */
+.reader-bar.is-auto .reader-bar-inner { position: absolute; left: 0; right: 0; z-index: 2; background: var(--desk);
+  box-shadow: 0 10px 22px -16px rgb(0 0 0 / .45); opacity: 0; transform: translateY(-4px); pointer-events: none;
+  transition: opacity .16s ease, transform .2s cubic-bezier(.2, .8, .2, 1); }
+.reader-bar.is-auto.is-peek .reader-bar-inner, .reader-bar.is-auto .reader-bar-inner:has(details[open]),
+.reader-bar.is-auto .reader-bar-inner:has([aria-pressed="true"].hl-tool-btn) { opacity: 1; transform: none; pointer-events: auto; }
+.tools-pin[aria-pressed="true"] { color: var(--heading); }
+.tools-pin[aria-pressed="false"] svg { transform: rotate(45deg); transition: transform .2s ease; }
+/* how much you've read, then (after a thin line) your reading time: two different things, kept apart */
+.reader-bar-inner > #today-ring:not(:empty)::before { content: ""; width: 1px; height: 16px; margin: 0 6px 0 2px; background: var(--line); }
+.bar-time { margin: 0; }
+.bar-time-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 8px; border-radius: var(--r-pill); color: var(--graphite);
+  font: 500 var(--t-sm) var(--ui); cursor: pointer; list-style: none; }
+.bar-time-btn::-webkit-details-marker { display: none; }
+.bar-time-btn:hover, .bar-time[open] > .bar-time-btn { background: var(--raised); color: var(--heading); }
+.bar-time.is-met .bar-time-btn svg { color: var(--ink); }
+.bar-time-list { right: 0; left: auto; min-width: 240px; padding: 10px 12px; }
+.bar-time-head { margin: 0 0 6px; font: 600 var(--t-xs) var(--ui); color: var(--pencil); letter-spacing: .02em; }
+.bar-time-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font: 400 var(--t-sm) var(--ui); color: var(--graphite); }
+.bar-time-row > span { flex: 1; }
+.bar-time-row > strong { font-weight: 600; color: var(--heading); }
+.bar-time-row > svg { flex: none; color: var(--ink); }
+.bar-time-note { margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--line-soft); font: 400 var(--t-xs) var(--ui); color: var(--pencil); }
+/* tools that moved into ⋯ for lack of room (bar.js): rows at the top of the menu */
+.bar-more-moved { display: grid; gap: 2px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--line-soft); }
+.bar-more-moved > * { display: flex; align-items: center; min-height: 34px; padding: 0 6px; margin: 0; }
+.bar-more-moved .jump-wrap .jump { max-width: none; flex: 1; }
+.bar-more-moved .bar-time { width: 100%; }
+.bar-more-moved .bar-time > summary { display: none; }
+.bar-more-moved .bar-time-list { position: static; min-width: 0; padding: 4px 2px; box-shadow: none; background: none; }
 .tool-btn.zoom-value { height: var(--icon-btn); padding: 0 8px; border: 0; border-radius: var(--r-pill); background: none; color: var(--graphite);
   font: 500 var(--t-sm) var(--ui); cursor: pointer; }
 .tool-btn.zoom-value:hover { background: var(--raised); color: var(--heading); }
@@ -335,9 +359,7 @@ body.notes-open .reader-route { display: none; }
 /* A narrow paper pane (the notes page and the panel open beside it): the bar measures itself and drops what it can
    spare, the reading figure first, then the goal ring (bar.js moves the zoom and "Go to…" into the ⋯ menu). */
 .reader-bar-inner { container-type: inline-size; }
-@container (max-width: 520px) { #pct { display: none; } }
-@container (max-width: 480px) { .page-of { display: none; } .reader-bar-inner > #views { margin-right: 0; } }
-@container (max-width: 440px) { #today-ring, #tools-hide { display: none; } }
+@container (max-width: 480px) { .reader-bar-inner > #views { margin-right: 0; } }
 
 /* A section a citation led to (reader/cite.js): its heading lights up in ink, then fades */
 
@@ -364,3 +386,17 @@ mark.cite-mark.is-section, .article-body .is-flash.is-section { background-image
   border-radius: 6px; outline: 1.5px solid color-mix(in srgb, var(--ink) 62%, transparent); outline-offset: 2px;
   animation: section-in .42s cubic-bezier(.2, .8, .2, 1) both, cite-ripple 1.2s ease-out .25s 1; }
 @keyframes section-in { from { opacity: 0; transform: scale(.97); } }
+.bar-more-moved > #today-ring, .bar-more-moved > #pct { display: block; height: auto; padding: 4px 6px; }
+.bar-more-moved > #pct { font: 500 var(--t-sm) var(--ui); color: var(--graphite); }
+.bar-more-moved .bar-time-head { display: none; }
+
+/* ---------- Away (reader/progress.js): the page softens and asks if you're still there ---------- */
+body.reader-away :is(.reader-scroll, .guide-scroll, .reader-bar, .notes, .notes-page, .paper-rail) { filter: blur(6px) saturate(.8); transition: filter .4s ease; }
+body.reading :is(.reader-scroll, .guide-scroll, .reader-bar, .notes, .notes-page, .paper-rail) { transition: filter .3s ease; }
+.reader-away-card { position: fixed; z-index: 400; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px));
+  padding: 22px 22px 18px; border-radius: var(--r-xl, 16px); background: var(--sheet); box-shadow: var(--shadow-pop); text-align: center;
+  animation: away-in .3s cubic-bezier(.2, .8, .2, 1); }
+.reader-away-card.is-going { opacity: 0; transform: translate(-50%, -46%); transition: opacity .22s ease, transform .22s ease; }
+.reader-away-title { margin: 0 0 6px; font: 600 var(--t-lg, 18px) var(--ui); color: var(--heading); }
+.reader-away-text { margin: 0 0 16px; font: 400 var(--t-sm) / 1.5 var(--ui); color: var(--pencil); }
+@keyframes away-in { from { opacity: 0; transform: translate(-50%, -44%); } }

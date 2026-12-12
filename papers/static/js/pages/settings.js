@@ -43,6 +43,8 @@ function aboutProvider(p, s) {
 const bytes = (n) => n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e9 ? `${(n / 1e6).toFixed(1)} MB` : `${(n / 1e9).toFixed(2)} GB`;
 // The reader's view switch shows Original and Guide; the Text view only when it's switched on here.
 const textViewOn = () => { try { return localStorage.getItem("papers.textView") === "on"; } catch { return false; } };
+// Reading time counts only while you're really there; you can turn it off (what you've read still counts).
+const countTimeOn = () => { try { return localStorage.getItem("papers.countTime") !== "off"; } catch { return true; } };
 // An on/off switch with its explanation under it.
 const toggle = (id, on, title, text) => `<label class="switch-row" for="${id}">
     <span class="switch-text"><strong>${title}</strong><span class="hint">${text}</span></span>
@@ -57,6 +59,8 @@ export async function settingsPage(stale) {
   app.innerHTML = `<div class="container page narrow settings-page">
     <div class="page-head"><h1 class="page-title">Settings</h1></div>
     <p class="tip">Changes are saved as you make them.</p>
+    <nav class="set-nav" aria-label="Sections">${[["name-form", "You"], ["ai-form", "AI"], ["parts-form", "For each paper"], ["features-form", "What the AI can do"],
+      ["search-form", "Finding papers"], ["storage-form", "Storage"]].map(([id, label]) => `<button type="button" data-to="${id}">${label}</button>`).join("")}</nav>
     <form class="sheet form" id="name-form">
       ${head("You")}
       <div class="set-row"><label for="name">Name</label>
@@ -66,6 +70,7 @@ export async function settingsPage(stale) {
       <div class="set-row"><label for="daily-goal">Daily reading</label>
         <div><select id="daily-goal">${[0, 10, 15, 20, 30, 45, 60].map((g) => `<option value="${g}" ${g === (s.daily_goal ?? 20) ? "selected" : ""}>${g ? `${g} minutes a day` : "No goal"}</option>`).join("")}</select>
           <p class="hint">Keeps a streak of the days you reach it.</p></div></div>
+      ${toggle("count-time", countTimeOn(), "Count my reading time", "Only while you're really reading: after two quiet minutes the reader asks if you're still there, and nothing counts until you are. Off: no time, no daily goal; the parts you read still count.")}
       ${toggle("text-view", textViewOn(), "The Text view in the reader", "Besides Original and Guide: the paper's text set like a book, at the size you like. A paper without its PDF always has it.")}
     </form>
     <form class="sheet form" id="ai-form">
@@ -73,10 +78,10 @@ export async function settingsPage(stale) {
       <p class="hint">Two jobs, each set up the same way: which model writes the answers, and which finds passages by meaning.</p>
       <h3 class="ai-sub">Writes answers</h3>
       <div class="ai-state" id="ai-state"></div>
-      <label for="ai-provider">Provider</label>
+      <div class="set-row"><label for="ai-provider">Provider</label><div>
       <select id="ai-provider">${AI_GROUPS.map(([group, label]) => `<optgroup label="${label}">${s.providers.filter((p) => p.group === group)
         .map((p) => `<option value="${p.id}" ${p.id === s.ai_provider ? "selected" : ""}>${esc(p.name)}${s.keys_saved?.[p.id] ? " · key saved" : ""}</option>`).join("")}</optgroup>`).join("")}</select>
-      <p class="hint" id="ai-about"></p>
+      <p class="hint" id="ai-about"></p></div></div>
       <div class="ai-field" id="ai-base-slot"></div>
       <div class="ai-field" id="ai-key-field">
         <label for="ai-key" id="ai-key-label">API key</label>
@@ -84,9 +89,9 @@ export async function settingsPage(stale) {
           spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
         <p class="hint" id="ai-key-where"></p>
       </div>
-      <label for="ai-model">Model</label>
+      <div class="set-row"><label for="ai-model">Model</label>
       <div class="model-row"><input id="ai-model" list="ai-models" value="${esc(s.ai_model)}">
-        <button type="button" class="button secondary small" id="list-models">List models</button></div>
+        <button type="button" class="button secondary small" id="list-models">List models</button></div></div>
       <datalist id="ai-models"></datalist>
       <details class="advanced"><summary>More options</summary>
         <div id="ai-base-home"><div class="ai-field" id="ai-base-field">
@@ -94,13 +99,13 @@ export async function settingsPage(stale) {
           <input id="ai-base" value="${esc(s.ai_base_url)}" placeholder="https://…/v1">
           <p class="hint" id="ai-base-hint">Filled in for the provider you picked. Change it only for another server or port.</p>
         </div></div>
-        <label for="ai-context">How much of a paper to send</label>
+        <div class="set-row"><label for="ai-context">How much of a paper</label><div>
         <select id="ai-context">
           <option value="full" ${s.ai_context === "full" ? "selected" : ""}>The whole paper (large models)</option>
           <option value="32k" ${s.ai_context === "32k" ? "selected" : ""}>About 32k tokens (most local models)</option>
           <option value="8k" ${s.ai_context === "8k" ? "selected" : ""}>About 8k tokens (small local models)</option>
         </select>
-        <p class="hint">Models with a small memory can't read a whole paper at once; they get its beginning.</p>
+        <p class="hint">Models with a small memory can't read a whole paper at once; they get its beginning.</p></div></div>
       </details>
       <div class="check-row"><button type="button" class="button secondary small" id="ai-test">Check it works</button>
         <p id="ai-status" class="hint" role="status"></p></div>
@@ -177,9 +182,18 @@ export async function settingsPage(stale) {
     await api("/settings/parts", { method: "PUT", json: { parts: { [b.dataset.part]: b.dataset.mode } } });
     saved("#parts-form");
   });
+  // the sections, from the row at the top: a glide to each
+  q(".set-nav").onclick = (e) => {
+    const b = e.target.closest("[data-to]");
+    if (b) q(`#${b.dataset.to}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   q("#name").onchange = async (e) => {
     await api("/settings", { method: "PUT", json: { name: e.target.value } });
     saved("#name-form");
+  };
+  q("#count-time").onchange = (e) => {
+    try { localStorage.setItem("papers.countTime", e.target.checked ? "" : "off"); } catch { /* this visit */ }
+    saved("#name-form", e.target.checked ? "Reading time counts" : "Reading time isn't counted");
   };
   q("#text-view").onchange = (e) => {
     try { localStorage.setItem("papers.textView", e.target.checked ? "on" : ""); } catch { /* this visit */ }
@@ -209,7 +223,7 @@ export async function settingsPage(stale) {
       : p.key && !ai.keys_saved?.[p.id] ? "paste an API key" : !ai.ai_model ? "choose a model" : "finish setting it up";
     q("#ai-state").className = `ai-state ${ai.ai_ready ? "ready" : "todo"}`;
     q("#ai-state").innerHTML = ai.ai_ready
-      ? `<strong>Set up:</strong> ${esc(ai.ai_model || "the default model")} through ${esc(p.name)}.`
+      ? `<span class="ai-ok">Ready</span> ${esc(ai.ai_model || "The default model")} through ${esc(p.name)}.`
       : `<strong>Not ready:</strong> ${missing}.`;
     showCan();
   };

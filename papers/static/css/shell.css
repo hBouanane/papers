@@ -174,7 +174,8 @@ body.reading .reader-bar-inner, body.reading .reader-bar.is-auto .tools-handle {
   border-width: 0 1px; border-radius: var(--pane-r) var(--pane-r) 0 0; }
 body.reading .reader-bar:not(.is-auto) .reader-bar-inner { border-bottom: 1px solid var(--line-soft); }
 body.reading .reader-bar.is-auto .tools-handle { height: 12px; border-bottom: 1px solid var(--line-soft); }
-body.reading .reader-bar.is-auto .reader-bar-inner { top: 52px; border-radius: 0; }
+/* unpinned, the row shows over the line, in its pinned place and with its pinned corners */
+body.reading .reader-bar.is-auto .reader-bar-inner { top: 40px; border-radius: var(--pane-r) var(--pane-r) 0 0; border-bottom: 1px solid var(--line-soft); }
 /* the buttons on the strip (back, +, notes, panel) light up in the tabs' grey, not the page's */
 body.reading .reader-tabs :is(.tool-btn, .reader-tab-add):is(:hover, .is-on) { background: var(--tab-idle); color: var(--heading); }
 /* fixed to the window like the bar (inside the page sheet, its offsets would count from the sheet, not the window) */
@@ -267,7 +268,10 @@ body.lib-ask-docked .shell-main { margin-right: calc(var(--lib-ask-w) + 2 * var(
 @media (prefers-reduced-motion: reduce) { .sidebar, .tab { transition: none; } }
 
 /* The pictures behind Goals, Recall and the Map: very faint, so the page stays calm and the text clear */
-.recall-backdrop, .road-backdrop { opacity: .2; }
+.recall-backdrop, .road-backdrop { opacity: .2; transition: opacity .45s ease; }
+/* while Recall searches, the papers behind come forward so their search is seen (and fade back with the results) */
+.recall-backdrop.searching { opacity: .75; }
+.recall-page:has(~ .recall-backdrop.searching) .sheet, body:has(.recall-backdrop.searching) .recall-page > .sheet { background: color-mix(in srgb, var(--sheet) 82%, transparent); }
 .map-backdrop { opacity: .18 !important; }
 .recall-backdrop { inset: 56px var(--pane-gap) 0 calc(var(--side-w) + var(--pane-gap)); }
 
@@ -289,3 +293,39 @@ body.reading :is(.notes, .notes-page) .panel-tabs [role=tab].is-lifted { opacity
 /* a pane's full view hides the other one */
 body.reading.chat-full .notes-page { visibility: hidden; }
 body.reading.notes-full .notes-page .pane-ask .composer { left: 50%; right: auto; width: min(720px, calc(100% - 48px)); transform: translateX(-50%); }
+.recall-extras { transition: opacity .35s ease; }
+body:has(.recall-backdrop.searching) .recall-extras { opacity: .12; pointer-events: none; }
+
+/* ---------- Two papers side by side (reader/beside.js) ----------
+   The second paper takes the right half, in a pane like the panel (its tab on the frame, joined to its sheet). */
+.beside { position: fixed; z-index: 16; top: var(--ry); right: var(--ry); bottom: var(--ry); width: var(--bw, 50vw); display: flex; flex-direction: column;
+  animation: pane-in .25s ease-out; }
+.beside-head { flex: none; display: flex; align-items: flex-end; justify-content: space-between; height: 40px; padding: 0 2px; }
+.beside-head .panel-tabs { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; align-self: stretch; padding: 0 10px; }
+.beside-tab { position: relative; display: inline-flex; align-items: center; gap: 8px; max-width: min(320px, 100%); height: 36px; padding: 0 14px;
+  border-radius: var(--r-md) var(--r-md) 0 0; background: var(--pane); color: var(--heading); font: 500 var(--t-sm) var(--ui); }
+.beside-tab > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.beside-tab::before, .beside-tab::after { content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; pointer-events: none; }
+.beside-tab::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--pane) 10px); }
+.beside-tab::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--pane) 10px); }
+.beside-head .panel-head-tools { align-self: center; display: flex; gap: 2px; }
+.beside-head .icon-button:hover { background: var(--tab-idle); }
+.beside-frame { flex: 1; min-height: 0; width: 100%; border: 1px solid var(--pane-edge); border-top-color: transparent; border-radius: var(--pane-r); background: var(--pane); }
+@media (min-width: 900px) {
+  body.reading.beside-open { --bw: calc((var(--avail) - var(--pane-gap)) / 2); }
+  body.reading.beside-open :is(.reader-scroll, .reader-bar) { right: calc(var(--ry) + var(--bw) + var(--pane-gap)); }
+  body.reading.beside-open .paper-rail { right: calc(var(--ry) + var(--bw) + var(--pane-gap) + 6px); }
+  body.reading.beside-open .guide-rail { right: calc(var(--ry) + var(--bw) + var(--pane-gap) + 14px); }
+}
+@media (max-width: 899px) { .beside { left: var(--ry); width: auto; z-index: 42; box-shadow: var(--shadow-pop); } }
+body.beside-open :is(.notes, .notes-page) { display: none; }
+/* a tab's "Read beside" button: shows with its × when you point at the tab */
+.tab .tab-beside { opacity: 0; }
+.tab:hover .tab-beside { opacity: .7; }
+.tab .tab-beside:hover { opacity: 1; }
+/* the paper beside, inside its frame: only the reader (no sidebar, no tab strip, no library box) */
+body.is-beside { --side-w: 0px; --pane-gap: 0px; }
+body.is-beside :is(.sidebar, .lib-ask, .lib-ask-view, .reader-tabs, .side-show) { display: none !important; }
+body.is-beside.reading .reader-bar-inner { border-radius: 0; }
+body.is-beside.reading .reader-scroll { border-radius: 0 0 var(--pane-r) var(--pane-r); border: 0; }
+body.is-beside.reading .reader-bar.is-auto .reader-bar-inner { top: 12px; }
