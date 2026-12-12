@@ -58,8 +58,12 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   if (parts?.find((x) => x.id === "guide")?.mode === "hidden") app.querySelector('[data-view="guide"]')?.remove(); // Settings: no guide
 
   // The original PDF is the default; small screens get the reflowed text when there is some.
-  const firstView = p.has_pdf && (innerWidth >= 700 || !p.text) ? "pdf" : "text";
-  const r = readerState({ id, paper: p, language, view: before?.view === "text" && p.text ? "text" : firstView });
+  // The Text view only when it's switched on in Settings (or there's no PDF); then small screens start in it.
+  let textOn = false;
+  try { textOn = localStorage.getItem("papers.textView") === "on"; } catch { /* off */ }
+  const textView = !!p.text && (!p.has_pdf || textOn);
+  const firstView = p.has_pdf && (innerWidth >= 700 || !textView) ? "pdf" : "text";
+  const r = readerState({ id, paper: p, language, view: before?.view === "text" && textView ? "text" : firstView });
   const bar = setupBar(r);
   setupRoute(r);
   // A scan is pictures of pages: it can be read, but there are no words to select, highlight or explain.

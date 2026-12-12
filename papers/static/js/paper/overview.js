@@ -111,7 +111,8 @@ export async function paperPage(id, stale, tab = "overview") {
       else renderVocab(box, p);
     } else if (key === "notes") {
       box.innerHTML = `<div id="overview-doc"></div><h2 class="notes-list-head">Highlights</h2><div id="overview-notes"></div>`;
-      import("../components/notes-doc.js").then(({ notesDoc }) => notesDoc(box.querySelector("#overview-doc"), id));
+      import("../components/notes-doc.js").then(({ notesDoc }) => notesDoc(box.querySelector("#overview-doc"), id, {
+        onJump: (n) => { try { sessionStorage.setItem(`papers.page.${id}`, String(n)); } catch { /* where you stopped */ } go(`/papers/${id}/read`); } }));
       const store = noteStore(id);
       bindNotesList(box.querySelector("#overview-notes"), store, {
         here: () => ({ position: p.position || 0 }),
@@ -300,7 +301,7 @@ function renderStory(box, p, settings, s, redo, abstractFold) {
   if (spot && steps.length >= 2 && steps.length <= 8 && arrows === steps.length - 1 && !/subgraph/.test(code)) {
     spot.classList.add("ov-steps");
     spot.innerHTML = steps.map((t, i) => `<span class="ov-step" style="--i:${i}"><span class="num">${i + 1}</span>${esc(t)}</span>`)
-      .join(`<span class="ov-arrow" aria-hidden="true">→</span>`);
+      .join(`<span class="ov-arrow" aria-hidden="true">${icon("arrow", 14)}</span>`);
   } else if (spot) import("../chat/render.js").then(async ({ renderAnswer, drawVisuals }) => {
     spot.innerHTML = renderAnswer("```diagram\n" + code + "\n```");
     await drawVisuals(spot).catch(() => {});

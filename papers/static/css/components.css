@@ -1,6 +1,11 @@
 /* Pieces used on several screens: controls, cards, menus, chips and bars, paper covers, notes and highlights,
    vocabulary, answers, and the widgets in js/components/. */
 
+/* Small marks drawn by CSS (a tick, plus, minus, undo): Lucide's own shapes as masks in the text's colour, never a
+   typed character. Use: content: ""; background: currentColor; -webkit-mask: var(--i-check) center / contain no-repeat. */
+:root { --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); --i-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M12 5v14'/%3E%3C/svg%3E"); --i-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); --i-undo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E"); }
+.combo-list li.chosen::after { content: ""; width: 14px; height: 14px; margin-left: auto; background: var(--ink); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+
 /* ---------- Buttons: one shape (round-ended), three kinds, two heights ---------- */
 /* Primary (ink), secondary (a soft grey fill, no border), quiet (text until you point at it). */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); height: var(--control-h); padding: 0 14px;
@@ -267,7 +272,6 @@ a:hover .cover-wrap .cover-sheet { transform: rotate(9deg) translate(12px, 0); }
 .combo-list li { display: flex; align-items: baseline; gap: 12px; padding: 8px 10px; border-radius: 6px; cursor: pointer; color: var(--heading); }
 .combo-list li.active { background: var(--raised); }
 .combo-list li.chosen { font-weight: 600; }
-.combo-list li.chosen::after { content: "✓"; color: var(--ink); margin-left: auto; }
 .combo-list .combo-none { cursor: default; color: var(--pencil); }
 
 /* ---------- Choosing a folder (components/folderpicker.js) ---------- */

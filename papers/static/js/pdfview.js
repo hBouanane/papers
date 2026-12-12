@@ -2,6 +2,7 @@
 // It draws only the pages near the screen, keeps a selectable text layer, follows links inside the
 // PDF (like citations), and zooms smoothly: pages are stretched at once and redrawn sharp shortly
 // after, around the point you zoom at.
+import { glide } from "./glide.js";
 const PDFJS = "/vendor/pdfjs"; // pdf.js 4.4.168, shipped with Papers so PDFs open without internet
 const MAX_WIDTH = 920; // px: wider pages are hard to read line by line
 const CSS_PER_PDF_UNIT = 96 / 72; // PDF.js scale 1 shows a page at 96 dpi
@@ -131,7 +132,9 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     const toCss = view.currentScale * CSS_PER_PDF_UNIT;
     const todo = spans.map((span, i) => {
       const run = runs[i], look = lookOf(page, run.fontName), [a, b] = run.transform;
-      if (!look || b || a <= 0 || !run.width) return null; // turned or vertical text: leave it
+      // turned or vertical text, and blank runs (a space has next to no width of its own: stretched to the run's width it
+      // became a page-tall box when selected), are left as PDF.js lays them out
+      if (!look || b || a <= 0 || !run.width || !run.str.trim()) return null;
       const was = span.dataset.font || span.style.fontFamily;
       span.dataset.font = was;
       span.style.fontFamily = look.family;
@@ -147,7 +150,8 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
       // text then comes out smaller than the printed line and sits too high. Scale it up by what was cut off.
       const asked = factor * (parseFloat((/\*\s*([\d.]+)px/.exec(span.style.fontSize) || [])[1]) || 0);
       const got = parseFloat(getComputedStyle(span).fontSize) || asked;
-      const s2 = scale * (asked && got ? asked / got : 1);
+      const capped = asked && got >= 1000 && asked > got * 1.02; // only when the browser cut the size down
+      const s2 = scale * (capped ? Math.min(4, asked / got) : 1);
       const natural = span.offsetWidth * s2;
       if (!natural) continue;
       const shift = ascent(`100px ${was}`) - ascent(`${look.style} ${look.weight} 100px ${look.family}`);
@@ -180,10 +184,24 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
   view.currentScale = fit;
   if (zoom !== 1) view.currentScale = fit * zoom;
 
+  const outlineItems = await outline(doc);
   return {
     pageCount: doc.numPages,
-    outline: await outline(doc),
+    outline: outlineItems,
     goTo: (dest) => linkService.goToDestination(dest),
+    // The PDF's table of contents with the page each part starts on ([{ title, depth, page }]), for the rail.
+    async sections() {
+      const out = [];
+      for (const o of outlineItems) {
+        try {
+          const dest = typeof o.dest === "string" ? await doc.getDestination(o.dest) : o.dest;
+          const ref = Array.isArray(dest) ? dest[0] : null;
+          const page = ref == null ? null : typeof ref === "number" ? ref + 1 : (await doc.getPageIndex(ref)) + 1;
+          if (page) out.push({ title: o.title, depth: o.depth, page });
+        } catch { /* a broken entry: left out */ }
+      }
+      return out;
+    },
     goToPage: (pageNumber) => view.scrollPageIntoView({ pageNumber }),
     get zoom() { return view.currentScale / fit; },
     // factor > 1 zooms in; origin is the [x, y] screen point that stays put (the cursor).
@@ -212,11 +230,23 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     // (After fitText: marks and highlights are measured on the text where it will stay.)
     onTextLayerRendered(listener) { textListeners.push(listener); },
     get page() { return view.currentPageNumber; },
-    // Scroll so that a point on a page (y as a fraction of its height) is near the top of the screen.
-    showPoint(pageNumber, y = 0) {
+    // Scroll so that a point on a page (y as a fraction of its height) is near the top of the screen
+    // ({ smooth: true }: a calm glide there, glide.js).
+    showPoint(pageNumber, y = 0, { smooth = false } = {}) {
       const div = container.querySelector(`.page[data-page-number="${pageNumber}"]`);
-      if (!div) return;
-      container.scrollTop += div.getBoundingClientRect().top - container.getBoundingClientRect().top + y * div.clientHeight - 120;
+      if (!div) return Promise.resolve();
+      const top = container.scrollTop + div.getBoundingClientRect().top - container.getBoundingClientRect().top + y * div.clientHeight - 120;
+      if (smooth) return glide(container, top);
+      container.scrollTop = top;
+      return Promise.resolve();
+    },
+    // The page a destination of the PDF (from its outline) is on, or null.
+    async pageOf(dest) {
+      try {
+        const d = typeof dest === "string" ? await doc.getDestination(dest) : dest;
+        const ref = Array.isArray(d) ? d[0] : null;
+        return ref == null ? null : typeof ref === "number" ? ref + 1 : (await doc.getPageIndex(ref)) + 1;
+      } catch { return null; }
     },
     // PDF.js can throw while cancelling a page that is half drawn; closing must still go ahead.
     // The document itself stays loaded for the next time this paper opens (cachedDoc).

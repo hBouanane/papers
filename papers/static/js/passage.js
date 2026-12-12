@@ -101,7 +101,7 @@ export function markPdfPassage(textLayer, text) {
   if (!lines.length) return null;
   const layer = document.createElement("div");
   layer.className = "hl-layer hl-cited";
-  layer.innerHTML = lines.map((r) => `<span class="hl-cite" style="left:${(r.left - box.left) / box.width * 100}%;`
+  layer.innerHTML = lines.map((r, i) => `<span class="hl-cite" style="--i:${Math.min(i, 8)};left:${(r.left - box.left) / box.width * 100}%;`
     + `top:${(r.top - box.top) / box.height * 100}%;width:${r.width / box.width * 100}%;height:${r.height / box.height * 100}%"></span>`).join("");
   div.insertBefore(layer, textLayer);
   return { page: Number(div.dataset.pageNumber), y: (lines[0].top - box.top) / box.height };

@@ -7,6 +7,8 @@ import { canSpeak } from "../../speech.js";
 
 const named = (c) => c[0].toUpperCase() + c.slice(1);
 
+// The Text view is offered when it's switched on in Settings (or when there's no PDF to show).
+const textViewOn = () => { try { return localStorage.getItem("papers.textView") === "on"; } catch { return false; } };
 export const readerHtml = (p, id, language) => `
     <div class="reader-bar" id="bar">
       <div class="reader-tabs">
@@ -20,7 +22,7 @@ export const readerHtml = (p, id, language) => `
         aria-label="Keep the tools shown"><span aria-hidden="true"></span></button>
       <div class="reader-bar-inner">
         <div class="segmented small" role="group" aria-label="View" id="views">
-          ${p.has_pdf ? `<button data-view="pdf">Original</button>` : ""}${p.text ? `<button data-view="text">Text</button>` : ""}<button data-view="guide" title="The in-depth guide: the whole paper explained">Guide</button></div>
+          ${p.has_pdf ? `<button data-view="pdf">Original</button>` : ""}${p.text && (!p.has_pdf || textViewOn()) ? `<button data-view="text">Text</button>` : ""}<button data-view="guide" title="The in-depth guide: the whole paper explained">Guide</button></div>
         <label class="jump-wrap" title="Go to a section or page">${icon("list", 16)}<select id="jump" class="jump" aria-label="Go to a section or page"><option value="">Go to…</option></select></label>
         <div class="hl-tool" id="hl-tool" role="group" aria-label="Highlighter">
           <button class="hl-tool-btn" id="hl-toggle" aria-pressed="false" title="Highlighter: select text to highlight it at once (h, Esc to stop)">${icon("highlighter", 17)}<span class="hl-dot" id="hl-tool-dot"></span></button>
@@ -51,6 +53,7 @@ export const readerHtml = (p, id, language) => `
       <div class="strip" id="strip" title="Parts you've read. Click to jump."><span class="strip-view" id="strip-view"></span></div>
     </div>
     <div class="reader-scroll" id="scroller"></div>
+    <nav class="paper-rail" id="paper-rail" aria-label="The paper's sections"></nav>
     <div class="reader-scroll guide-scroll" id="guide-scroll" hidden>
       <div class="guide-wrap"><header class="guide-head" id="guide-head"></header><article class="guide-doc answer answer-body" id="guide-doc"></article></div></div>
     <nav class="guide-rail" id="guide-rail" aria-label="The guide's sections" hidden></nav>
@@ -58,25 +61,29 @@ export const readerHtml = (p, id, language) => `
       <button type="button" class="guide-ask-new" id="guide-ask-new" title="A new conversation" aria-label="A new conversation">${icon("compose", 17)}</button>
       <input id="guide-ask-text" type="text" placeholder="Ask about this paper…" aria-label="Ask about this paper">
       <button class="guide-ask-send" aria-label="Ask" title="Ask (Enter)"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
-    <aside class="notes" id="notes" aria-label="Ask, words and notes">
+    <aside class="notes" id="notes" aria-label="Ask, notes, words and highlights">
       <div class="panel-resize" id="panel-resize" title="Drag to resize" aria-hidden="true"></div>
       <div class="panel-head">
-        <div class="panel-tabs" role="tablist">
+        <div class="panel-tabs" role="tablist" title="Drag a tab out to open it beside this panel">
           <button role="tab" data-pane="ask" aria-selected="true">Ask</button>
+          <button role="tab" data-pane="doc" aria-selected="false">Notes</button>
           <button role="tab" data-pane="words" aria-selected="false">Words</button>
           <button role="tab" data-pane="notes" aria-selected="false">Highlights</button>
         </div>
         <span class="panel-head-tools">${iconButton("panel", "Close the panel (n)", { attrs: 'id="close-notes"' })}</span>
       </div>
       <div class="pane pane-ask" data-pane="ask" id="chat"></div>
+      <div class="pane pane-doc" data-pane="doc" hidden><div class="notes-page-body" id="notes-page-doc"></div></div>
       <div class="pane" data-pane="words" hidden><div id="reader-vocab" class="reader-vocab"></div></div>
       <div class="pane pane-notes" data-pane="notes" hidden><div id="notes-list"></div></div>
     </aside>
-    <section class="notes-page" id="notes-page" aria-label="Your notes on this paper" hidden>
+    <!-- a second pane, between the paper and the panel: a tab dragged out of the panel (one at a time) -->
+    <section class="notes-page" id="notes-page" aria-label="Beside the panel" hidden>
       <div class="notes-page-resize" id="notes-page-resize" title="Drag to resize" aria-hidden="true"></div>
-      <header class="notes-page-head">${icon("note", 16)}<span>Notes</span>
-        <button type="button" class="tool-btn" id="close-notes-page" title="Close the notes" aria-label="Close the notes">${icon("close", 16)}</button></header>
-      <div class="notes-page-body" id="notes-page-doc"></div>
+      <div class="panel-head">
+        <div class="panel-tabs" role="tablist" title="Drag the tab back onto the panel to put it back"></div>
+        <span class="panel-head-tools">${iconButton("close", "Put it back in the panel", { attrs: 'id="side-back"' })}</span>
+      </div>
     </section>
     <div class="finish-card sheet" id="finish-card" role="dialog" aria-live="polite" hidden></div>
     <div class="word-card sheet" id="word-card" role="dialog" aria-label="What this word means" hidden></div>
@@ -93,6 +100,7 @@ export const readerHtml = (p, id, language) => `
       <button data-sel="simplify" title="Rewrite it in simple English">Simplify</button>
       <button data-sel="translate" title="${language ? `Translate into ${esc(language)}` : "Set your language in Settings to translate"}">Translate</button>
       <button data-sel="attach" title="Add it to the conversation, then ask about it">Add to chat</button>
+      <button data-sel="tonotes" title="Quote it in your notes, with its page">To notes</button>
       ${canSpeak() ? `<button data-sel="listen" title="Hear it read aloud (l)">Listen</button>` : ""}
       <button data-sel="word" title="Add this word to the paper's vocabulary">Save word</button>
     </div>`;

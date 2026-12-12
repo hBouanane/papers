@@ -71,7 +71,7 @@ export async function goalsPage(stale) {
         <span class="goal-card-title">${esc(g.goal)}</span>
         <span class="goal-card-count">${plural(ps.length, "paper")}, ${read} finished</span>
         <span class="goal-card-foot"><span class="bar"><span style="width:${Math.round(share * 100)}%"></span></span>
-          <span class="goal-card-go">Open <span class="arrow" aria-hidden="true">→</span></span></span>
+          <span class="goal-card-go">Open <span class="arrow" aria-hidden="true">${icon("arrow", 15)}</span></span></span>
       </span></a>`;
   };
   // The first time: a picture of what a goal gets you. Later: your own papers fanned out behind the page.
@@ -454,7 +454,7 @@ function roadmapHtml(plan, byId = new Map(), enter = false) {
     const key = esc(i.external_id || i.title);
     const state = i.status === "read" ? "Finished" : i.status === "reading" ? "Reading" : "Not started";
     const mark = i.paper_id
-      ? `<span class="rm-status rm-${i.status || "unread"}" title="${state}" aria-label="${state}">${i.status === "read" ? "✓" : ""}</span>`
+      ? `<span class="rm-status rm-${i.status || "unread"}" title="${state}" aria-label="${state}">${i.status === "read" ? icon("check", 12) : ""}</span>`
       : `<input type="checkbox" data-pick="${key}" ${other ? "data-other" : fresh ? "checked" : ""} aria-label="Add ${esc(i.title)}">`;
     const title = i.paper_id ? `<a class="paper-name" href="/papers/${i.paper_id}">${esc(i.title)}</a>` : `<span class="paper-name">${esc(i.title)}</span>`;
     const Tag = i.paper_id ? "div" : "label";
