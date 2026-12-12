@@ -1,39 +1,40 @@
-// Two papers side by side, as an editor splits: two sides, left and right, each with its own tabs. Neither is the main
-// one. You open papers in either (its + finds one, a link in a paper opens beside it, the sidebar opens papers in the
-// side you used last); a side holds a paper once. Pull a tab to the other side (its tabs or its page) to move it; a
-// side left without tabs closes, and the other is the whole reader again.
+// The reader, as an editor: one side of tabs, or two side by side. Each open paper keeps its own live reader (the
+// app's reader in a frame), shown when its tab is and hidden otherwise, so going from one paper to another, moving a
+// paper to the other side and swapping the sides never draw a paper again.
 //
-// Nothing is drawn twice: each open paper keeps its own live reader (the app's reader in a frame), shown when its tab
-// is, hidden otherwise. Switching tabs, moving a paper to the other side and swapping the sides only show, hide and
-// move readers that are already there. Drag the gap between the sides to share the width; the button at its top
-// swaps them.
+// Pull a tab over the right half to split: it opens beside, in a side of its own; neither side is the main one. You
+// open papers in either (its +, a link in a paper, the sidebar: in the side you used last); a side holds a paper once.
+// Pull a tab to the other side (its tabs or its page) to move it; a side left without tabs closes. Drag the gap
+// between the sides to share the width; the button at its top swaps them.
 //
-// One panel serves both: the usual panel (Ask, Notes, Words, Highlights) in its usual place, for one paper at a time;
-// its bar says which, and lets you choose the other. Selecting in a paper (Explain, To notes, a word) turns it to that
-// paper; what it cites is followed in the side showing that paper. It docks beside the papers or floats over them.
-// The library box at the bottom asks about both papers at once. Kept between visits (localStorage).
+// One panel serves the papers: the usual panel (Ask, Notes, Words, Highlights) in its usual place, for one paper at a
+// time; its bar says which, and lets you choose (with two sides open). Selecting in a paper (Explain, To notes, a
+// word) turns it to that paper; what it cites is followed in the side showing that paper. It docks beside the papers
+// or floats over them. With two sides, the library box at the bottom asks about both papers. Kept between visits.
 //
-//   splitPage(stale)   the /split page          initSplit()   once: pulling a tab out of the reader starts a split
-//   inSplit()          frameHooks()             (for the frames: what they tell the split)
+//   readerHost(id, stale)   /papers/:id/read (and /split)        showInHost(id)   that paper, without leaving
+//   inSplit()               frameHooks()   (for the frames: what they tell the host)
 import { api, app, esc, go } from "./core.js";
 import { icon } from "./icons.js";
-import { askContext } from "./components/library-ask.js";
+import { askBarFor, askContext } from "./components/library-ask.js";
 import { openPaperFinder } from "./components/paper-finder.js";
-import { setTabs, tabsList } from "./shell.js";
+import { setTabs, shellFor, tabsList } from "./shell.js";
 
 const KEY = "papers.split";
 const PULL = 56; // px of pull before a tab comes free
 const titles = new Map(); // paper id → title
 
-let state = null; // { groups: [{ tabs, active }, { tabs, active }], focused, swapped, share, panel: { open, float, width, ctx } }
-let root = null; // the page while it's open
+let state = null; // { groups: [{ tabs, active }] (one or two), focused, swapped, share, panel: { open, float, width, ctx } }
+let host = null; // the page's controls while it's open
 
+const fresh = (groups) => ({ groups, focused: 0, swapped: false, share: 0.5, panel: { open: false, float: false, width: 420, ctx: null } });
 const load = () => {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (s?.groups?.length === 2 && s.groups.every((g) => g.tabs?.length)) {
-      state = { focused: 0, swapped: false, share: 0.5, panel: { open: false, float: false, width: 420, ctx: null }, ...s };
+    if (s?.groups?.length >= 1 && s.groups.every((g) => g.tabs?.length)) {
+      state = { ...fresh(s.groups), ...s, panel: { ...fresh([]).panel, ...(s.panel || {}) } };
       (s.titles || []).forEach(([k, v]) => titles.set(k, v));
+      state.focused = Math.min(state.focused, state.groups.length - 1);
     } else state = null;
   } catch { state = null; }
 };
@@ -41,22 +42,10 @@ const keep = () => {
   if (!state) return;
   const ids = state.groups.flatMap((g) => g.tabs);
   try { localStorage.setItem(KEY, JSON.stringify({ ...state, titles: [...titles].filter(([k]) => ids.includes(k)) })); } catch { /* this visit */ }
+  setTabs([...new Set(ids)].map((id) => ({ id, title: titles.get(id) || "Paper" }))); // the sidebar and other pages know them
 };
-export const inSplit = () => !!root;
-
-function start(left, right) {
-  state = { groups: [left, right], focused: 1, swapped: false, share: 0.5, panel: { open: false, float: false, width: 420, ctx: null } };
-  keep();
-  go("/split");
-}
-// A side with no tabs left: the other becomes the whole reader again (its tabs the reader's tabs).
-function end(keepIndex) {
-  const g = state.groups[keepIndex];
-  setTabs(g.tabs.map((id) => ({ id, title: titles.get(id) || "Paper" })));
-  state = null;
-  try { localStorage.removeItem(KEY); } catch { /* this visit */ }
-  go(`/papers/${g.active}/read`, true);
-}
+export const inSplit = () => !!host;
+export const showInHost = (id) => host?.show(id);
 
 // When a frame's app is ready (it sets these), do something in it.
 const whenReady = (frame, name, fn) => {
@@ -69,46 +58,64 @@ const whenReady = (frame, name, fn) => {
   tick();
 };
 
-export async function splitPage(stale) {
+export async function readerHost(wanted, stale) {
   load();
-  if (!state) { go("/", true); return; }
+  if (!state) {
+    const open = tabsList().map((t) => { titles.set(t.id, t.title); return t.id; });
+    if (!wanted && !open.length) { go("/", true); return; }
+    state = fresh([{ tabs: open.length ? open : [wanted], active: wanted || open[open.length - 1] }]);
+  }
+  if (wanted) {
+    if (!state.groups.some((g) => g.tabs.includes(wanted))) state.groups[state.focused].tabs.push(wanted);
+    const side = [state.focused, ...state.groups.keys()].find((i) => state.groups[i].tabs.includes(wanted));
+    state.groups[side].active = wanted;
+    state.focused = side;
+  }
   await Promise.all(state.groups.flatMap((g) => g.tabs).filter((id) => !titles.has(id))
     .map((id) => api(`/papers/${id}`).then((p) => titles.set(id, p.title)).catch(() => titles.set(id, "Paper"))));
   if (stale()) return;
   const { groups } = state;
   document.body.classList.add("split-on");
-  app.innerHTML = `<div class="split" id="split">
-      ${[0, 1].map((i) => `<section class="split-side" data-g="${i}" aria-label="${i ? "Right" : "Left"} papers">
-        <div class="split-head"><nav class="open-tabs split-tabs" aria-label="Papers on this side"></nav>
-          <button type="button" class="reader-tab-add" data-add title="Open a paper on this side" aria-label="Open a paper on this side">${icon("plus", 16)}</button></div>
-        <div class="split-slot"></div></section>`).join(`<div class="split-gap" role="separator" aria-orientation="vertical" title="Drag to share the width">
-          <button type="button" class="split-swap" data-swap title="Swap the two sides" aria-label="Swap the two sides">${icon("swap", 15)}</button></div>`)}
+  app.innerHTML = `<div class="split" id="split"><div class="split-grid"></div>
       <span class="split-tools">
-        <button type="button" class="tool-btn" data-cmd="notes" title="Your notes on the paper the panel is for" aria-label="Notes">${icon("note", 17)}</button>
+        <button type="button" class="tool-btn" data-cmd="notes" title="Your notes on the paper (the panel's paper)" aria-label="Notes">${icon("note", 17)}</button>
         <button type="button" class="tool-btn" data-cmd="panel" title="Ask, notes, words and highlights (n)" aria-label="The panel">${icon("panel", 18)}</button></span>
-      <div class="split-frames"></div>
-    </div>
+      <div class="split-frames"></div></div>
     <aside class="split-panel" id="split-panel" hidden><div class="split-panel-grip" title="Drag to resize" aria-hidden="true"></div><div class="split-panel-frames"></div></aside>
     <div class="split-ctx-menu sheet" id="split-ctx-menu" hidden></div>`;
-  root = app.querySelector("#split");
+  const root = app.querySelector("#split"), grid = root.querySelector(".split-grid");
   const panelEl = app.querySelector("#split-panel"), ctxMenu = app.querySelector("#split-ctx-menu");
   const layer = root.querySelector(".split-frames"), panelLayer = panelEl.querySelector(".split-panel-frames");
-  const frames = new Map(); // `${side}:${id}` → the reader frame of that paper on that side
-  const panels = new Map(); // id → the shared panel's frame for that paper
+  const frames = new Map(); // `${side}:${id}` → that paper's reader on that side
+  const panels = new Map(); // id → the panel's frame for that paper
+
+  // ----- The sides (one or two): drawn again when their number changes; the readers stay where they are -----
+  let built = 0;
+  const build = () => {
+    built = groups.length;
+    root.classList.toggle("is-split", built === 2);
+    grid.innerHTML = groups.map((_, i) => `<section class="split-side" data-g="${i}" aria-label="${built === 2 ? (i ? "Right papers" : "Left papers") : "Open papers"}">
+        <div class="split-head">${i === 0 ? `<a href="/" class="tool-btn split-back" title="Back to the library" aria-label="Back to the library">${icon("back", 17)}</a>` : ""}
+          <nav class="open-tabs split-tabs" aria-label="Papers on this side"></nav>
+          <button type="button" class="reader-tab-add" data-add title="Open a paper${built === 2 ? " on this side" : ""}" aria-label="Open a paper">${icon("plus", 16)}</button></div>
+        <div class="split-slot"></div></section>`).join(`<div class="split-gap" role="separator" aria-orientation="vertical" title="Drag to share the width">
+          <button type="button" class="split-swap" data-swap title="Swap the two sides" aria-label="Swap the two sides">${icon("swap", 15)}</button></div>`);
+  };
 
   // ----- Layout -----
   const place = () => {
+    if (built !== groups.length) build();
     root.style.setProperty("--share", String(state.share));
-    root.classList.toggle("is-swapped", state.swapped);
-    const docked = state.panel.open && !state.panel.float;
-    document.body.classList.toggle("split-docked", docked);
+    root.classList.toggle("is-swapped", state.swapped && groups.length === 2);
+    document.body.classList.toggle("split-docked", state.panel.open && !state.panel.float);
     document.body.style.setProperty("--sp-w", `${Math.round(state.panel.width)}px`);
     panelEl.hidden = !state.panel.open;
     panelEl.classList.toggle("is-floating", state.panel.float);
     const box = root.getBoundingClientRect();
     frames.forEach((f, key) => {
       const [side, id] = key.split(":").map(Number);
-      const slot = root.querySelector(`.split-side[data-g="${side}"] .split-slot`).getBoundingClientRect();
+      const slot = root.querySelector(`.split-side[data-g="${side}"] .split-slot`)?.getBoundingClientRect();
+      if (!slot) return;
       Object.assign(f.style, { left: `${slot.left - box.left}px`, top: `${slot.top - box.top}px`, width: `${slot.width}px`, height: `${slot.height}px` });
       // hidden, not removed and not shrunk: it stays drawn, at its size, for when its tab comes back
       f.classList.toggle("is-shown", groups[side]?.active === id);
@@ -118,7 +125,7 @@ export async function splitPage(stale) {
   const sizes = new ResizeObserver(() => place());
   sizes.observe(root);
 
-  // ----- The readers: one per open paper and side -----
+  // ----- The readers -----
   const frameFor = (side, id) => {
     const key = `${side}:${id}`;
     if (!frames.has(key)) {
@@ -135,65 +142,93 @@ export async function splitPage(stale) {
   const shownFrame = (side) => frames.get(`${side}:${groups[side].active}`);
   const sideOf = (win) => { for (const [key, f] of frames) if (f.contentWindow === win) return Number(key.split(":")[0]); return null; };
   const focusMark = () => {
-    root.querySelectorAll(".split-side").forEach((s) => s.classList.toggle("is-focused", Number(s.dataset.g) === state.focused));
+    root.querySelectorAll(".split-side").forEach((s) => s.classList.toggle("is-focused", groups.length === 2 && Number(s.dataset.g) === state.focused));
     // only the side you use counts reading time
     frames.forEach((f, key) => { try { f.contentDocument?.body.classList.toggle("is-unfocused", Number(key.split(":")[0]) !== state.focused); } catch { /* loading */ } });
+    // the panel's paper chooser and its float button are for two sides
+    panels.forEach((f) => { try { f.contentDocument?.body.classList.toggle("split-one", groups.length === 1); } catch { /* loading */ } });
   };
   const drawTabsOf = (i) => {
     const g = groups[i];
-    root.querySelector(`.split-side[data-g="${i}"] .split-tabs`).innerHTML = g.tabs.map((id) => `<a class="tab${id === g.active ? " active" : ""}" href="/papers/${id}/read" data-id="${id}" draggable="false" title="${esc(titles.get(id) || "")}">
+    const nav = root.querySelector(`.split-side[data-g="${i}"] .split-tabs`);
+    if (nav) nav.innerHTML = g.tabs.map((id) => `<a class="tab${id === g.active ? " active" : ""}" href="/papers/${id}/read" data-id="${id}" draggable="false" title="${esc(titles.get(id) || "")}">
         ${icon("document", 14)}<span>${esc(titles.get(id) || "Paper")}</span>
         <button type="button" class="tab-x" data-close="${id}" title="Close" aria-label="Close ${esc(titles.get(id) || "")}">${icon("close", 13)}</button></a>`).join("");
   };
   const tidy = () => { // readers and panels of papers no longer open go away
-    frames.forEach((f, key) => { const [side, id] = key.split(":").map(Number); if (!groups[side].tabs.includes(id)) { f.remove(); frames.delete(key); } });
+    frames.forEach((f, key) => { const [side, id] = key.split(":").map(Number); if (!groups[side]?.tabs.includes(id)) { f.remove(); frames.delete(key); } });
     const open = new Set(groups.flatMap((g) => g.tabs));
     panels.forEach((f, id) => { if (!open.has(id)) { f.remove(); panels.delete(id); } });
     if (!open.has(state.panel.ctx)) state.panel.ctx = groups[state.focused].active;
   };
   const draw = () => {
-    drawTabsOf(0); drawTabsOf(1);
+    if (built !== groups.length) build();
+    // one side: the panel is for the paper you're on (with two, for the one you chose in its bar)
+    if (groups.length === 1 && state.panel.open && state.panel.ctx !== groups[0].active) { state.panel.ctx = groups[0].active; panelFor(state.panel.ctx); }
+    groups.forEach((_, i) => drawTabsOf(i));
     groups.forEach((g, i) => frameFor(i, g.active));
     tidy();
     focusMark();
     place();
-    askContext({ kind: "papers", label: "these two papers", paper_ids: [...new Set(groups.map((g) => g.active))] });
+    // the address is the paper you're on (a reload comes back to it); with two sides the library box asks about both
+    const path = `/papers/${groups[state.focused].active}/read`;
+    if (location.pathname !== path) history.replaceState(null, "", path);
+    shellFor(path);
+    askBarFor(groups.length === 2 ? "/split" : path);
+    askContext(groups.length === 2 ? { kind: "papers", label: "these two papers", paper_ids: [...new Set(groups.map((g) => g.active))] } : null);
     keep();
   };
-  const focus = (i) => { if (state.focused !== i) { state.focused = i; focusMark(); keep(); } };
-  const activate = (i, id) => { groups[i].active = id; draw(); };
+  const focus = (i) => { if (state.focused !== i) { state.focused = i; draw(); } };
+  const activate = (i, id) => { groups[i].active = id; state.focused = i; draw(); };
   const add = (i, id, title) => {
     if (title) titles.set(id, title);
     if (!groups[i].tabs.includes(id)) groups[i].tabs = [...groups[i].tabs, id];
     activate(i, id);
   };
+  // a side with no tabs left closes; the last one going leaves the reader
+  const close = (i) => {
+    groups.splice(i, 1);
+    // its readers' keys follow their side's new place
+    if (i === 0) {
+      for (const [key, f] of [...frames]) { const [side, id] = key.split(":").map(Number); if (side === 1) { frames.delete(key); frames.set(`0:${id}`, f); } }
+    }
+    state.focused = 0;
+    state.swapped = false;
+  };
   const remove = (i, id) => {
     const g = groups[i], at = g.tabs.indexOf(id);
     g.tabs = g.tabs.filter((x) => x !== id);
-    if (!g.tabs.length) return end(1 - i);
-    if (g.active === id) g.active = g.tabs[Math.max(0, at - 1)];
+    frames.get(`${i}:${id}`)?.remove();
+    frames.delete(`${i}:${id}`);
+    if (!g.tabs.length) {
+      if (groups.length === 1) { state = null; try { localStorage.removeItem(KEY); } catch { /* */ } setTabs([]); return go("/"); }
+      close(i);
+    } else if (g.active === id) g.active = g.tabs[Math.max(0, at - 1)];
     draw();
   };
-  // to the other side: its reader moves with it (nothing drawn again), unless that side has the paper already
+  // to the other side (a new side when there's one): its reader moves with it, nothing drawn again
   const move = (from, id, to) => {
+    if (to === groups.length) groups.push({ tabs: [], active: id });
     const f = frames.get(`${from}:${id}`);
-    if (f && !frames.has(`${to}:${id}`)) { frames.delete(`${from}:${id}`); frames.set(`${to}:${id}`, f); }
+    frames.delete(`${from}:${id}`);
+    if (f && !frames.has(`${to}:${id}`)) frames.set(`${to}:${id}`, f); else f?.remove();
     groups[from].tabs = groups[from].tabs.filter((x) => x !== id);
     if (!groups[to].tabs.includes(id)) groups[to].tabs = [...groups[to].tabs, id];
     groups[to].active = id;
-    focus(to);
-    if (!groups[from].tabs.length) return end(to);
-    if (groups[from].active === id) groups[from].active = groups[from].tabs[groups[from].tabs.length - 1];
+    state.focused = to;
+    if (!groups[from].tabs.length) close(from);
+    else if (groups[from].active === id) groups[from].active = groups[from].tabs[groups[from].tabs.length - 1];
     draw();
   };
 
-  // ----- The shared panel -----
+  // ----- The panel -----
   const panelFor = (id) => {
     if (!panels.has(id)) {
       const f = document.createElement("iframe");
       f.className = "split-panel-frame";
       f.title = `The panel for ${titles.get(id) || "this paper"}`;
       f.src = `/papers/${id}/read?beside=1&panel=1`;
+      f.addEventListener("load", () => focusMark());
       panelLayer.append(f);
       panels.set(id, f);
     }
@@ -207,7 +242,7 @@ export async function splitPage(stale) {
     keep();
   };
   const closePanel = () => { state.panel.open = false; place(); keep(); };
-  // what a paper (or the split's buttons) asks of the panel: it turns to that paper first
+  // what a paper (or the host's buttons) asks of the panel: it turns to that paper first
   const ask = (id, method, args = []) => {
     if (method === "refresh") { if (panels.has(id)) whenReady(panels.get(id), "__panel", (p) => p.refresh()); return; }
     if (method === "toggle" && state.panel.open && state.panel.ctx === id) return closePanel();
@@ -221,23 +256,24 @@ export async function splitPage(stale) {
   };
   // what the panel points to (a citation, a page in the notes): followed in the side showing that paper
   const follow = (id, name, args) => {
-    let side = [state.focused, 1 - state.focused].find((i) => groups[i].active === id);
+    const order = [state.focused, ...groups.keys()];
+    let side = order.find((i) => groups[i].active === id);
     if (side === undefined) {
-      side = [state.focused, 1 - state.focused].find((i) => groups[i].tabs.includes(id));
-      if (side === undefined) { side = state.focused; groups[side].tabs.push(id); }
+      side = order.find((i) => groups[i].tabs.includes(id)) ?? state.focused;
+      if (!groups[side].tabs.includes(id)) groups[side].tabs.push(id);
       groups[side].active = id;
-      draw();
     }
-    focus(side);
+    state.focused = side;
+    draw();
     whenReady(shownFrame(side), name, (fn) => fn(...args));
   };
-  // which paper the panel is for: the papers shown on either side
   const choose = (at) => {
     const box = panelEl.getBoundingClientRect();
-    const ids = [...new Set([groups[0].active, groups[1].active])];
+    const ids = [...new Set(groups.map((g) => g.active))];
+    const where = (id) => (groups.length === 1 ? "" : groups.every((g) => g.active === id) ? "both sides"
+      : (groups[0].active === id) !== state.swapped ? "left" : "right");
     ctxMenu.innerHTML = ids.map((id) => `<button type="button" data-ctx="${id}" class="${id === state.panel.ctx ? "is-on" : ""}">
-      ${icon(id === state.panel.ctx ? "check" : "document", 14)}<span>${esc(titles.get(id) || "Paper")}</span>
-      <small>${groups[0].active === id && groups[1].active === id ? "both sides" : groups[0].active === id ? (state.swapped ? "right" : "left") : (state.swapped ? "left" : "right")}</small></button>`).join("");
+      ${icon(id === state.panel.ctx ? "check" : "document", 14)}<span>${esc(titles.get(id) || "Paper")}</span><small>${where(id)}</small></button>`).join("");
     Object.assign(ctxMenu.style, { left: `${box.left + at.left}px`, top: `${box.top + at.top + 6}px` });
     ctxMenu.hidden = false;
   };
@@ -249,33 +285,32 @@ export async function splitPage(stale) {
   const shut = (e) => { if (!ctxMenu.hidden && !ctxMenu.contains(e.target)) ctxMenu.hidden = true; };
   document.addEventListener("pointerdown", shut);
 
-  window.__splitPanel = ask;
-  window.__splitCite = (id, kind, ref) => follow(id, "__cite", [kind, ref]);
-  window.__splitJump = (id, page) => follow(id, "__jump", [page]);
-  window.__splitChoose = choose;
-  window.__splitFloat = () => { state.panel.float = !state.panel.float; place(); keep(); };
-  window.__splitPanelClose = closePanel;
-  window.__splitFocus = (win) => { const i = sideOf(win); if (i !== null) focus(i); };
-  window.__splitOpened = (win, id, title) => { // a link in a paper opened another: it opens on that side
-    const i = sideOf(win);
-    if (i === null || groups[i].active === id) return;
-    titles.set(id, title);
-    // that reader now shows the new paper: it becomes that paper's reader
-    for (const [key, f] of frames) if (f.contentWindow === win) { frames.delete(key); if (!frames.has(`${i}:${id}`)) frames.set(`${i}:${id}`, f); else f.remove(); }
-    if (!groups[i].tabs.includes(id)) groups[i].tabs = [...groups[i].tabs, id];
-    groups[i].active = id;
-    draw();
+  const hooks = {
+    __splitPanel: ask,
+    __splitCite: (id, kind, ref) => follow(id, "__cite", [kind, ref]),
+    __splitJump: (id, page) => follow(id, "__jump", [page]),
+    __splitChoose: choose,
+    __splitFloat: () => { state.panel.float = !state.panel.float; place(); keep(); },
+    __splitPanelClose: closePanel,
+    __splitFocus: (win) => { const i = sideOf(win); if (i !== null) focus(i); },
+    __splitOpened: (win, id, title) => { // a link in a paper opened another: it opens on that side, in that reader
+      const i = sideOf(win);
+      if (i === null || groups[i].active === id) return;
+      titles.set(id, title);
+      for (const [key, f] of frames) if (f.contentWindow === win) { frames.delete(key); if (!frames.has(`${i}:${id}`)) frames.set(`${i}:${id}`, f); else f.remove(); }
+      if (!groups[i].tabs.includes(id)) groups[i].tabs = [...groups[i].tabs, id];
+      groups[i].active = id;
+      draw();
+    },
+    __splitOpen: (id) => add(state.focused, id),
   };
-  window.__splitOpen = (id) => add(state.focused, id);
+  Object.assign(window, hooks);
 
-  draw();
-  if (state.panel.open) openPanel(state.panel.ctx);
-
-  // ----- Clicks: tabs, +, swap, the panel's buttons -----
+  // ----- Clicks: tabs, +, back, swap, the panel's buttons -----
   root.addEventListener("click", (e) => {
     if (e.target.closest("[data-swap]")) { state.swapped = !state.swapped; place(); keep(); return; }
     const cmd = e.target.closest("[data-cmd]")?.dataset.cmd;
-    if (cmd === "panel") return state.panel.open ? closePanel() : openPanel();
+    if (cmd === "panel") return state.panel.open ? closePanel() : openPanel(groups[state.focused].active);
     if (cmd === "notes") return ask(state.panel.ctx || groups[state.focused].active, "setOpen", [true, "doc"]);
     const side = e.target.closest(".split-side");
     if (!side) return;
@@ -283,16 +318,22 @@ export async function splitPage(stale) {
     const x = e.target.closest("[data-close]");
     if (x) { e.preventDefault(); return remove(i, Number(x.dataset.close)); }
     const tab = e.target.closest(".split-tabs .tab");
-    if (tab) { e.preventDefault(); focus(i); return activate(i, Number(tab.dataset.id)); }
+    if (tab) { e.preventDefault(); return activate(i, Number(tab.dataset.id)); }
     const addBtn = e.target.closest("[data-add]");
-    if (addBtn) openPaperFinder(addBtn, { openIds: groups[i].tabs, onPick: (id, title) => { focus(i); add(i, id, title); } });
+    if (addBtn) openPaperFinder(addBtn, { openIds: groups[i].tabs, onPick: (id, title) => add(i, id, title) });
   });
-  const onKey = (e) => { if (e.key === "Escape") ctxMenu.hidden = true; };
+  const onKey = (e) => {
+    if (e.key === "Escape") ctxMenu.hidden = true;
+    if (e.key === "n" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.("input, textarea, select, [contenteditable]")) {
+      if (state.panel.open) closePanel(); else openPanel();
+    }
+  };
   addEventListener("keydown", onKey);
 
-  // ----- Dragging: the gap shares the width; the panel's edge sets its width; tabs move between the sides -----
-  const drag = (el, onMove) => el.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || e.target.closest("button")) return;
+  // ----- Dragging: the gap shares the width; the panel's edge sets its width; tabs split off or move between sides -----
+  const drag = (getEl, onMove) => root.parentNode.addEventListener("pointerdown", (e) => {
+    const el = getEl(e);
+    if (!el || e.button !== 0 || e.target.closest("button")) return;
     e.preventDefault();
     el.setPointerCapture(e.pointerId);
     document.body.classList.add("split-resizing");
@@ -304,32 +345,53 @@ export async function splitPage(stale) {
       keep();
     }, { once: true });
   });
-  drag(root.querySelector(".split-gap"), (m) => {
+  drag((e) => e.target.closest(".split-gap"), (m) => {
     const b = root.getBoundingClientRect();
     const x = (m.clientX - b.left) / b.width;
     state.share = Math.min(0.8, Math.max(0.2, state.swapped ? 1 - x : x));
   });
-  drag(panelEl.querySelector(".split-panel-grip"), (m) => {
+  drag((e) => e.target.closest(".split-panel-grip"), (m) => {
     state.panel.width = Math.min(760, Math.max(320, panelEl.getBoundingClientRect().right - m.clientX));
   });
   root.addEventListener("pointerdown", (e) => {
     const tab = e.target.closest(".split-tabs .tab");
     if (!tab || e.button !== 0 || e.target.closest("button")) return;
     const from = Number(tab.closest(".split-side").dataset.g), id = Number(tab.dataset.id);
-    const over = (x, y) => [...root.querySelectorAll(".split-side")].find((s) => { const b = s.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
+    // where it would go: the other side; with one side, the right half of the paper (a new side)
+    const where = (x, y) => {
+      if (groups.length === 1) {
+        if (groups[0].tabs.length < 2) return null; // one paper: nothing to put beside it
+        const s = root.querySelector(".split-slot").getBoundingClientRect();
+        if (y < s.top) return null;
+        return x > s.left + s.width / 2 ? { to: 1, rect: { left: s.left + s.width / 2, top: s.top, width: s.width / 2, height: s.height } } : null;
+      }
+      const s = [...root.querySelectorAll(".split-side")].find((el) => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
+      return s && Number(s.dataset.g) !== from ? { to: Number(s.dataset.g), rect: s.getBoundingClientRect() } : null;
+    };
     pull(e, tab, {
-      target: (x, y) => { const s = over(x, y); return s && Number(s.dataset.g) !== from ? s.getBoundingClientRect() : null; },
-      drop: (x, y) => { const s = over(x, y); if (s && Number(s.dataset.g) !== from) move(from, id, Number(s.dataset.g)); },
+      target: (x, y) => where(x, y)?.rect || null,
+      drop: (x, y) => { const w = where(x, y); if (w) move(from, id, w.to); },
     });
   });
 
+  host = {
+    show(id) { // a paper asked for from outside (the sidebar, a link): to the side that has it, or the one you use
+      if (!state) return;
+      const side = [state.focused, ...groups.keys()].find((i) => groups[i].tabs.includes(id));
+      if (side !== undefined) return activate(side, id);
+      if (!titles.has(id)) api(`/papers/${id}`).then((p) => { titles.set(id, p.title); draw(); }).catch(() => {});
+      add(state.focused, id);
+    },
+  };
+  draw();
+  if (state.panel.open) openPanel(state.panel.ctx);
+
   return () => {
-    root = null;
+    host = null;
     sizes.disconnect();
     document.removeEventListener("pointerdown", shut);
     removeEventListener("keydown", onKey);
-    ["__splitPanel", "__splitCite", "__splitJump", "__splitChoose", "__splitFloat", "__splitPanelClose", "__splitFocus", "__splitOpened", "__splitOpen"]
-      .forEach((k) => delete window[k]);
+    Object.keys(hooks).forEach((k) => delete window[k]);
     document.body.classList.remove("split-on", "split-docked");
     askContext(null);
   };
@@ -407,35 +469,7 @@ function pull(e, tab, { target, drop }) {
   tab.addEventListener("pointercancel", end);
 }
 
-// ---------- From the reader: pull a tab out to start a split ----------
-export function initSplit() {
-  document.addEventListener("pointerdown", (e) => {
-    if (!document.body.classList.contains("reading") || document.body.classList.contains("is-beside")) return;
-    const tab = e.target.closest(".reader-tabs .open-tabs .tab");
-    if (!tab || e.button !== 0 || e.target.closest("button")) return;
-    const id = Number((tab.getAttribute("href").match(/\/papers\/(\d+)/) || [])[1]);
-    const here = Number((location.pathname.match(/^\/papers\/(\d+)/) || [])[1]);
-    const list = tabsList();
-    if (!id || list.length < 2) return; // one paper: nothing to put beside it
-    const strip = document.querySelector(".reader-tabs");
-    const rightHalf = () => {
-      const s = document.getElementById("scroller")?.getBoundingClientRect();
-      const left = s ? s.left : 0, right = s ? s.right : innerWidth, top = strip.getBoundingClientRect().top;
-      return { left: left + (right - left) / 2, top, width: (right - left) / 2, height: (s ? s.bottom : innerHeight) - top };
-    };
-    pull(e, tab, {
-      target: (x, y) => { const h = rightHalf(); return x > h.left || y > strip.getBoundingClientRect().bottom + 30 ? h : null; },
-      drop: () => {
-        list.forEach((t) => titles.set(t.id, t.title));
-        const leftTabs = list.map((t) => t.id).filter((x) => x !== id);
-        const leftActive = id === here ? leftTabs[leftTabs.length - 1] : here || leftTabs[0];
-        start({ tabs: leftTabs, active: leftActive }, { tabs: [id], active: id });
-      },
-    });
-  });
-}
-
-// For the frames (?beside=1): what they tell the split.
+// For the frames (?beside=1): what they tell the host.
 export function frameHooks() {
   if (!document.body.classList.contains("is-beside") || parent === window) return;
   window.__go = go;

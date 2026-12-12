@@ -78,7 +78,7 @@ export function initShell() {
     if (e.target.closest("[data-side-search]")) openCommandSearch({ papers, goals });
     const fold = e.target.closest("[data-fold]");
     if (fold) { e.preventDefault(); toggleGoal(fold.dataset.fold === "loose" ? 0 : Number(fold.dataset.fold)); }
-    const add = e.target.closest(".reader-tab-add"); // + after the tabs: find a paper to open beside them
+    const add = e.target.closest(".reader-tabs .reader-tab-add"); // + after the reader's tabs (a split's sides have their own)
     if (add) openPaperFinder(add, { openIds: tabs.map((t) => t.id) });
     const x = e.target.closest("[data-tab-close]");
     if (x) { e.preventDefault(); closeTab(Number(x.dataset.tabClose)); }

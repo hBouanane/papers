@@ -12,7 +12,11 @@ import { guidePage, latestGuidePage, readerPage } from "./paper/reader.js";
 import { quizPage } from "./paper/review.js";
 import "./theme.js";
 import { initShell, shellFor } from "./shell.js";
-import { frameHooks, initSplit, inSplit, splitPage } from "./split.js";
+import { frameHooks, inSplit, readerHost, showInHost } from "./split.js";
+
+// The reader: on its own it's the host of the open papers (split.js: each paper's reader live in a frame, one side or
+// two); in a frame, the reader of one paper (paper/reader.js).
+const inFrame = new URLSearchParams(location.search).has("beside");
 
 const routes = [
   [/^\/$/, libraryPage, "library"],
@@ -20,7 +24,7 @@ const routes = [
   [/^\/goals\/(\d+)$/, goalPage, "goals"],
   [/^\/goals\/(\d+)\/compare$/, comparePage, "goals"],
   [/^\/papers\/(\d+)$/, paperPage, "library"],
-  [/^\/papers\/(\d+)\/read$/, readerPage, "library"],
+  [/^\/papers\/(\d+)\/read$/, inFrame ? readerPage : readerHost, "library"],
   [/^\/papers\/(\d+)\/notes$/, notesPage, "library"],
   [/^\/papers\/(\d+)\/quiz$/, quizPage, "library"],
   [/^\/papers\/(\d+)\/guide\/(\d+|new)$/, guidePage, "library"],
@@ -28,7 +32,7 @@ const routes = [
   [/^\/recall$/, recallPage, "recall"],
   [/^\/map$/, mapPage, "map"],
   [/^\/settings$/, settingsPage, "settings"],
-  [/^\/split$/, splitPage, "library"],
+  [/^\/split$/, (stale) => readerHost(null, stale), "library"],
 ];
 
 let cleanup = null;
@@ -37,6 +41,9 @@ let renderId = 0;
 async function render() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
   noteVisit(path);
+  // another paper while the reader is open: it shows it (a tab of its own, or the tab it has), nothing drawn again
+  const reading = path.match(/^\/papers\/(\d+)\/read$/);
+  if (reading && !inFrame && inSplit()) { showInHost(Number(reading[1])); return; }
   const id = ++renderId;
   cleanup?.();
   cleanup = null;
@@ -80,7 +87,7 @@ document.addEventListener("click", (e) => {
   if (url.origin !== location.origin || !routes.some(([re]) => re.test(url.pathname))) return;
   // two papers side by side (split.js): a paper picked in the sidebar opens in the side you used last
   const read = url.pathname.match(/^\/papers\/(\d+)\/read$/);
-  if (read && inSplit() && window.__splitOpen) { e.preventDefault(); window.__splitOpen(Number(read[1])); return; }
+  if (read && inSplit()) { e.preventDefault(); showInHost(Number(read[1])); return; }
   e.preventDefault();
   if (url.pathname + url.search !== location.pathname + location.search) go(url.pathname + url.search);
   else if (url.hash) location.hash = url.hash;
@@ -96,7 +103,6 @@ window.addEventListener("route", render);
   if (q.has("beside")) document.body.classList.add("is-beside", q.has("panel") ? "split-panel-frame" : "split-reader");
 }
 frameHooks();
-initSplit();
 initShell();
 initAskBar();
 render();

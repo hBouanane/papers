@@ -143,16 +143,20 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
       return { span, run, look, was };
     }).filter(Boolean);
     const factor = parseFloat(getComputedStyle(layer).getPropertyValue("--scale-factor")) || 1;
-    for (const { span, run, look, was } of todo) {
+    // All the measuring first, then all the changes: measuring between changes made the browser lay the page out
+    // again for every line (hundreds of times a page), and scrolling stalled while each page came in.
+    const fits = todo.map(({ span, run, look, was }) => {
       const scale = Number(span.dataset.scale || (/ scale\(([\d.e-]+)\)/.exec(span.style.transform) || [])[1]) || 1;
-      span.dataset.scale = scale;
       // Big type (a title) can ask for more than the browser draws (it caps font sizes, at 8000px in Chrome): the
       // text then comes out smaller than the printed line and sits too high. Scale it up by what was cut off.
       const asked = factor * (parseFloat((/\*\s*([\d.]+)px/.exec(span.style.fontSize) || [])[1]) || 0);
       const got = parseFloat(getComputedStyle(span).fontSize) || asked;
       const capped = asked && got >= 1000 && asked > got * 1.02; // only when the browser cut the size down
       const s2 = scale * (capped ? Math.min(4, asked / got) : 1);
-      const natural = span.offsetWidth * s2;
+      return { span, run, look, was, scale, s2, natural: span.offsetWidth * s2 };
+    });
+    for (const { span, run, look, was, scale, s2, natural } of fits) {
+      span.dataset.scale = scale;
       if (!natural) continue;
       const shift = ascent(`100px ${was}`) - ascent(`${look.style} ${look.weight} 100px ${look.family}`);
       span.style.transform = `scaleX(${(run.width * toCss / natural).toFixed(5)}) scale(${s2.toPrecision(6)}) translateY(${shift.toFixed(4)}em)`;
