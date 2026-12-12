@@ -65,6 +65,9 @@ def finish_paper(paper_id: int):
         except llm.AIError:
             pass  # still mark it read; the quiz can be written later
     due = date.today().isoformat() if questions else None
+    if paper["status"] != "read":  # finished today: it counts toward a goal of papers
+        from papers import streak
+        streak.record_paper()
     return update_paper(paper_id, status="read", progress=1.0, read_slices="1" * SLICES, quiz=questions, review_due=due)
 
 

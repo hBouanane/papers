@@ -210,7 +210,7 @@ mark.cite-mark, .article-body .is-flash { background-image: linear-gradient(colo
 .hl-pop .sel-dot.active .hl-dot { box-shadow: 0 0 0 2px var(--pop), 0 0 0 3.5px var(--dot); }
 
 /* Finishing: asked at the end of the paper. */
-.finish-card { position: fixed; z-index: 45; left: 50%; bottom: 28px; transform: translateX(-50%); width: min(440px, calc(100vw - 32px));
+.finish-card { position: fixed; z-index: 45; left: 50%; bottom: 92px; /* (above the ask box at the foot, never over it) */ transform: translateX(-50%); width: min(440px, calc(100vw - 32px));
   padding: 18px 20px; display: grid; gap: 10px; box-shadow: var(--shadow-pop); }
 .finish-q { font-weight: 600; font-size: 17px; }
 .finish-actions { display: flex; gap: 8px; flex-wrap: wrap; }

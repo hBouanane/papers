@@ -19,7 +19,8 @@ export function setupProgress(r) {
   const words = p.text ? p.text.split(/\s+/).length : (r.pdf?.pageCount || 10) * 400;
   // Reading time counts only while you're really there (tracker.js), and not at all if you turned it off in Settings.
   // (in a split, only the side you're using counts time: you read one at a time)
-  const timeOn = (() => { try { return localStorage.getItem("papers.countTime") !== "off"; } catch { return true; } })();
+  // a goal of papers finished counts no time at all (no clock, no "are you still here?"); Settings remembers which
+  let timeOn = (() => { try { return localStorage.getItem("papers.goalKind") !== "papers"; } catch { return true; } })();
   const countTime = () => timeOn && !document.body.classList.contains("is-unfocused");
   const tracker = startTracker({ scroller, paper: p, words, onRead: () => paintStrip(), countTime });
   // Papers tracked the old way keep their percentage until real reading overtakes it (same rule as the server).
@@ -60,6 +61,8 @@ export function setupProgress(r) {
   const showToday = async () => {
     const s = await api("/streak").catch(() => null);
     if (!s || !$("#today-ring")) return;
+    timeOn = s.kind !== "papers";
+    try { localStorage.setItem("papers.goalKind", s.kind || "time"); } catch { /* this visit */ }
     if (!$("#today-ring .bar-time[open]")) $("#today-ring").innerHTML = timeOn ? todayRing(s, (p.read_seconds || 0) / 60) : "";
     if (metBefore === false && s.met_today) {
       celebrate();
@@ -73,8 +76,11 @@ export function setupProgress(r) {
   // Away for a while (nothing moved for two minutes while reading): the page softens and asks if you're still there.
   // Nothing counts meanwhile; "I'm here" (or any key, or a scroll) carries on.
   let away = null;
+  // (in the reader host, split.js, the whole page asks, not this paper's frame alone)
+  const hosted = document.body.classList.contains("is-beside") && !!parent.__splitAway;
   const backHere = () => {
     if (!away) return;
+    if (hosted) { tracker.here(); away = null; parent.__splitAway(window, false); return; }
     tracker.here();
     away.classList.add("is-going");
     const el = away;
@@ -84,6 +90,7 @@ export function setupProgress(r) {
   };
   const checkAway = () => {
     if (away || !countTime() || tracker.mode !== "read" || document.hidden || !tracker.away()) return;
+    if (hosted) { away = true; window.__backHere = backHere; parent.__splitAway(window, true); return; }
     away = document.createElement("div");
     away.className = "reader-away-card";
     away.setAttribute("role", "dialog");
@@ -118,7 +125,7 @@ export function setupProgress(r) {
       clearInterval(todayTimer);
       clearInterval(awayTimer);
       ["keydown", "wheel", "pointerdown", "touchstart"].forEach((t) => removeEventListener(t, wake));
-      away?.remove();
+      if (hosted) parent.__splitAway?.(window, false); else away?.remove?.();
       document.body.classList.remove("reader-away");
       removeEventListener("pagehide", onHide);
       document.body.classList.remove("skimming");

@@ -118,6 +118,8 @@ export function setupPanel(r, { notes, cite, allowPages = false, relay = false, 
     const b = paneOf("ask")?.querySelector(".chat-full-btn");
     if (b) { b.classList.toggle("is-on", full("ask")); b.title = full("ask") ? "Back beside the paper" : "Full view: the conversation where the paper is, like the guide"; }
     doc?.then((d) => d.setFull(full("doc")));
+    // the shared panel of the reader host (split.js): its full view widens the panel over the papers
+    if (panelOnly) parent.__splitPanelFull?.(cl.contains("chat-full") || cl.contains("notes-full"), window);
   };
   // The notes button on the strip: your notes in a click while the panel is closed (when it's open, its Notes tab is there).
   // (it opens the panel on Notes, with the other tabs beside it: drag Notes out to read it in a pane of its own)
@@ -250,8 +252,10 @@ export function setupPanel(r, { notes, cite, allowPages = false, relay = false, 
     ["notes", ".note-item", (el) => (el.querySelector(".note-quote, .note-body, p")?.textContent || "").trim().slice(0, 60)]]
     .map(([name, sel, label]) => {
       const pane = paneOf(name), scroller = pane.querySelector(".pane-scroll");
+      // (a long list gets a dozen marks at most, spread evenly through it: an index you can read, not a comb)
+      const sparse = (all, most = 12) => (all.length <= most ? all : Array.from({ length: most }, (_, k) => all[Math.round((k * (all.length - 1)) / (most - 1))]));
       const rail = createRail(pane.querySelector(".pane-rail"), scroller, {
-        items: () => [...scroller.querySelectorAll(sel)].map((el) => ({ el, label: (label(el) || "").replace(/\s+/g, " ").trim(), kind: "section" })),
+        items: () => sparse([...scroller.querySelectorAll(sel)]).map((el) => ({ el, label: (label(el) || "").replace(/\s+/g, " ").trim(), kind: "section" })),
       });
       new MutationObserver(() => { clearTimeout(rail.t); rail.t = setTimeout(() => rail.refresh(), 150); })
         .observe(scroller, { childList: true, subtree: true });

@@ -44,7 +44,12 @@ const bytes = (n) => n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e
 // The reader's view switch shows Original and Guide; the Text view only when it's switched on here.
 const textViewOn = () => { try { return localStorage.getItem("papers.textView") === "on"; } catch { return false; } };
 // Reading time counts only while you're really there; you can turn it off (what you've read still counts).
-const countTimeOn = () => { try { return localStorage.getItem("papers.countTime") !== "off"; } catch { return true; } };
+// The daily goal counts reading time or papers finished (papers/streak.py); its choices follow what it counts.
+const GOAL_CHOICES = { time: [0, 10, 15, 20, 30, 45, 60], papers: [0, 1, 2, 3, 5] };
+const goalLabel = (kind, g) => (!g ? "No goal" : kind === "papers" ? `${g} paper${g === 1 ? "" : "s"} a day` : `${g} minutes a day`);
+const goalHint = (kind) => (kind === "papers"
+  ? "A paper counts the day you mark it read. No reading time is counted."
+  : "Only while you're really reading: after two quiet minutes the reader asks if you're still there, and nothing counts until you are.");
 // An on/off switch with its explanation under it.
 const toggle = (id, on, title, text) => `<label class="switch-row" for="${id}">
     <span class="switch-text"><strong>${title}</strong><span class="hint">${text}</span></span>
@@ -59,7 +64,7 @@ export async function settingsPage(stale) {
   app.innerHTML = `<div class="container page narrow settings-page">
     <div class="page-head"><h1 class="page-title">Settings</h1></div>
     <p class="tip">Changes are saved as you make them.</p>
-    <nav class="set-nav" aria-label="Sections">${[["name-form", "You"], ["ai-form", "AI"], ["parts-form", "For each paper"], ["features-form", "What the AI can do"],
+    <nav class="set-nav" aria-label="Sections">${[["name-form", "You"], ["ai-form", "AI"], ["features-form", "What the AI can do"], ["parts-form", "For each paper"],
       ["search-form", "Finding papers"], ["storage-form", "Storage"]].map(([id, label]) => `<button type="button" data-to="${id}">${label}</button>`).join("")}</nav>
     <form class="sheet form" id="name-form">
       ${head("You")}
@@ -67,10 +72,12 @@ export async function settingsPage(stale) {
         <div><input id="name" value="${esc(s.name)}" autocomplete="given-name" maxlength="60" placeholder="For the greeting"></div></div>
       <div class="set-row" id="lang-form"><span class="label" id="lang-label">First language</span>
         <div><div id="lang" aria-labelledby="lang-label"></div><p class="hint">For translations and word meanings.</p></div></div>
-      <div class="set-row"><label for="daily-goal">Daily reading</label>
-        <div><select id="daily-goal">${[0, 10, 15, 20, 30, 45, 60].map((g) => `<option value="${g}" ${g === (s.daily_goal ?? 20) ? "selected" : ""}>${g ? `${g} minutes a day` : "No goal"}</option>`).join("")}</select>
-          <p class="hint">Keeps a streak of the days you reach it.</p></div></div>
-      ${toggle("count-time", countTimeOn(), "Count my reading time", "Only while you're really reading: after two quiet minutes the reader asks if you're still there, and nothing counts until you are. Off: no time, no daily goal; the parts you read still count.")}
+      <div class="set-row"><span class="label" id="goal-label">Daily goal</span>
+        <div class="goal-set" aria-labelledby="goal-label">
+          <div class="segmented small" role="radiogroup" aria-label="What the goal counts" id="goal-kind">
+            <button type="button" role="radio" data-kind="time">Reading time</button><button type="button" role="radio" data-kind="papers">Papers finished</button></div>
+          <select id="daily-goal" aria-label="How much a day"></select>
+          <p class="hint" id="goal-hint"></p></div></div>
       ${toggle("text-view", textViewOn(), "The Text view in the reader", "Besides Original and Guide: the paper's text set like a book, at the size you like. A paper without its PDF always has it.")}
     </form>
     <form class="sheet form" id="ai-form">
@@ -90,7 +97,7 @@ export async function settingsPage(stale) {
         <p class="hint" id="ai-key-where"></p>
       </div>
       <div class="set-row"><label for="ai-model">Model</label>
-      <div class="model-row"><input id="ai-model" list="ai-models" value="${esc(s.ai_model)}">
+      <div class="model-row"><input id="ai-model" list="ai-models" value="${esc(s.ai_model)}" autocomplete="off" spellcheck="false">
         <button type="button" class="button secondary small" id="list-models">List models</button></div></div>
       <datalist id="ai-models"></datalist>
       <details class="advanced"><summary>More options</summary>
@@ -112,6 +119,13 @@ export async function settingsPage(stale) {
       <h3 class="ai-sub" id="library-search">Finds passages by meaning <span class="faint">(optional)</span></h3>
       <div id="ls-box"></div>
     </form>
+    <form class="sheet form" id="features-form">
+      ${head("What the AI can do")}
+      <p class="hint"><strong>Deep</strong> mode works in steps (searches, reads, looks at figures, saves notes) and needs a model that uses tools.</p>
+      <div class="ai-can" id="ai-can"></div>
+      ${toggle("ai-vision", s.ai_vision, "Look at figures", "See the paper's figures and point at their parts.")}
+      ${toggle("ai-pages", s.ai_pages, "Interactive pages", "Let the AI write a small interactive page, in a sealed frame.")}
+    </form>
     <form class="sheet form" id="parts-form">
       ${head("For each paper")}
       <p class="hint">What the AI makes for every paper you add. <strong>When I ask</strong> puts a button on the paper instead;
@@ -121,13 +135,6 @@ export async function settingsPage(stale) {
         <div class="segmented small" role="radiogroup" aria-label="${esc(x.name)}">${[["auto", "Automatic"], ["ask", "When I ask"], ["hidden", "Hidden"]].map(([m, label]) =>
           `<button type="button" role="radio" data-part="${x.id}" data-mode="${m}" class="${x.mode === m ? "active" : ""}" aria-checked="${x.mode === m}">${label}</button>`).join("")}</div>
       </div>`).join("")}</div>
-    </form>
-    <form class="sheet form" id="features-form">
-      ${head("What the AI can do")}
-      <p class="hint"><strong>Deep</strong> mode works in steps (searches, reads, looks at figures, saves notes) and needs a model that uses tools.</p>
-      <div class="ai-can" id="ai-can"></div>
-      ${toggle("ai-vision", s.ai_vision, "Look at figures", "See the paper's figures and point at their parts.")}
-      ${toggle("ai-pages", s.ai_pages, "Interactive pages", "Let the AI write a small interactive page, in a sealed frame.")}
     </form>
     <form class="sheet form" id="search-form">
       ${head("Finding papers")}
@@ -191,17 +198,35 @@ export async function settingsPage(stale) {
     await api("/settings", { method: "PUT", json: { name: e.target.value } });
     saved("#name-form");
   };
-  q("#count-time").onchange = (e) => {
-    try { localStorage.setItem("papers.countTime", e.target.checked ? "" : "off"); } catch { /* this visit */ }
-    saved("#name-form", e.target.checked ? "Reading time counts" : "Reading time isn't counted");
+  // The goal: what it counts, then how much a day (the choices follow what it counts). The reader learns it too.
+  let goalKind = s.goal_kind === "papers" ? "papers" : "time";
+  const drawGoal = () => {
+    const now = goalKind === "papers" ? s.papers_goal ?? 1 : s.daily_goal ?? 20;
+    q("#goal-kind").querySelectorAll("[data-kind]").forEach((b) => { b.classList.toggle("active", b.dataset.kind === goalKind); b.setAttribute("aria-checked", String(b.dataset.kind === goalKind)); });
+    q("#daily-goal").innerHTML = GOAL_CHOICES[goalKind].map((g) => `<option value="${g}" ${g === now ? "selected" : ""}>${goalLabel(goalKind, g)}</option>`).join("");
+    q("#goal-hint").textContent = goalHint(goalKind);
+    try { localStorage.setItem("papers.goalKind", goalKind); } catch { /* this visit */ }
+  };
+  drawGoal();
+  q("#goal-kind").onclick = async (e) => {
+    const b = e.target.closest("[data-kind]");
+    if (!b || b.dataset.kind === goalKind) return;
+    goalKind = b.dataset.kind;
+    drawGoal();
+    const r = await api("/streak/goal", { method: "PUT", json: { kind: goalKind } });
+    saved("#name-form", r.goal ? goalLabel(goalKind, r.goal) : "No daily goal");
+    dispatchEvent(new Event("goal-changed"));
   };
   q("#text-view").onchange = (e) => {
     try { localStorage.setItem("papers.textView", e.target.checked ? "on" : ""); } catch { /* this visit */ }
     saved("#name-form", e.target.checked ? "The Text view shows in the reader" : "Original and Guide only");
   };
   q("#daily-goal").onchange = async (e) => {
-    const r = await api("/streak/goal", { method: "PUT", json: { minutes: Number(e.target.value) } });
-    saved("#name-form", r.goal ? `${r.goal} minutes a day` : "No daily goal");
+    const value = Number(e.target.value);
+    if (goalKind === "papers") s.papers_goal = value; else s.daily_goal = value;
+    const r = await api("/streak/goal", { method: "PUT", json: goalKind === "papers" ? { papers: value } : { minutes: value } });
+    saved("#name-form", r.goal ? goalLabel(goalKind, r.goal) : "No daily goal");
+    dispatchEvent(new Event("goal-changed"));
   };
   combobox(q("#lang"), {
     options: LANGUAGES, value: s.language, placeholder: "English only", allowCustom: true,
@@ -253,7 +278,10 @@ export async function settingsPage(stale) {
     q("#ai-model").value = ai.ai_model;
     q("#ai-model").placeholder = subscription ? "Leave empty for the default model" : "Pick from the list or type its name";
     q("#list-models").hidden = subscription;
+    // the suggestions are this provider's own (a subscription's models, at once; others after "List models"), never
+    // names typed for another provider
     q("#ai-models").innerHTML = "";
+    if (subscription) api("/ai/models").then(({ models }) => { q("#ai-models").innerHTML = models.map((m) => `<option value="${esc(m)}">`).join(""); }).catch(() => {});
     q("#ai-base-field").hidden = p.kind !== "openai";
     q("#ai-base").value = ai.ai_base_url;
     q(`#ai-provider option[value="${p.id}"]`).textContent = p.name + (key ? " · key saved" : "");

@@ -20,9 +20,12 @@ const ring = (today, goal, size, stroke) => {
       stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - part)}" style="--c:${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
 };
 
+// What the goal counts, in words: "min", or "papers" (a goal of papers finished, papers/streak.py).
+const unitOf = (s, n) => (s.unit === "papers" ? (n === 1 ? "paper" : "papers") : "min");
+
 export function todayCard(s) {
   const goalPicker = `<label class="today-goal">Goal
-    <select data-goal aria-label="Daily reading goal">${s.goals.map((g) => `<option value="${g}" ${g === s.goal ? "selected" : ""}>${g ? `${g} min a day` : "None"}</option>`).join("")}</select></label>`;
+    <select data-goal data-kind="${s.kind || "time"}" aria-label="Daily goal">${s.goals.map((g) => `<option value="${g}" ${g === s.goal ? "selected" : ""}>${g ? `${g} ${unitOf(s, g)} a day` : "None"}</option>`).join("")}</select></label>`;
   if (!s.goal) {
     return `<div class="sheet desk-box today is-off"><h2>Daily reading</h2>
       <p class="hint">A little every day goes far. Set a goal and keep a streak.</p>${goalPicker}</div>`;
@@ -30,10 +33,10 @@ export function todayCard(s) {
   const left = Math.max(0, s.goal - s.today);
   return `<div class="sheet desk-box today${s.met_today ? " is-met" : ""}">
     <div class="today-top">
-      <span class="today-ring">${ring(s.today, s.goal, 64, 6)}<span class="today-num"><strong class="num" data-count="${s.today}">${s.today}</strong><span>/${s.goal} min</span></span></span>
+      <span class="today-ring">${ring(s.today, s.goal, 64, 6)}<span class="today-num"><strong class="num" data-count="${s.today}">${s.today}</strong><span>/${s.goal} ${unitOf(s, s.goal)}</span></span></span>
       <div class="today-text">
         <span class="today-streak${s.streak ? "" : " is-zero"}">${FLAME}<strong class="num" data-count="${s.streak}">${s.streak}</strong> day${s.streak === 1 ? "" : "s"} in a row</span>
-        <span class="hint">${s.met_today ? "Today's goal reached. See you tomorrow." : s.today ? `${left} min to go today` : s.streak ? "Read today to keep it going" : "Read today to start a streak"}</span>
+        <span class="hint">${s.met_today ? "Today's goal reached. See you tomorrow." : s.today ? `${left} ${unitOf(s, left)} to go today` : s.streak ? (s.unit === "papers" ? "Finish one today to keep it going" : "Read today to keep it going") : s.unit === "papers" ? "Finish a paper today to start a streak" : "Read today to start a streak"}</span>
         ${s.best > s.streak ? `<span class="today-best">Best: ${s.best} days</span>` : ""}
       </div>
     </div>
@@ -41,7 +44,7 @@ export function todayCard(s) {
       // each day a small bar: how far it got toward the goal (full and in ink when the goal was reached)
       const day = new Date(`${d.day}T12:00`), part = s.goal ? Math.min(1, d.minutes / s.goal) : 0;
       return `<span class="today-day${d.met ? " is-met" : ""}${i === 6 ? " is-today" : ""}" style="--h:${part.toFixed(3)};--i:${i}"
-        title="${esc(day.toLocaleDateString(undefined, { weekday: "long" }))}: ${d.minutes} min"><i><b></b></i><span>${DAY[day.getDay()]}</span></span>`;
+        title="${esc(day.toLocaleDateString(undefined, { weekday: "long" }))}: ${d.minutes} ${unitOf(s, d.minutes)}"><i><b></b></i><span>${DAY[day.getDay()]}</span></span>`;
     }).join("")}</div>
     ${goalPicker}</div>`;
 }
@@ -66,8 +69,9 @@ export function bindToday(box, redraw) {
     const sel = e.target.closest("[data-goal]");
     if (!sel) return;
     try {
-      const s = await api("/streak/goal", { method: "PUT", json: { minutes: Number(sel.value) } });
-      toast(s.goal ? `Goal: ${s.goal} minutes a day.` : "No daily goal.");
+      const value = Number(sel.value);
+      const s = await api("/streak/goal", { method: "PUT", json: sel.dataset.kind === "papers" ? { papers: value } : { minutes: value } });
+      toast(s.goal ? `Goal: ${s.goal} ${unitOf(s, s.goal)} a day.` : "No daily goal.");
       redraw(s);
     } catch (err) { toast(err.message); }
   });
@@ -79,7 +83,7 @@ export const spoken = (min) => (min < 60 ? `${Math.max(0, Math.round(min))} min`
 // Reading time, in the reader's bar: a clock and today's minutes (apart from how much of the paper you've read, which
 // sits beside it as "% read"). Open it for today against your goal, your streak, this paper and all your reading.
 export function todayRing(s, paperMinutes = 0) {
-  if (!s) return "";
+  if (!s || s.kind === "papers") return ""; // a goal of papers counts no time: no clock in the bar
   const row = (label, value, extra = "") => `<div class="bar-time-row"><span>${label}</span><strong class="num">${value}</strong>${extra}</div>`;
   return `<details class="menu bar-time${s.met_today ? " is-met" : ""}">
     <summary class="bar-time-btn" title="Reading time" aria-label="Reading time: ${s.today} minutes today">${icon("clock", 15)}<span class="num">${spoken(s.today)}</span></summary>

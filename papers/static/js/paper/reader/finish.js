@@ -26,13 +26,28 @@ export function setupFinish(r, { flush }) {
       askFinished();
     }
   };
+  // The card goes away by itself when it's clearly not wanted now: you went back up into the paper (more than half
+  // a screen above where it came), you pressed Escape, or it sat there unanswered for a while.
+  let shownAt = 0, timer = 0;
+  const hide = () => { card.hidden = true; clearTimeout(timer); };
+  const show = (ms) => {
+    card.hidden = false;
+    shownAt = scroller.scrollTop;
+    clearTimeout(timer);
+    timer = setTimeout(hide, ms);
+  };
   const askFinished = () => {
     card.innerHTML = `<p class="finish-q">Did you finish reading this paper?</p>
       <div class="finish-actions"><button class="button" data-finish>Yes, I finished</button>
       <button class="button quiet" id="not-yet">Not yet</button></div>`;
-    card.hidden = false;
-    card.querySelector("#not-yet").onclick = () => (card.hidden = true);
+    show(25000);
+    card.querySelector("#not-yet").onclick = hide;
   };
+  const backUp = () => { if (!card.hidden && scroller.scrollTop < shownAt - scroller.clientHeight * 0.5) hide(); };
+  const onKey = (e) => { if (e.key === "Escape" && !card.hidden) hide(); };
+  scroller.addEventListener("scroll", backUp, { passive: true });
+  addEventListener("keydown", onKey);
+  addEventListener("route", function stop() { clearTimeout(timer); removeEventListener("keydown", onKey); removeEventListener("route", stop); });
   const finish = (button) => busy(button, "Saving…", async () => {
     flush();
     const done = await api(`/papers/${id}/finish`, { method: "POST" });
@@ -43,8 +58,11 @@ export function setupFinish(r, { flush }) {
       <p class="hint">${done.quiz?.length ? "A few review questions are ready whenever you want to check what stuck." : "It's marked as read."}</p>
       <div class="finish-actions">${done.quiz?.length ? `<a class="button" href="/papers/${id}/quiz">Test yourself</a>` : ""}
       <button class="button quiet" id="keep-reading">Keep reading</button></div>`;
-    card.hidden = false;
-    card.querySelector("#keep-reading").onclick = () => (card.hidden = true);
+    show(12000);
+    card.querySelector("#keep-reading").onclick = hide;
+    // the daily goal may count papers: the sidebar (and the reader host around this paper) show it at once
+    dispatchEvent(new Event("goal-changed"));
+    if (parent !== window) parent.dispatchEvent(new Event("goal-changed"));
     scroller.querySelector(".article-end")?.replaceChildren(Object.assign(document.createElement("p"), { textContent: "You've finished this paper." }));
   });
 

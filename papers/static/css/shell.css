@@ -85,6 +85,7 @@ button.side-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow
 .side-bottom-row { display: flex; align-items: center; gap: 4px; }
 .side-bottom-row > .side-item { flex: 1 1 auto; }
 .side-bottom-tools { display: flex; align-items: center; flex: none; }
+.side-theme-step { display: none; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 /* The theme switch sits at the sidebar's foot, small and still */
 .sidebar .theme-switch { position: relative; inset: auto; margin: 0; flex: none; box-shadow: none; background: transparent; border: 0; border-radius: var(--r-pill); }
 .sidebar .theme-switch .theme-thumb, .sidebar .theme-switch button { border-radius: 50%; }
@@ -106,6 +107,9 @@ body.side-rail { --side-w: 56px; }
   body.side-rail .sidebar :is(.side-nav a, .side-goals-head > a[data-nav], .side-item, .side-search) { width: 220px; flex: none; }
   body.side-rail .sidebar .side-bottom-row > .side-item { width: auto; flex: 1 1 auto; }
   body.side-rail:not(.side-peek) .side-bottom-tools, body.side-rail:not(.side-peek) .side-goals-add { display: none; }
+  /* icons only: the theme as one button under Settings (the switch has no room there) */
+  body.side-rail:not(.side-peek) .side-theme-step { display: flex; }
+  body.side-rail:not(.side-peek) .side-theme-step span { opacity: 0; }
   body.side-rail .side-toggle { color: var(--ink); }
 }
 
@@ -373,7 +377,16 @@ body.split-panel-frame .split-ctx { display: inline-flex; align-items: center; g
   border-radius: var(--r-pill); background: none; color: var(--graphite); font: 500 var(--t-xs) var(--ui); cursor: pointer; }
 body.split-panel-frame .split-ctx span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.split-panel-frame .split-ctx:hover { background: var(--tab-idle); color: var(--heading); }
+body.split-panel-frame .panel-head-tools { display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-width: 0; }
 .split-ctx { display: none; }
+/* the back arrow: on whichever side is on the left */
+.split.is-split:not(.is-swapped) .split-side[data-g="1"] .split-back, .split.is-split.is-swapped .split-side[data-g="0"] .split-back { display: none; }
+/* the panel's full view: over the papers, from the sidebar to the edge */
+.split-panel.is-full { left: calc(var(--side-w) + var(--pane-gap)); width: auto; z-index: 32; }
+body.split-panel-frame.reading:is(.chat-full, .notes-full) .notes { left: 0; right: 0; top: 0; }
+body.split-panel-frame.reading:is(.chat-full, .notes-full) .notes > .panel-head { display: flex; }
+/* away (the reader's "Are you still here?"): the whole page softens */
+body.reader-away :is(.split, .split-panel) { filter: blur(6px) saturate(.8); transition: filter .4s ease; }
 /* with the panel open its own bar has everything: the papers' bar loses its notes and panel buttons */
 body.split-panel-open .split-tools { display: none; }
 body.split-panel-open .split .split-head { padding-right: 0 !important; }

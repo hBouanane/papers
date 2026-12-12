@@ -154,6 +154,9 @@ label { font-weight: 500; }
   box-shadow: 0 10px 24px -10px rgb(0 0 0 / .35); transition: transform .45s cubic-bezier(.3, .8, .25, 1); }
 a:hover .cover-wrap .cover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 3px 6px rgb(0 0 0 / .2), 0 24px 40px -10px rgb(0 0 0 / .5); }
 a:hover .cover-wrap .cover-sheet { transform: rotate(9deg) translate(12px, 0); }
+/* The words of a card (its title, its line under it) stay in front of its cover: when the paper behind leans out on
+   hover and passes under them, they still read. (Every part of a card link that isn't the cover is lifted above it.) */
+a:has(.cover-wrap) > :not(.cover-wrap):not(:has(.cover-wrap)) { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .cover-wrap .cover, .cover-sheet { transition: none; } }
 
 /* A paper card: its cover, the title and progress under it (Also reading, a goal's shelf, the Map's chains).
@@ -177,7 +180,10 @@ a:hover .cover-wrap .cover-sheet { transform: rotate(9deg) translate(12px, 0); }
 .foot-go { opacity: 0; transform: translateX(-8px); color: var(--ink); font-weight: 600; }
 .shelf-card:hover .foot-pct { opacity: 0; transform: translateX(8px); transition-delay: 0s; }
 .shelf-card:hover .foot-go { opacity: 1; transform: none; transition-delay: .15s; }
-.arrow { display: inline-block; transition: transform .35s cubic-bezier(.3, .8, .25, 1); }
+/* (centred on the line of text, not sitting on its baseline) */
+.arrow { display: inline-flex; align-items: center; vertical-align: middle; margin-top: -.12em; transition: transform .35s cubic-bezier(.3, .8, .25, 1); }
+.arrow svg { display: block; }
+.foot-go { display: inline-flex; align-items: center; gap: 4px; }
 .shelf-card:hover .arrow, .continue:hover .arrow { transform: translateX(3px); }
 @media (prefers-reduced-motion: reduce) {
   .shelf-card .shelf-title, .foot-swap > *, .arrow { transition: none; }

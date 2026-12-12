@@ -90,6 +90,7 @@ export async function readerHost(wanted, stale) {
   const frames = new Map(); // `${side}:${id}` → that paper's reader on that side
   const panels = new Map(); // id → the panel's frame for that paper
   const wides = new Set(); // the papers whose panel has a tab pulled out (twice as wide)
+  const fulls = new Set(); // the papers whose panel is in full view (over the papers)
 
   // ----- The sides (one or two): drawn again when their number changes; the readers stay where they are -----
   let built = 0;
@@ -97,7 +98,7 @@ export async function readerHost(wanted, stale) {
     built = groups.length;
     root.classList.toggle("is-split", built === 2);
     grid.innerHTML = groups.map((_, i) => `<section class="split-side" data-g="${i}" aria-label="${built === 2 ? (i ? "Right papers" : "Left papers") : "Open papers"}">
-        <div class="split-head">${i === 0 ? `<a href="/" class="tool-btn split-back" title="Back to the library" aria-label="Back to the library">${icon("back", 17)}</a>` : ""}
+        <div class="split-head"><a href="/" class="tool-btn split-back" title="Back to the library" aria-label="Back to the library">${icon("back", 17)}</a>
           <nav class="open-tabs split-tabs" aria-label="Papers on this side"></nav>
           <button type="button" class="reader-tab-add" data-add title="Open a paper${built === 2 ? " on this side" : ""}" aria-label="Open a paper">${icon("plus", 16)}</button></div>
         <div class="split-slot"></div></section>`).join(`<div class="split-gap" role="separator" aria-orientation="vertical" title="Drag to share the width">
@@ -119,6 +120,7 @@ export async function readerHost(wanted, stale) {
     document.body.style.setProperty("--sp-w", `${Math.round(wide)}px`);
     panelEl.hidden = !state.panel.open;
     panelEl.classList.toggle("is-floating", state.panel.float);
+    panelEl.classList.toggle("is-full", fulls.has(state.panel.ctx));
     const box = root.getBoundingClientRect();
     frames.forEach((f, key) => {
       const [side, id] = key.split(":").map(Number);
@@ -317,6 +319,28 @@ export async function readerHost(wanted, stale) {
     __splitChoose: choose,
     __splitFloat: () => { state.panel.float = !state.panel.float; place(); keep(); },
     __splitPanelClose: closePanel,
+    __splitPanelFull: (on, win) => {
+      const id = [...panels].find(([, f]) => f.contentWindow === win)?.[0];
+      if (id === undefined) return;
+      if (on) fulls.add(id); else fulls.delete(id);
+      place();
+    },
+    // "Are you still here?" from a paper: the whole page softens (not just that paper), and its answer goes back there
+    __splitAway: (win, on) => {
+      document.body.classList.toggle("reader-away", on);
+      let card = document.getElementById("split-away");
+      if (!on) { card?.remove(); return; }
+      if (card) return;
+      card = document.createElement("div");
+      card.id = "split-away";
+      card.className = "reader-away-card";
+      card.setAttribute("role", "dialog");
+      card.innerHTML = `<p class="reader-away-title">Are you still here?</p>
+        <p class="reader-away-text">Reading time stopped counting while you were away.</p><button type="button" class="button">I'm here</button>`;
+      document.body.append(card);
+      card.querySelector("button").onclick = () => win.__backHere?.();
+      card.querySelector("button").focus({ preventScroll: true });
+    },
     __splitPanelWide: (on, win) => {
       const id = [...panels].find(([, f]) => f.contentWindow === win)?.[0];
       if (id === undefined) return;

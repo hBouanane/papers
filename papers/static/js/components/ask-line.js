@@ -33,7 +33,14 @@ export function askLine(form, { input, label, key = "" } = {}) {
   // Pointing at it a moment opens it ready to type. Not while you're typing somewhere else, or using something else
   // at the bottom of the page (a menu, a box, a card there): then it stays a line.
   const typingElsewhere = () => document.activeElement?.matches?.("input, textarea, select, [contenteditable], [contenteditable] *") && document.activeElement !== input;
-  const busyElsewhere = () => typingElsewhere() || !!document.querySelector("details[open] > .menu-list, .nd-bar:not([hidden]), .nd-menu:not([hidden])");
+  // (and not when something sits over it or just above it: a card asking something, a menu)
+  const covered = () => {
+    const b = form.getBoundingClientRect();
+    const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+    return top && !form.contains(top);
+  };
+  const busyElsewhere = () => typingElsewhere() || covered()
+    || !!document.querySelector("details[open] > .menu-list, .nd-bar:not([hidden]), .nd-menu:not([hidden]), .finish-card:not([hidden]), .reader-away-card");
   let openTimer = 0;
   form.addEventListener("pointerenter", () => {
     if (!form.classList.contains("is-line")) return clearTimeout(leaveTimer);

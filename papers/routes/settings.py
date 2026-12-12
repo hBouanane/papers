@@ -44,7 +44,7 @@ def settings() -> dict:
             "ai_key_set": bool(cfg["api_key"]), "ai_context": db.setting("ai_context") or "full",
             "ai_vision": db.setting("ai_vision") == "on", "ai_pages": db.setting("ai_pages") == "on",
             "ai_name": providers.ai_name(), "providers": providers.PROVIDERS, "ai_can": capabilities.known(),
-            "language": db.setting("language"), "name": db.setting("name"), "daily_goal": _daily_goal(), "parts": _parts(),
+            "language": db.setting("language"), "name": db.setting("name"), "daily_goal": _daily_goal(), "goal_kind": _goal_kind(), "papers_goal": _papers_goal(), "parts": _parts(),
             "api_key_set": config.anthropic_key_in_env(),
             # which providers have a key saved ("…a1b2"), and where keys are kept, so you never paste one twice
             "keys_saved": {p["id"]: h for p in providers.PROVIDERS
@@ -73,6 +73,16 @@ def save_parts(body: PartsIn):
 def _daily_goal() -> int:
     from papers import streak
     return streak.goal()
+
+
+def _goal_kind() -> str:
+    from papers import streak
+    return streak.kind()
+
+
+def _papers_goal() -> int:
+    from papers import streak
+    return streak.papers_goal()
 
 
 @router.get("/settings")
@@ -163,11 +173,17 @@ def ai_capabilities():
     return {**found, "ai_vision": db.setting("ai_vision") == "on"}
 
 
+CLAUDE_PLAN_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"]
+
+
 @router.get("/ai/models")
 def ai_models():
     """The models the chosen provider offers, to pick from in Settings."""
-    if providers.backend() in ("claude-code", "codex"):
-        raise HTTPException(400, "Subscriptions use their default model; type a model name only if you want another one.")
+    # a subscription has no list to ask for: the models its plan offers (Claude's; ChatGPT's stays on its default)
+    if providers.backend() == "claude-code":
+        return {"models": CLAUDE_PLAN_MODELS}
+    if providers.backend() == "codex":
+        return {"models": []}
     try:
         return {"models": ai.list_models()}
     except ai.AIError as e:

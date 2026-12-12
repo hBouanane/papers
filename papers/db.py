@@ -128,7 +128,8 @@ NOTE_COLUMNS = {"source": "text default ''"}  # 'ai': made by the AI in Deep mod
 def init():
     with connect() as conn:
         conn.executescript(SCHEMA)
-        for table, columns in (("papers", NEW_COLUMNS), ("explanations", EXPLANATION_COLUMNS), ("notes", NOTE_COLUMNS)):
+        for table, columns in (("papers", NEW_COLUMNS), ("explanations", EXPLANATION_COLUMNS), ("notes", NOTE_COLUMNS),
+                               ("reading_days", {"papers": "integer not null default 0"})):  # papers: finished that day
             have = {r["name"] for r in conn.execute(f"pragma table_info({table})")}
             for name, kind in columns.items():
                 if name not in have:
