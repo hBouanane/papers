@@ -265,6 +265,16 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
         return Math.max(0, Math.min(1, top / vp.height));
       } catch { return null; }
     },
+    // The page some text is on, and where on it ({ page, y }), looking first near the page it's thought to be on;
+    // null when it isn't in the paper. Read from the pages' text, without drawing them.
+    async find(text, near = 1) {
+      const order = Array.from({ length: doc.numPages }, (_, i) => i + 1).sort((a, b) => Math.abs(a - near) - Math.abs(b - near));
+      for (const page of order) {
+        const y = await this.locate(page, text);
+        if (y !== null) return { page, y };
+      }
+      return null;
+    },
     // The page a destination of the PDF (from its outline) is on, or null.
     async pageOf(dest) {
       try {

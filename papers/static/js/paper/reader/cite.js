@@ -24,13 +24,21 @@ export function citeHandler(r, views) {
   // Marked where it is: the paper glides to it (to its page first when that isn't drawn yet), then it lights up.
   let chip = null; // what was clicked, lifted until it can land on what it points to (fly.js)
   const mark = (passage, page = null, kind = "passage") => passage ? views.markPassage(passage, page, { kind, chip }) : chip?.drop();
-  // Marked once the glide to its place in the text has settled (the pages there are drawn by then).
-  const markAfter = (passage, glided, kind = "passage") => Promise.resolve(glided).then(() => setTimeout(() => mark(passage, null, kind), 120));
+  // Where only its place in the text is known: in the PDF, its page is found from the pages' text first (near where it
+  // should be), so the paper glides there in one movement; in the Text view, glide there and mark it.
+  const markAfter = async (passage, at, kind = "passage") => {
+    if (r.pdf && passage) {
+      const pdf = r.pdf;
+      const hit = await pdf.find(passage, Math.max(1, Math.round((at / Math.max(1, text().length)) * pdf.pageCount)));
+      if (hit && r.pdf === pdf) return mark(passage, hit.page, kind);
+    }
+    return Promise.resolve(toShare(at)).then(() => setTimeout(() => mark(passage, null, kind), 120));
+  };
 
   return async (kind, ref, _ctx, from = null) => {
     const n = (ref.match(/\d+(?:\.\d+)*/) || [])[0];
     if (!n) return;
-    chip = from ? liftChip(from, ref) : null;
+    chip = from?.land ? from : from ? liftChip(from, ref) : null;
     await inPaper();
     if (kind === "page") {
       if (!r.pdf && r.paper.has_pdf) await views.reopen("pdf");
@@ -49,7 +57,7 @@ export function citeHandler(r, views) {
         chip?.drop();
         return r.pdf.showPoint(f.page, 0, { smooth: true });
       }
-      if (at >= 0) return markAfter(caption, toShare(at));
+      if (at >= 0) return markAfter(caption, at);
       chip?.drop();
       return toast(`Couldn't find ${kind === "table" ? "Table" : "Figure"} ${n} in this paper.`);
     }
@@ -71,7 +79,7 @@ export function citeHandler(r, views) {
         if (page) return mark(o.title, page, "section");
         if (o) { r.pdf.goTo(o.dest); return setTimeout(() => mark(o.title, null, "section"), 350); }
       }
-      if (at >= 0) return markAfter(heading, toShare(at), "section");
+      if (at >= 0) return markAfter(heading, at, "section");
       chip?.drop();
       return toast(`Couldn't find section ${n} in this paper.`);
     }

@@ -325,8 +325,14 @@ export function createViews(r, { notes, vocab, fitBar }) {
     const chip = liftChip(from, part.label);
     if (part.el && r.view === "text") return showHeading(part.el, { chip });
     if (part.page) return markPassage(part.label, part.page, { kind: "section", chip });
-    if (part.at != null) return Promise.resolve(r.scrollToPosition(Math.max(0, part.at - 0.01), { smooth: true }))
-      .then(() => setTimeout(() => markPassage(part.label, null, { kind: "section", chip }), 120));
+    if (part.at != null) {
+      const pdf = r.pdf;
+      return (pdf ? pdf.find(part.label, Math.max(1, Math.round(part.at * pdf.pageCount))) : Promise.resolve(null)).then((hit) => {
+        if (hit && r.pdf === pdf) return markPassage(part.label, hit.page, { kind: "section", chip });
+        return Promise.resolve(r.scrollToPosition(Math.max(0, part.at - 0.01), { smooth: true }))
+          .then(() => setTimeout(() => markPassage(part.label, null, { kind: "section", chip }), 120));
+      });
+    }
     chip.drop();
   };
   return { show, reopen, restore, jumpToNote, bind, openGuide, toPaper, useGuide, markPassage, showHeading, refreshJump: () => r.guideOn && fillJump(guide.sections()) };

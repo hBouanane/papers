@@ -333,15 +333,15 @@ body.split-resizing .split-gap::after { opacity: 1; background: var(--ink); }
 .split-frames { position: absolute; inset: 0; pointer-events: none; }
 .split-frame { position: absolute; border: 0; border-radius: var(--pane-r); background: var(--pane); visibility: hidden; pointer-events: none; }
 .split-frame.is-shown { visibility: visible; pointer-events: auto; }
-body:is(.split-resizing, .split-dragging) :is(.split-frame, .split-panel-frame) { pointer-events: none !important; }
+body:is(.split-resizing, .split-dragging) :is(.split-frame, .split-panel-iframe) { pointer-events: none !important; }
 body.split-resizing { cursor: col-resize; user-select: none; }
 /* the one panel: docked beside the papers, or floating over them in the same place */
 .split-panel { position: fixed; z-index: 30; top: var(--pane-gap); bottom: var(--pane-gap); right: var(--pane-gap); width: var(--sp-w, 420px); }
 /* floating: the same place and header as docked, over the papers, lifted by a soft shadow */
 .split-panel.is-floating { filter: drop-shadow(0 10px 26px rgb(0 0 0 / .35)) drop-shadow(0 2px 6px rgb(0 0 0 / .2)); }
 .split-panel-frames { position: absolute; inset: 0; }
-.split-panel-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; visibility: hidden; }
-.split-panel-frame.is-shown { visibility: visible; }
+.split-panel-iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; visibility: hidden; }
+.split-panel-iframe.is-shown { visibility: visible; }
 .split-panel-grip { position: absolute; z-index: 2; top: 0; bottom: 0; left: calc(-1 * var(--pane-gap) - 2px); width: calc(var(--pane-gap) + 8px); cursor: col-resize; }
 .split-panel-grip::after { content: ""; position: absolute; left: calc(var(--pane-gap) / 2); top: 50%; width: 4px; height: 44px; margin-top: -22px; border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--pencil) 45%, transparent); opacity: 0; transition: opacity .15s; }
@@ -362,7 +362,11 @@ body.split-resizing { cursor: col-resize; user-select: none; }
 body.reading .reader-scroll { overflow-anchor: none; }
 /* the shared panel's frame: only the panel, filling it (its tabs on the frame, as beside a paper) */
 body.split-panel-frame { background: var(--shell); }
-body.split-panel-frame :is(.reader-bar, .reader-scroll, .paper-rail, .guide-scroll, .guide-rail, .guide-ask, .notes-page, .strip, .finish-card) { display: none !important; }
+body.split-panel-frame :is(.reader-bar, .reader-scroll, .paper-rail, .guide-scroll, .guide-rail, .guide-ask, .strip, .finish-card) { display: none !important; }
+/* a tab pulled out of the shared panel: its own pane on the left half of the (now wider) panel, the panel on the right */
+body.split-panel-frame.reading .notes-page { left: 0; right: calc(50% + 4px); top: 0; bottom: 0; width: auto !important; }
+body.split-panel-frame.reading.notesdoc-open .notes { left: calc(50% + 4px); }
+body.split-panel-frame .notes-page-resize { display: none; }
 body.split-panel-frame.reading .notes { left: 0; right: 0; top: 0; bottom: 0; width: auto !important; transform: none; opacity: 1; visibility: visible; }
 body.split-panel-frame .panel-resize { display: none; }
 body.split-panel-frame .split-ctx { display: inline-flex; align-items: center; gap: 6px; max-width: 170px; height: 30px; padding: 0 8px; border: 0;
@@ -370,6 +374,9 @@ body.split-panel-frame .split-ctx { display: inline-flex; align-items: center; g
 body.split-panel-frame .split-ctx span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.split-panel-frame .split-ctx:hover { background: var(--tab-idle); color: var(--heading); }
 .split-ctx { display: none; }
+/* with the panel open its own bar has everything: the papers' bar loses its notes and panel buttons */
+body.split-panel-open .split-tools { display: none; }
+body.split-panel-open .split .split-head { padding-right: 0 !important; }
 body.split-panel-frame.split-one :is(.split-ctx, [data-split-float]) { display: none !important; }
 /* a side's reader: its own panel never shows (the shared one does its work) */
 body.split-reader :is(.notes, .notes-page) { display: none !important; }

@@ -92,7 +92,12 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
     }
   };
   const citeHere = citeHandler(r, views);
-  const cite = panelOnly ? (kind, ref) => parent.__splitCite?.(id, kind, ref) : citeHere;
+  // (from the shared panel: where the click was, in the host's coordinates, so its chip can fly from there)
+  const inHost = (el) => {
+    const b = el?.getBoundingClientRect?.(), f = window.frameElement?.getBoundingClientRect();
+    return b && f ? { left: b.left + f.left, top: b.top + f.top, width: b.width, height: b.height } : null;
+  };
+  const cite = panelOnly ? (kind, ref, _ctx, from) => parent.__splitCite?.(id, kind, ref, inHost(from)) : citeHere;
   if (splitReader) { window.__cite = citeHere; window.__jump = (n) => r.pdf?.showPoint(n, 0, { smooth: true }); }
   let guide = null;
   const ownPanel = setupPanel(r, { notes, cite, allowPages, relay: splitReader, panelOnly, onLibraryChanged: (kind) => libraryChanged(kind), onScreen: () => guide?.shown() });

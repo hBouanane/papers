@@ -51,6 +51,7 @@ export function setupPanel(r, { notes, cite, allowPages = false, relay = false, 
 
   // ----- The pane beside the panel: a tab taken out of it -----
   const showSide = (on) => {
+    if (panelOnly) parent.__splitPanelWide?.(on, window); // the shared panel widens to hold the tab pulled out of it
     side.hidden = !on;
     document.body.classList.toggle("notesdoc-open", on);
     if (!on) setFull(null, false, "side");
@@ -222,7 +223,7 @@ export function setupPanel(r, { notes, cite, allowPages = false, relay = false, 
     const tools = panel.querySelector(".panel-head-tools");
     tools.insertAdjacentHTML("afterbegin", `<button type="button" class="split-ctx" data-split-ctx title="Which paper this panel is for">
         ${icon("document", 14)}<span>${esc(r.paper.title)}</span>${icon("down", 13)}</button>
-      <button type="button" class="icon-button" data-split-float title="Float over the papers, or dock beside them" aria-label="Float or dock the panel">${icon("wider", 16)}</button>`);
+      <button type="button" class="icon-button" data-split-float title="Float over the papers (again to dock it beside them)" aria-label="Float or dock the panel">${icon("float", 16)}</button>`);
     tools.addEventListener("click", (e) => {
       const ctx = e.target.closest("[data-split-ctx]");
       if (ctx) { const b = ctx.getBoundingClientRect(); parent.__splitChoose?.({ left: b.left, top: b.bottom, width: b.width }); }

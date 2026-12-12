@@ -19,6 +19,7 @@ import { icon } from "./icons.js";
 import { askBarFor, askContext } from "./components/library-ask.js";
 import { openPaperFinder } from "./components/paper-finder.js";
 import { setTabs, shellFor, tabsList } from "./shell.js";
+import { liftChip } from "./paper/reader/fly.js";
 
 const KEY = "papers.split";
 const PULL = 56; // px of pull before a tab comes free
@@ -88,6 +89,7 @@ export async function readerHost(wanted, stale) {
   const layer = root.querySelector(".split-frames"), panelLayer = panelEl.querySelector(".split-panel-frames");
   const frames = new Map(); // `${side}:${id}` → that paper's reader on that side
   const panels = new Map(); // id → the panel's frame for that paper
+  const wides = new Set(); // the papers whose panel has a tab pulled out (twice as wide)
 
   // ----- The sides (one or two): drawn again when their number changes; the readers stay where they are -----
   let built = 0;
@@ -108,7 +110,13 @@ export async function readerHost(wanted, stale) {
     root.style.setProperty("--share", String(state.share));
     root.classList.toggle("is-swapped", state.swapped && groups.length === 2);
     document.body.classList.toggle("split-docked", state.panel.open && !state.panel.float);
-    document.body.style.setProperty("--sp-w", `${Math.round(state.panel.width)}px`);
+    document.body.classList.toggle("split-panel-open", state.panel.open); // (its buttons leave the papers' bar)
+    // the panels of the papers on screen are made ready in the background, so turning to one is at once
+    if (state.panel.open) groups.forEach((g) => panelFor(g.active));
+    // (a tab pulled out of the panel gets a pane of its own beside it: the panel is twice as wide)
+    const isWide = wides.has(state.panel.ctx);
+    const wide = isWide ? Math.min(state.panel.width * 2 + 8, innerWidth * 0.62) : state.panel.width;
+    document.body.style.setProperty("--sp-w", `${Math.round(wide)}px`);
     panelEl.hidden = !state.panel.open;
     panelEl.classList.toggle("is-floating", state.panel.float);
     const box = root.getBoundingClientRect();
@@ -120,7 +128,10 @@ export async function readerHost(wanted, stale) {
       // hidden, not removed and not shrunk: it stays drawn, at its size, for when its tab comes back
       f.classList.toggle("is-shown", groups[side]?.active === id);
     });
-    panels.forEach((f, id) => f.classList.toggle("is-shown", id === state.panel.ctx));
+    // the panel for the paper it's for, once it's ready; until then the one already on screen stays (no blank)
+    const want = panels.get(state.panel.ctx);
+    const showing = want?.dataset.ready ? want : [...panels.values()].find((f) => f.classList.contains("is-shown")) || want;
+    panels.forEach((f) => f.classList.toggle("is-shown", f === showing));
   };
   const sizes = new ResizeObserver(() => place());
   sizes.observe(root);
@@ -225,12 +236,13 @@ export async function readerHost(wanted, stale) {
   const panelFor = (id) => {
     if (!panels.has(id)) {
       const f = document.createElement("iframe");
-      f.className = "split-panel-frame";
+      f.className = "split-panel-iframe";
       f.title = `The panel for ${titles.get(id) || "this paper"}`;
       f.src = `/papers/${id}/read?beside=1&panel=1`;
       f.addEventListener("load", () => focusMark());
       panelLayer.append(f);
       panels.set(id, f);
+      whenReady(f, "__panel", () => { f.dataset.ready = "1"; place(); });
     }
     return panels.get(id);
   };
@@ -287,11 +299,30 @@ export async function readerHost(wanted, stale) {
 
   const hooks = {
     __splitPanel: ask,
-    __splitCite: (id, kind, ref) => follow(id, "__cite", [kind, ref]),
+    // a citation clicked in the panel: its chip lifts here, over everything, and lands on the place in the paper's
+    // reader (whose positions are its own: they're moved into the host's)
+    __splitCite: (id, kind, ref, from) => {
+      const chip = from ? liftChip({ getBoundingClientRect: () => from }, ref) : null;
+      const side = () => [state.focused, ...groups.keys()].find((i) => groups[i].active === id);
+      const lands = chip && {
+        land: (to) => {
+          const f = side() !== undefined ? shownFrame(side())?.getBoundingClientRect() : null;
+          return chip.land(to && f ? { left: to.left + f.left, top: to.top + f.top, width: to.width, height: to.height } : null);
+        },
+        drop: () => chip.drop(),
+      };
+      follow(id, "__cite", [kind, ref, null, lands]);
+    },
     __splitJump: (id, page) => follow(id, "__jump", [page]),
     __splitChoose: choose,
     __splitFloat: () => { state.panel.float = !state.panel.float; place(); keep(); },
     __splitPanelClose: closePanel,
+    __splitPanelWide: (on, win) => {
+      const id = [...panels].find(([, f]) => f.contentWindow === win)?.[0];
+      if (id === undefined) return;
+      if (on) wides.add(id); else wides.delete(id);
+      place();
+    },
     __splitFocus: (win) => { const i = sideOf(win); if (i !== null) focus(i); },
     __splitOpened: (win, id, title) => { // a link in a paper opened another: it opens on that side, in that reader
       const i = sideOf(win);
@@ -351,7 +382,8 @@ export async function readerHost(wanted, stale) {
     state.share = Math.min(0.8, Math.max(0.2, state.swapped ? 1 - x : x));
   });
   drag((e) => e.target.closest(".split-panel-grip"), (m) => {
-    state.panel.width = Math.min(760, Math.max(320, panelEl.getBoundingClientRect().right - m.clientX));
+    const w = panelEl.getBoundingClientRect().right - m.clientX;
+    state.panel.width = Math.min(760, Math.max(320, wides.has(state.panel.ctx) ? (w - 8) / 2 : w));
   });
   root.addEventListener("pointerdown", (e) => {
     const tab = e.target.closest(".split-tabs .tab");
@@ -362,7 +394,6 @@ export async function readerHost(wanted, stale) {
       if (groups.length === 1) {
         if (groups[0].tabs.length < 2) return null; // one paper: nothing to put beside it
         const s = root.querySelector(".split-slot").getBoundingClientRect();
-        if (y < s.top) return null;
         return x > s.left + s.width / 2 ? { to: 1, rect: { left: s.left + s.width / 2, top: s.top, width: s.width / 2, height: s.height } } : null;
       }
       const s = [...root.querySelectorAll(".split-side")].find((el) => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
