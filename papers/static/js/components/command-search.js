@@ -16,7 +16,7 @@ export function openCommandSearch({ papers = [], goals = [] } = {}) {
       <label class="finder-search">${icon("search", 18)}
         <input type="search" placeholder="Find a paper, a goal, or search inside your papers…" aria-label="Find a paper, a goal, or search inside your papers" autocomplete="off"></label>
       <div class="finder-list" role="listbox"></div>
-      <div class="finder-foot"><span class="finder-keys"><kbd>↑</kbd><kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</span></div>
+      <div class="finder-foot"><span class="finder-keys"><kbd class="kbd-icon">${icon("up", 12)}</kbd><kbd class="kbd-icon">${icon("down", 12)}</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</span></div>
       <input type="file" accept="application/pdf,.pdf" hidden></div>`;
   document.body.append(back);
   const box = back.querySelector(".finder"), input = box.querySelector("input[type=search]"), list = box.querySelector(".finder-list");

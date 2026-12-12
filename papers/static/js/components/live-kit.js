@@ -211,7 +211,7 @@ function liveRuntime() {
   const partCard = (id) => {
     const p = parts[id] || {};
     return `<div class="card is-part"><span class="kicker">Part of the figure</span><h3>${esc(p.title || id)}</h3><p>${gloss(p.text || "")}</p>
-      ${p.io ? `<p class="io"><b>In → out:</b> ${esc(p.io)}</p>` : ""}${p.formula ? `<div class="formula">${esc(p.formula)}</div>` : ""}${quote(p.quote)}
+      ${p.io ? `<p class="io"><b>In and out:</b> ${esc(p.io)}</p>` : ""}${p.formula ? `<div class="formula">${esc(p.formula)}</div>` : ""}${quote(p.quote)}
       <div class="card-foot"><button class="link" data-ask="${esc(id)}">Ask about this</button><button class="link" data-unpin>${at >= 0 ? "Back to the step" : "Close"}</button></div></div>`;
   };
   const draw = (preview) => {

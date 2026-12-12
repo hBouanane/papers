@@ -24,7 +24,7 @@ export async function openPaperFinder(anchor, { openIds = [], onPick = null } = 
     <div class="finder-foot">
       <label class="button quiet small finder-upload">${icon("upload", 15)}<span>Upload a PDF</span>
         <input type="file" accept="application/pdf,.pdf" hidden></label>
-      <span class="finder-keys"><kbd>↑</kbd><kbd>↓</kbd> to pick, <kbd>Enter</kbd> to open</span>
+      <span class="finder-keys"><kbd class="kbd-icon">${icon("up", 12)}</kbd><kbd class="kbd-icon">${icon("down", 12)}</kbd> to pick, <kbd>Enter</kbd> to open</span>
     </div>`;
   document.body.append(box);
   const input = box.querySelector("input[type=search]"), list = box.querySelector(".finder-list");

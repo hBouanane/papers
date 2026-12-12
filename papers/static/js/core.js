@@ -240,7 +240,7 @@ export function showShortcuts(extra = []) {
     document.body.append(box);
     box.onclick = () => box.remove();
   }
-  box.innerHTML = `<h2>Keyboard shortcuts</h2><dl>${keys.map(([k, what]) => `<div><dt><kbd>${k}</kbd></dt><dd>${what}</dd></div>`).join("")}</dl>
+  box.innerHTML = `<h2>Keyboard shortcuts</h2><dl>${keys.map(([k, what]) => `<div><dt>${k.startsWith("<kbd") ? k : `<kbd>${k}</kbd>`}</dt><dd>${what}</dd></div>`).join("")}</dl>
     <p class="faint">Click anywhere on this box or press Escape to close.</p>`;
 }
 

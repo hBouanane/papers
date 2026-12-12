@@ -1,6 +1,7 @@
 // Settings: name, language, the AI model and what it can do, and where everything is kept. Everything saves as you change it.
 import { confirmAction } from "../components/confirm.js";
 import { currentTheme } from "../theme.js";
+import { icon } from "../icons.js";
 import { combobox } from "../components/combobox.js";
 import { chooseFolder } from "../components/folderpicker.js";
 import { api, app, busy, empty, esc, loading, toast } from "../core.js";
@@ -44,14 +45,8 @@ function aboutProvider(p, s) {
 const bytes = (n) => n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e9 ? `${(n / 1e6).toFixed(1)} MB` : `${(n / 1e9).toFixed(2)} GB`;
 // The reader's view switch shows Original and Guide; the Text view only when it's switched on here.
 const textViewOn = () => { try { return localStorage.getItem("papers.textView") === "on"; } catch { return false; } };
-// Reading time counts only while you're really there; you can turn it off (what you've read still counts).
 // The theme's three looks, each with its picture: the sun, half a moon (dim), the moon.
-const THEME_SVG = (inner) => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
-const THEME_ICONS = {
-  light: THEME_SVG('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
-  dim: THEME_SVG('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),
-  dark: THEME_SVG('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
-};
+const THEME_ICONS = { light: icon("sun", 18), dim: icon("dim", 18), dark: icon("moon", 18) };
 // The daily goal counts reading time or papers finished (papers/streak.py); its choices follow what it counts.
 const GOAL_CHOICES = { time: [0, 10, 15, 20, 30, 45, 60], papers: [0, 1, 2, 3, 5] };
 const goalLabel = (kind, g) => (!g ? "No goal" : kind === "papers" ? `${g} paper${g === 1 ? "" : "s"} a day` : `${g} minutes a day`);

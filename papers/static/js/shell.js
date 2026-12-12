@@ -46,8 +46,8 @@ export function initShell() {
   side.innerHTML = `<div class="side-top">
       <button type="button" class="side-btn side-toggle" data-side-toggle aria-label="Shrink the sidebar to icons">${icon("panel-left", 18)}</button>
       <a href="/" class="wordmark">Papers</a></div>
-    <button type="button" class="side-search" data-side-search title="Find a paper or ask (${MAC ? "⌘K" : "Ctrl K"})">
-      ${icon("search", 16)}<span>Search</span><kbd>${MAC ? "⌘K" : "Ctrl K"}</kbd></button>
+    <button type="button" class="side-search" data-side-search title="Find a paper or ask (${MAC ? "Cmd K" : "Ctrl K"})">
+      ${icon("search", 16)}<span>Search</span><kbd>${MAC ? "Cmd K" : "Ctrl K"}</kbd></button>
     <nav class="side-nav" aria-label="Sections">${SECTIONS.map(([key, href, ico, label]) =>
       `<a href="${href}" data-nav="${key}" title="${label}">${icon(ico, 18)}<span>${label}</span></a>`).join("")}</nav>
     <section class="side-group" id="side-reading-group" hidden><h2 class="side-label"><span>Reading now</span></h2>

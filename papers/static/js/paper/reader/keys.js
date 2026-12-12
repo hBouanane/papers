@@ -1,11 +1,13 @@
 // Keyboard shortcuts in the reader. Returns a function that removes them.
 import { showShortcuts, toast } from "../../core.js";
 import { toggleDarkPages } from "../../readprefs.js";
+import { icon } from "../../icons.js";
 
+const ARROWS = `<kbd class="kbd-icon">${icon("left", 13)}</kbd> <kbd class="kbd-icon">${icon("right", 13)}</kbd>`; // (the keys, drawn)
 const HELP = [
   ["s", "Skimming on or off (nothing counts while it's on)"], ["w", "Mark the hard words on or off"], ["d", "Dark PDF pages on or off"], ["n", "Open or close Ask, Words and Notes"],
   ["e", "Explain the selected text"], ["h", "Highlight the selected text, or turn the highlighter on and off"], ["l", "Listen to the selected text"],
-  ["+ −", "Zoom the PDF (or Ctrl + mouse wheel, or pinch)"], ["← →", "In the guide: the previous or next section"],
+  ["+ −", "Zoom the PDF (or Ctrl + mouse wheel, or pinch)"], [ARROWS, "In the guide: the previous or next section"],
 ];
 
 export function bindKeys(r, { progress, panel, selection, highlighter, zoom, vocab, guide }) {

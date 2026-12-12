@@ -404,7 +404,7 @@ async function drawCompare(stage, spec, ctx) {
   stage.innerHTML = `<div class="cmp-sides">${sides.map(side).join("")}</div>
     ${(c.pairs || []).length ? `<ul class="cmp-pairs">${c.pairs.map((p, i) => `<li data-pair="${i}" style="--pair:${PAIR[i % PAIR.length]}">
       <i aria-hidden="true"></i><strong>${esc(p.same || "The same part")}</strong>
-      <span class="faint">${esc(label(0, p.left))} ↔ ${esc(label(1, p.right))}</span></li>`).join("")}</ul>`
+      <span class="faint">${esc(label(0, p.left))} · ${esc(label(1, p.right))}</span></li>`).join("")}</ul>`
       : `<p class="faint">No parts were matched with confidence.</p>`}`;
   const light = (i) => {
     stage.querySelectorAll("[data-pair]").forEach((el) => el.classList.toggle("is-lit", i != null && el.dataset.pair === i));
