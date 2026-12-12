@@ -135,17 +135,20 @@ export function createViews(r, { notes, vocab, fitBar }) {
     const c = r.cited;
     if (!c || (c.page && n !== c.page && n !== c.page + 1)) return;
     const at = markPdfPassage(layer, c.text);
-    if (at && !c.found) { c.found = true; setTimeout(() => r.pdf?.showPoint(at.page, at.y), 60); }
+    if (at && !c.found) { c.found = true; setTimeout(() => r.pdf?.showPoint(at.page, at.y, { smooth: !!c.smooth }), 60); }
   };
   const showCited = (cited) => {
     r.cited = cited;
+    scroller.querySelectorAll(".hl-cited").forEach((l) => l.remove()); // one passage marked at a time
     if (r.view === "text") {
       const mark = markTextPassage(scroller.querySelector("#article"), cited.text);
-      if (mark) { cited.found = true; r.scrollToElement(mark); }
+      if (mark) { cited.found = true; r.scrollToElement(mark, { smooth: !!cited.smooth, offset: 120 }); }
     } else {
       scroller.querySelectorAll(".page[data-page-number] .textLayer").forEach((layer) => {
         if (layer.childElementCount) markCitedPage(Number(layer.closest(".page").dataset.pageNumber), layer);
       });
+      // not drawn yet: glide to its page; it's marked (and the last bit of the way taken) when its text is ready
+      if (!cited.found && cited.page && cited.smooth) r.pdf?.showPoint(cited.page, 0, { smooth: true });
     }
     setTimeout(() => {
       if (r.cited === cited && !cited.found && !cited.quiet) toast(cited.page ? `Opened at page ${cited.page}; the exact passage couldn't be marked.` : "Couldn't find the exact passage in this view.");
@@ -262,6 +265,7 @@ export function createViews(r, { notes, vocab, fitBar }) {
   const useGuide = (g) => { guide = g; };
 
   // Mark a passage where the paper is shown (a section's heading, a figure's caption) and bring it into view.
-  const markPassage = (text, page = null) => text && showCited({ text, page, quiet: true });
+  // a citation in an answer (reader/cite.js): glide there and mark it
+  const markPassage = (text, page = null) => text && showCited({ text, page, quiet: true, smooth: true });
   return { show, reopen, restore, jumpToNote, bind, openGuide, toPaper, useGuide, markPassage, refreshJump: () => r.guideOn && fillJump(guide.sections()) };
 }

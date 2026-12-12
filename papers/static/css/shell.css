@@ -153,6 +153,9 @@ body:not(.side-hidden) .topbar:has(> .bar-start:empty) { height: 10px; }
 /* your notes and the panel: the two things that open beside the paper, together at the strip's right end (not by the +) */
 .reader-tabs .reader-notes-btn { margin-left: auto; }
 .reader-tabs .reader-panel-btn { margin-left: 2px; }
+/* with the panel open its Notes tab is right there: the button only shows while it's closed */
+body.notes-open .reader-tabs .reader-notes-btn { display: none; }
+body.notes-open .reader-tabs .reader-panel-btn { margin-left: auto; }
 .reader-tabs .reader-back { flex: none; color: var(--pencil); }
 
 /* ---------- Reading: the paper, the notes page and the panel side by side, each its own sheet ----------
@@ -202,21 +205,21 @@ body.reading .reader-scroll.has-rail::-webkit-scrollbar { display: none; }
 /* The panel, like the reader: its tabs (Ask, Words, Highlights) sit on the grey frame, the others soft grey blocks and
    the one you're on white, joining the panel's sheet under it; the sheet starts below them. */
 body.reading .notes { background: none; border: 0; }
-body.reading .notes > .panel-head { height: 40px; padding: 0 0 0 2px; gap: 4px; justify-content: space-between; align-items: flex-end; border: 0; background: none; }
-body.reading .notes .panel-tabs { align-self: stretch; align-items: flex-end; gap: 4px; padding: 0 10px; background: none; border-radius: 0; }
-body.reading .notes .panel-tabs [role=tab] { position: relative; flex: none; width: 112px; min-width: 0; height: 32px; margin-bottom: 4px; padding: 0 10px; border-radius: var(--r-md); background: var(--tab-idle);
+body.reading :is(.notes, .notes-page) > .panel-head { height: 40px; padding: 0 0 0 2px; gap: 4px; justify-content: space-between; align-items: flex-end; border: 0; background: none; }
+body.reading :is(.notes, .notes-page) .panel-tabs { flex: 0 1 auto; min-width: 0; align-self: stretch; align-items: flex-end; gap: 4px; padding: 0 10px; background: none; border-radius: 0; }
+body.reading :is(.notes, .notes-page) .panel-tabs [role=tab] { position: relative; flex: 0 1 112px; width: 112px; min-width: 60px; overflow: hidden; text-overflow: ellipsis; height: 32px; margin-bottom: 4px; padding: 0 10px; border-radius: var(--r-md); background: var(--tab-idle);
   text-align: center; white-space: nowrap;
   color: var(--pencil); font: 500 var(--t-sm) var(--ui); box-shadow: none; }
-body.reading .notes .panel-tabs [role=tab]:hover { background: var(--tab-hover); color: var(--graphite); }
-body.reading .notes .panel-tabs [role=tab][aria-selected=true] { height: 36px; margin-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; background: var(--pane); color: var(--heading); }
-body.reading .notes .panel-tabs [role=tab][aria-selected=true]::before, body.reading .notes .panel-tabs [role=tab][aria-selected=true]::after {
+body.reading :is(.notes, .notes-page) .panel-tabs [role=tab]:hover { background: var(--tab-hover); color: var(--graphite); }
+body.reading :is(.notes, .notes-page) .panel-tabs [role=tab][aria-selected=true] { height: 36px; margin-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; background: var(--pane); color: var(--heading); }
+body.reading :is(.notes, .notes-page) .panel-tabs [role=tab][aria-selected=true]::before, body.reading :is(.notes, .notes-page) .panel-tabs [role=tab][aria-selected=true]::after {
   content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; pointer-events: none; }
-body.reading .notes .panel-tabs [role=tab][aria-selected=true]::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--pane) 10px); }
-body.reading .notes .panel-tabs [role=tab][aria-selected=true]::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--pane) 10px); }
-body.reading .notes .panel-head-tools { align-self: center; }
-body.reading .notes .panel-head-tools .icon-button:hover { background: var(--tab-idle); }
+body.reading :is(.notes, .notes-page) .panel-tabs [role=tab][aria-selected=true]::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--pane) 10px); }
+body.reading :is(.notes, .notes-page) .panel-tabs [role=tab][aria-selected=true]::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--pane) 10px); }
+body.reading :is(.notes, .notes-page) .panel-head-tools { align-self: center; }
+body.reading :is(.notes, .notes-page) .panel-head-tools .icon-button:hover { background: var(--tab-idle); }
 /* no edge along the top, as the paper's sheet: the tab you're on runs straight into it, with no line between */
-body.reading .notes > .pane { background: var(--pane); border: 1px solid var(--pane-edge); border-top-color: transparent; border-radius: var(--pane-r) var(--pane-r) var(--pane-r) var(--pane-r); }
+body.reading :is(.notes, .notes-page) > .pane { background: var(--pane); border: 1px solid var(--pane-edge); border-top-color: transparent; border-radius: var(--pane-r) var(--pane-r) var(--pane-r) var(--pane-r); }
 /* The conversation's own bar, at the top of its sheet: its name (click: all conversations), +, full view */
 body.reading .pane-ask { position: relative; }
 body.reading .pane-ask .chat-head { position: static; display: flex; align-items: center; gap: 2px; flex: none; height: 46px; max-width: none; padding: 0 6px 0 8px;
@@ -264,3 +267,22 @@ body.lib-ask-docked .shell-main { margin-right: calc(var(--lib-ask-w) + 2 * var(
 .recall-backdrop, .road-backdrop { opacity: .2; }
 .map-backdrop { opacity: .18 !important; }
 .recall-backdrop { inset: 56px var(--pane-gap) 0 calc(var(--side-w) + var(--pane-gap)); }
+
+/* ---------- Pulling a tab out (reader/tab-drag.js): held back like drawn out of water, then free ---------- */
+body.reading :is(.notes, .notes-page) .panel-tabs [role=tab] { touch-action: none; }
+body.reading :is(.notes, .notes-page) .panel-tabs [role=tab].is-pulling { z-index: 3; transition: none; cursor: grabbing;
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / .5); }
+body.reading :is(.notes, .notes-page) .panel-tabs [role=tab].is-settling { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+body.reading :is(.notes, .notes-page) .panel-tabs [role=tab].is-lifted { opacity: .35; }
+.tab-ghost { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; display: grid; place-items: center; height: 36px; padding: 0 14px;
+  border-radius: var(--r-md); background: var(--pane); color: var(--heading); font: 500 var(--t-sm) var(--ui); white-space: nowrap; cursor: grabbing;
+  box-shadow: 0 22px 44px -14px rgb(0 0 0 / .55), 0 0 0 1px var(--line-soft); will-change: transform; }
+.tab-ghost.is-landing { transition: transform .34s cubic-bezier(.2, .9, .3, 1.1), opacity .34s ease; }
+.dock-hint { position: fixed; z-index: 35; pointer-events: none; border-radius: var(--pane-r); background: color-mix(in srgb, var(--ink) 6%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, transparent); opacity: 0; transform: scale(.985);
+  transition: opacity .2s ease, transform .3s cubic-bezier(.2, .8, .2, 1), background .2s ease, box-shadow .2s ease; }
+.dock-hint.is-on { opacity: 1; transform: none; }
+.dock-hint.is-ready { background: color-mix(in srgb, var(--ink) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 50%, transparent); }
+/* a pane's full view hides the other one */
+body.reading.chat-full .notes-page { visibility: hidden; }
+body.reading.notes-full .notes-page .pane-ask .composer { left: 50%; right: auto; width: min(720px, calc(100% - 48px)); transform: translateX(-50%); }

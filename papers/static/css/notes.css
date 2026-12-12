@@ -25,28 +25,16 @@
 .nd-more-list { left: auto; right: 0; min-width: 220px; }
 .nd-more-list > button { display: flex; align-items: center; gap: 8px; }
 .nd-body { position: relative; flex: 1; min-height: 0; display: flex; }
-/* Beside the paper: the same build as the panel and the paper. The pages of your notes are tabs on the grey frame (the
-   one you're on joins the sheet, with no line between), the tools sit on the frame at the right, the sheet is below. */
-body.reading .nd.is-pane { height: 100%; }
-body.reading .nd.is-pane .nd-top { height: 40px; padding: 0 2px 0 0; gap: 2px; align-items: stretch; border: 0; background: none; }
-body.reading .nd.is-pane .nd-tabs { align-items: flex-end; gap: 4px; padding: 0 10px; overflow: hidden; }
-/* the tabs keep their room; the word count gives way (and goes when the pane is narrow) */
-body.reading .nd.is-pane .nd-tabs { flex: 0 1 auto; min-width: 118px; }
+/* Beside the paper: a tab like the others (the panel's Notes, or a pane of its own when dragged out). The pane's
+   tab on the frame says "Notes"; in the sheet, the notes' own bar is like the conversation's: the pages of your notes as
+   small chips, the word count and the tools at the right, no line under it. */
+.pane-doc { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.pane-doc > .notes-page-body { flex: 1; }
+body.reading .nd.is-pane { height: 100%; container: ndpane / inline-size; }
+body.reading .nd.is-pane .nd-top { height: 46px; padding: 0 6px 0 8px; border: 0; }
+body.reading .nd.is-pane .nd-tabs { flex: 0 1 auto; min-width: 0; }
 body.reading .nd.is-pane .nd-status { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-body.reading .nd.is-pane { container: ndpane / inline-size; }
 @container ndpane (max-width: 330px) { body.reading .nd.is-pane .nd-status { display: none; } body.reading .nd.is-pane .nd-tabs { margin-right: auto; } }
-body.reading .nd.is-pane .nd-tab { position: relative; justify-content: center; min-width: 88px; max-width: 160px; height: 32px; margin-bottom: 4px; padding: 0 12px;
-  border-radius: var(--r-md); background: var(--tab-idle); color: var(--pencil); }
-body.reading .nd.is-pane .nd-tab:hover { background: var(--tab-hover); color: var(--graphite); }
-body.reading .nd.is-pane .nd-tab[aria-selected="true"] { height: 36px; margin-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; background: var(--pane); color: var(--heading); }
-body.reading .nd.is-pane .nd-tab[aria-selected="true"]::before, body.reading .nd.is-pane .nd-tab[aria-selected="true"]::after {
-  content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; pointer-events: none; }
-body.reading .nd.is-pane .nd-tab[aria-selected="true"]::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--pane) 10px); }
-body.reading .nd.is-pane .nd-tab[aria-selected="true"]::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--pane) 10px); }
-body.reading .nd.is-pane .nd-tab-add { align-self: center; margin-bottom: 0; }
-body.reading .nd.is-pane .nd-tab-add:hover, body.reading .nd.is-pane .nd-top .icon-button:hover { background: var(--tab-idle); }
-body.reading .nd.is-pane .nd-top > :not(.nd-tabs) { align-self: center; }
-body.reading .nd.is-pane .nd-body { background: var(--pane); border: 1px solid var(--pane-edge); border-top-color: transparent; border-radius: var(--pane-r); overflow: hidden; }
 .nd-scroll { flex: 1; min-width: 0; overflow-y: auto; padding: 18px 28px 28px; scrollbar-width: thin; }
 .nd-page > :first-child { margin-top: 0; }
 /* The rail of your headings (in the pane), in place of the scrollbar, as beside the paper and the chat */
@@ -93,7 +81,7 @@ body.reading .nd.is-pane .nd-body { background: var(--pane); border: 1px solid v
 .nd-page span[data-cite]:hover { background: var(--ink-tint); color: var(--ink); }
 /* Words someone commented on */
 .nd-page span[data-c] { background: color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 2px; cursor: pointer; }
-.nd-page span[data-c].is-flash { animation: cite-blink 1.6s ease-in-out 1; }
+.nd-page span[data-c].is-flash { animation: cite-ripple 1.2s ease-out 1; }
 /* Tables you type in */
 .nd-page table { width: 100%; margin: .8em 0; border-collapse: collapse; font: 400 var(--t-md)/1.45 var(--ui); }
 .nd-page :is(th, td) { min-width: 60px; padding: 6px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
@@ -269,7 +257,7 @@ body.reading .nd.is-pane .nd-body { background: var(--pane); border: 1px solid v
 body.reading.notes-full .notes-page { left: var(--rx); right: var(--ry); width: auto; z-index: 30; }
 body.reading.notes-full .notes-page-resize { display: none; }
 body.reading.notes-full :is(.reader-bar, .reader-scroll, .paper-rail, .guide-rail, .guide-ask, .notes, .reader-route) { visibility: hidden; }
-body.reading.notes-full .nd.is-pane .nd-scroll { padding: 28px 40px 48px; }
-body.reading.notes-full .nd.is-pane :is(.nd-page, .nd-start) { max-width: 860px; margin-inline: auto; }
-body.reading.notes-full .nd.is-pane .nd-page { font-size: 16.5px; line-height: 1.75; }
-body.reading.notes-full .nd-full-btn { background: var(--tab-idle); color: var(--heading); }
+:is(body.reading.notes-full .notes-page, body.reading.chat-full .notes) .nd.is-pane .nd-scroll { padding: 28px 40px 48px; }
+:is(body.reading.notes-full .notes-page, body.reading.chat-full .notes) .nd.is-pane :is(.nd-page, .nd-start) { max-width: 860px; margin-inline: auto; }
+:is(body.reading.notes-full .notes-page, body.reading.chat-full .notes) .nd.is-pane .nd-page { font-size: 16.5px; line-height: 1.75; }
+.nd-full-btn[aria-pressed="true"] { background: var(--tab-idle); color: var(--heading); }

@@ -2,6 +2,7 @@
 // It draws only the pages near the screen, keeps a selectable text layer, follows links inside the
 // PDF (like citations), and zooms smoothly: pages are stretched at once and redrawn sharp shortly
 // after, around the point you zoom at.
+import { glide } from "./glide.js";
 const PDFJS = "/vendor/pdfjs"; // pdf.js 4.4.168, shipped with Papers so PDFs open without internet
 const MAX_WIDTH = 920; // px: wider pages are hard to read line by line
 const CSS_PER_PDF_UNIT = 96 / 72; // PDF.js scale 1 shows a page at 96 dpi
@@ -229,11 +230,23 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     // (After fitText: marks and highlights are measured on the text where it will stay.)
     onTextLayerRendered(listener) { textListeners.push(listener); },
     get page() { return view.currentPageNumber; },
-    // Scroll so that a point on a page (y as a fraction of its height) is near the top of the screen.
-    showPoint(pageNumber, y = 0) {
+    // Scroll so that a point on a page (y as a fraction of its height) is near the top of the screen
+    // ({ smooth: true }: a calm glide there, glide.js).
+    showPoint(pageNumber, y = 0, { smooth = false } = {}) {
       const div = container.querySelector(`.page[data-page-number="${pageNumber}"]`);
-      if (!div) return;
-      container.scrollTop += div.getBoundingClientRect().top - container.getBoundingClientRect().top + y * div.clientHeight - 120;
+      if (!div) return Promise.resolve();
+      const top = container.scrollTop + div.getBoundingClientRect().top - container.getBoundingClientRect().top + y * div.clientHeight - 120;
+      if (smooth) return glide(container, top);
+      container.scrollTop = top;
+      return Promise.resolve();
+    },
+    // The page a destination of the PDF (from its outline) is on, or null.
+    async pageOf(dest) {
+      try {
+        const d = typeof dest === "string" ? await doc.getDestination(dest) : dest;
+        const ref = Array.isArray(d) ? d[0] : null;
+        return ref == null ? null : typeof ref === "number" ? ref + 1 : (await doc.getPageIndex(ref)) + 1;
+      } catch { return null; }
     },
     // PDF.js can throw while cancelling a page that is half drawn; closing must still go ahead.
     // The document itself stays loaded for the next time this paper opens (cachedDoc).

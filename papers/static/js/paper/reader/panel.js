@@ -1,7 +1,9 @@
-// The side panel: Ask (conversations with the AI about the paper, chat/conversation.js), Words (the paper's
-// vocabulary) and Notes, one tab at a time. Drag its left edge to resize it, or use Wider; the width is remembered.
+// The side panel: Ask (conversations with the AI about the paper, chat/conversation.js), Notes (your notes, a
+// document: components/notes-doc.js), Words (the paper's vocabulary) and Highlights, one tab at a time. One of them can
+// be dragged out into a pane of its own beside the panel (reader/tab-drag.js). Drag the left edges to resize.
 import { conversationView } from "../../chat/conversation.js";
 import { api, renderVocab, toast } from "../../core.js";
+import { tabDrag } from "./tab-drag.js";
 
 const WIDTH_KEY = "papers.panelWidth";
 const MIN = 340;
@@ -14,43 +16,108 @@ const saveWidth = (w) => { try { localStorage.setItem(WIDTH_KEY, String(Math.rou
 
 export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChanged, onScreen } = {}) {
   const { id, $ } = r;
-  const panel = $("#notes");
+  const panel = $("#notes"), side = $("#notes-page");
+  // The panel's tabs, in their order. Any of them can be dragged out into a pane of its own beside the panel
+  // (reader/tab-drag.js): one at a time, so two panes at most; dragging it back (or its ×) puts it back.
+  const ORDER = ["ask", "doc", "words", "notes"];
+  const NAMES = { ask: "Ask", doc: "Notes", words: "Words", notes: "Highlights" };
+  const SIDE_KEY = "papers.sidePane";
+  let out = null; // the tab that's out of the panel, in the pane beside it
+  const paneOf = (name) => r.$(`.pane[data-pane="${name}"]`);
+  const tabOf = (name) => panel.querySelector(`.panel-tabs [data-pane="${name}"]`);
   const isOpen = () => document.body.classList.contains("notes-open");
-  const setOpen = (open, pane) => {
-    document.body.classList.toggle("notes-open", open);
-    if (!open) document.body.classList.remove("chat-full");
-    if (!pane) return;
-    r.$$(".panel-tabs [data-pane]").forEach((b) => b.setAttribute("aria-selected", b.dataset.pane === pane));
-    r.$$(".pane").forEach((el) => (el.hidden = el.dataset.pane !== pane));
+  const selected = () => panel.querySelector(".panel-tabs [aria-selected=true]:not([hidden])")?.dataset.pane;
+  const select = (pane) => {
+    panel.querySelectorAll(".panel-tabs [data-pane]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.pane === pane)));
+    panel.querySelectorAll(":scope > .pane").forEach((el) => (el.hidden = el.dataset.pane !== pane));
+    if (pane === "doc") notesDocument();
   };
-  // The notes page: its own pane between the paper and this panel (the button on the tabs row opens and closes it).
+  const syncNotesBtn = () => $("#toggle-notes-page").classList.toggle("is-on", out === "doc" || (isOpen() && selected() === "doc"));
+  const setOpen = (open, pane) => {
+    if (pane && pane === out) { // it has a pane of its own: that's where it shows
+      if (open) showSide(true);
+      return;
+    }
+    document.body.classList.toggle("notes-open", open);
+    if (!open) setFull(null, false, "panel");
+    if (pane) select(pane);
+    else if (open && !selected()) select(ORDER.find((n) => n !== out));
+    syncNotesBtn();
+  };
+
+  // ----- The pane beside the panel: a tab taken out of it -----
+  const showSide = (on) => {
+    side.hidden = !on;
+    document.body.classList.toggle("notesdoc-open", on);
+    if (!on) setFull(null, false, "side");
+    syncNotesBtn();
+  };
+  const settle = () => requestAnimationFrame(() => dispatchEvent(new Event("resize"))); // rails and the paper measure again
+  const takeOut = (name) => {
+    if (out === name || !ORDER.includes(name)) return;
+    if (out) putBack(out, { show: false });
+    setFull(null, false);
+    out = name;
+    const el = paneOf(name);
+    side.append(el);
+    el.hidden = false;
+    tabOf(name).hidden = true;
+    side.querySelector(".panel-tabs").innerHTML = `<button role="tab" data-pane="${name}" aria-selected="true">${NAMES[name]}</button>`;
+    if (!selected()) select(ORDER.find((n) => n !== name));
+    showSide(true);
+    if (name === "doc") notesDocument();
+    try { localStorage.setItem(SIDE_KEY, name); } catch { /* this visit */ }
+    settle();
+  };
+  const putBack = (name = out, { show = true } = {}) => {
+    if (!name || out !== name) return;
+    setFull(null, false);
+    const el = paneOf(name);
+    const next = ORDER.slice(ORDER.indexOf(name) + 1).map(paneOf).find((p) => p?.parentNode === panel);
+    panel.insertBefore(el, next || null);
+    tabOf(name).hidden = false;
+    out = null;
+    side.querySelector(".panel-tabs").innerHTML = "";
+    showSide(false);
+    try { localStorage.setItem(SIDE_KEY, ""); } catch { /* this visit */ }
+    if (show) setOpen(true, name);
+    else el.hidden = selected() !== name;
+    settle();
+  };
+  $("#side-back").onclick = () => putBack(out, { show: isOpen() });
+
+  // ----- Your notes (components/notes-doc.js), a tab like the others -----
   let doc = null;
   // A quote or a figure in the notes leads to its page in the paper.
   const jumpTo = (n) => {
     if (!n) return;
-    setNotesFull(false); // the paper comes back to show it
-    if (r.pdf) r.pdf.goToPage(n);
+    setFull(null, false); // the paper comes back to show it
+    if (r.pdf) r.pdf.showPoint(n, 0, { smooth: true });
     else toast(`On page ${n} of the original PDF (switch to Original to see it).`);
   };
   const notesDocument = () => (doc ??= import("../../components/notes-doc.js")
-    .then(({ notesDoc }) => notesDoc($("#notes-page-doc"), id, { mode: "pane", onJump: jumpTo, onClose: () => setNotesPage(false), onFull: (on) => setNotesFull(on) })));
-  // Full view of the notes: they widen in place over the paper and the panel (notes-doc's button; again to come back).
-  const setNotesFull = (on) => {
-    document.body.classList.toggle("notes-full", on);
-    if (on) document.body.classList.remove("chat-full");
-    doc?.then((d) => d.setFull(on));
+    .then(({ notesDoc }) => notesDoc($("#notes-page-doc"), id, { mode: "pane", onJump: jumpTo, onFull: (on) => setFull("doc", on) })));
+  // Full view: the pane a tab is in (the panel, or the one beside it) widens over the paper; again to come back.
+  const setFull = (name, on, where = null) => {
+    const cl = document.body.classList;
+    if (name === null) {
+      if (!on) cl.remove(...(where === "side" ? ["notes-full"] : where === "panel" ? ["chat-full"] : ["chat-full", "notes-full"]));
+    } else {
+      const inSide = name === out;
+      cl.toggle(inSide ? "notes-full" : "chat-full", on);
+      if (on) cl.remove(inSide ? "chat-full" : "notes-full");
+    }
+    // the buttons say whether the pane they're in is in full view
+    const full = (n) => document.body.classList.contains(n === out ? "notes-full" : "chat-full");
+    const b = paneOf("ask")?.querySelector(".chat-full-btn");
+    if (b) { b.classList.toggle("is-on", full("ask")); b.title = full("ask") ? "Back beside the paper" : "Full view: the conversation where the paper is, like the guide"; }
+    doc?.then((d) => d.setFull(full("doc")));
   };
-  const setNotesPage = (open) => {
-    document.body.classList.toggle("notesdoc-open", open);
-    if (!open) setNotesFull(false);
-    $("#notes-page").hidden = !open;
-    $("#toggle-notes-page").classList.toggle("is-on", open);
-    try { localStorage.setItem("papers.notesPage", open ? "open" : ""); } catch { /* this visit */ }
-    if (open) notesDocument();
-  };
+  // The notes button on the strip: your notes in a click while the panel is closed (when it's open, its Notes tab is there).
+  $("#toggle-notes-page").onclick = () => (out === "doc" ? putBack("doc", { show: false }) : setOpen(true, "doc"));
   // Things sent to the notes: a passage of the paper ("To notes" on a selection), an answer from the chat.
   const toNotes = async (e) => {
-    setNotesPage(true);
+    if (out !== "doc" && !(isOpen() && selected() === "doc")) setOpen(true, "doc");
     const d = await notesDocument();
     if (e.type === "notes-add-quote") await d.addQuote(e.detail.text, e.detail.page);
     else await d.addMarkdown(e.detail.md, e.detail.label);
@@ -66,8 +133,7 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
     doc?.then((d) => d.destroy());
     removeEventListener("route", stopNotes);
   });
-  $("#toggle-notes-page").onclick = () => setNotesPage($("#notes-page").hidden);
-  // The notes page is as wide as you drag its left edge (remembered); shell.css still keeps the paper readable beside it.
+  // The pane beside the panel is as wide as you drag its left edge (remembered); shell.css keeps the paper readable.
   const NOTES_W = "papers.notesPageWidth";
   const setNotesWidth = (w) => document.body.style.setProperty("--notes-page-w", `${Math.round(Math.min(760, Math.max(280, w)))}px`);
   try { const w = Number(localStorage.getItem(NOTES_W)); if (w) setNotesWidth(w); } catch { /* the usual width */ }
@@ -76,17 +142,17 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
     e.preventDefault();
     notesGrip.setPointerCapture(e.pointerId);
     document.body.classList.add("notes-resizing");
-    const right = $("#notes-page").getBoundingClientRect().right;
+    const right = side.getBoundingClientRect().right;
     const move = (m) => setNotesWidth(right - m.clientX);
     notesGrip.addEventListener("pointermove", move);
     notesGrip.addEventListener("pointerup", () => {
       notesGrip.removeEventListener("pointermove", move);
       document.body.classList.remove("notes-resizing");
-      try { localStorage.setItem(NOTES_W, String(Math.round($("#notes-page").offsetWidth))); } catch { /* this visit */ }
+      try { localStorage.setItem(NOTES_W, String(Math.round(side.offsetWidth))); } catch { /* this visit */ }
     }, { once: true });
   });
-  try { if (localStorage.getItem("papers.notesPage") === "open") setNotesPage(true); } catch { /* closed */ }
-  addEventListener("route", function closeNotesPage() { document.body.classList.remove("notesdoc-open"); removeEventListener("route", closeNotesPage); });
+  addEventListener("route", function closeSide() { document.body.classList.remove("notesdoc-open", "notes-full"); removeEventListener("route", closeSide); });
+  tabDrag({ panel, side, out: () => out, takeOut, putBack, isOpen });
 
   // ----- Width: drag the left edge -----
   const setWidth = (w, remember = true) => {
@@ -129,22 +195,25 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   });
 
   // ----- Opening, closing and the tabs -----
-  $(".panel-tabs").onclick = (e) => {
+  panel.querySelector(".panel-tabs").onclick = (e) => {
     const b = e.target.closest("[data-pane]");
     if (b) setOpen(true, b.dataset.pane);
   };
-  // Full view: the conversation takes the paper's place, read like the guide (its button is in the conversation's bar).
-  const setFull = (on) => {
-    document.body.classList.toggle("chat-full", on);
-    if (on) setNotesFull(false);
-    const b = panel.querySelector(".chat-full-btn");
-    if (b) { b.title = on ? "Back beside the paper" : "Full view: the conversation where the paper is, like the guide"; b.classList.toggle("is-on", on); }
-  };
-  panel.addEventListener("click", (e) => { if (e.target.closest(".chat-full-btn")) setFull(!document.body.classList.contains("chat-full")); });
-  addEventListener("route", function endFull() { setFull(false); setNotesFull(false); removeEventListener("route", endFull); });
+  // Full view of the conversation (the button in its bar): the pane it's in widens over the paper.
+  const fullClick = (e) => { const b = e.target.closest(".chat-full-btn"); if (b) setFull("ask", !b.classList.contains("is-on")); };
+  panel.addEventListener("click", fullClick);
+  side.addEventListener("click", fullClick);
+  addEventListener("route", function endFull() { setFull(null, false); removeEventListener("route", endFull); });
   const toggle = () => setOpen(!isOpen());
   $("#toggle-notes").onclick = toggle;
   $("#close-notes").onclick = () => setOpen(false);
+
+  // The tab you had out last time comes out again (the notes page's "Read beside the paper" asks for the notes).
+  try {
+    let start = localStorage.getItem(SIDE_KEY) || "";
+    if (localStorage.getItem("papers.notesPage") === "open") { start = "doc"; localStorage.removeItem("papers.notesPage"); }
+    if (start) takeOut(start);
+  } catch { /* none out */ }
 
   // ----- Words -----
   const renderWords = () => renderVocab($("#reader-vocab"), r.paper, { compact: true });

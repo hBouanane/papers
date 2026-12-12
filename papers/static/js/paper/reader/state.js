@@ -1,5 +1,6 @@
 // What every part of the reader shares: the paper, the page's elements, the open view, and where you are in it.
 import { app } from "../../core.js";
+import { glide } from "../../glide.js";
 
 export function readerState({ id, paper, language, view }) {
   const $ = (sel) => app.querySelector(sel);
@@ -16,8 +17,11 @@ export function readerState({ id, paper, language, view }) {
     settling: false, // true while a view (re)opens and the page is briefly short or empty
     maxScroll,
     positionNow: () => Math.min(1, Math.max(0, scroller.scrollTop / maxScroll())),
-    scrollToPosition: (position) => (scroller.scrollTop = position * maxScroll()),
-    scrollToElement: (el) =>
-      (scroller.scrollTop += el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 16),
+    // { smooth: true }: a calm glide there (glide.js) instead of a jump
+    scrollToPosition: (position, { smooth = false } = {}) => (smooth ? glide(scroller, position * maxScroll()) : (scroller.scrollTop = position * maxScroll())),
+    scrollToElement: (el, { smooth = false, offset = 16 } = {}) => {
+      const top = scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - offset;
+      return smooth ? glide(scroller, top) : (scroller.scrollTop = top);
+    },
   };
 }

@@ -12,16 +12,18 @@ export function citeHandler(r, views) {
     if (!r.pdf && r.paper.has_pdf && r.view !== "text") await views.reopen("pdf");
   };
   const text = () => r.paper.text || "";
-  // A place in the paper's text (as a share of it), shown in whichever view is open.
-  const toShare = (at) => r.scrollToPosition(Math.max(0, at / Math.max(1, text().length) - 0.01));
+  // A place in the paper's text (as a share of it), shown in whichever view is open (a glide, not a jump).
+  const toShare = (at) => r.scrollToPosition(Math.max(0, at / Math.max(1, text().length) - 0.01), { smooth: true });
   // The line of the paper's text that starts at `at` (a heading, the start of a caption), to find and mark on the page.
   const lineAt = (at, max = 90) => {
     const rest = text().slice(at).replace(/^\s+/, "");
     const line = rest.split("\n")[0];
     return line.slice(0, max).trim();
   };
-  // Marked a moment later, once the page has been drawn where we went.
-  const mark = (passage, page = null) => passage && setTimeout(() => views.markPassage(passage, page), 350);
+  // Marked where it is: the paper glides to it (to its page first when that isn't drawn yet), then it lights up.
+  const mark = (passage, page = null) => passage && views.markPassage(passage, page);
+  // Marked once the glide to its place in the text has settled (the pages there are drawn by then).
+  const markAfter = (passage, glided) => passage && Promise.resolve(glided).then(() => setTimeout(() => views.markPassage(passage), 120));
 
   return async (kind, ref) => {
     const n = (ref.match(/\d+(?:\.\d+)*/) || [])[0];
@@ -29,7 +31,7 @@ export function citeHandler(r, views) {
     await inPaper();
     if (kind === "page") {
       if (!r.pdf && r.paper.has_pdf) await views.reopen("pdf");
-      return r.pdf ? r.pdf.goToPage(Number(n)) : toast("Page numbers point into the PDF, and this paper has none.");
+      return r.pdf ? r.pdf.showPoint(Number(n), 0, { smooth: true }) : toast("Page numbers point into the PDF, and this paper has none.");
     }
     if (kind === "figure" || kind === "table") {
       figures ??= await api(`/papers/${r.id}/figures`).catch(() => []);
@@ -39,10 +41,10 @@ export function citeHandler(r, views) {
       const caption = f?.caption ? f.caption.replace(/\s+/g, " ").slice(0, 80) : at >= 0 ? lineAt(at) : "";
       if (f?.page && r.paper.has_pdf) {
         if (!r.pdf) await views.reopen("pdf");
-        r.pdf.goToPage(f.page);
-        return mark(caption, f.page);
+        if (caption) return mark(caption, f.page);
+        return r.pdf.showPoint(f.page, 0, { smooth: true });
       }
-      if (at >= 0) { toShare(at); return mark(caption); }
+      if (at >= 0) return markAfter(caption, toShare(at));
       return toast(`Couldn't find ${kind === "table" ? "Table" : "Figure"} ${n} in this paper.`);
     }
     if (kind === "section") {
@@ -57,17 +59,19 @@ export function citeHandler(r, views) {
         const h = [...r.scroller.querySelectorAll("#article h2, #article h3, #article h4")].find((x) => starts(x.textContent))
           || [...r.scroller.querySelectorAll("#article p")].find((x) => inText.test(x.textContent));
         if (h) {
-          r.scrollToElement(h);
-          h.classList.remove("is-flash");
+          r.scrollToElement(h, { smooth: true, offset: 120 });
+          r.scroller.querySelectorAll(".is-flash").forEach((x) => x.classList.remove("is-flash"));
           void h.offsetWidth; // start the mark's fade again
           h.classList.add("is-flash");
           return;
         }
       } else if (r.pdf) {
         const o = r.pdf.outline.find((x) => starts(x.title));
-        if (o) { r.pdf.goTo(o.dest); return mark(o.title); }
+        const page = o ? await r.pdf.pageOf(o.dest) : null;
+        if (page) return mark(o.title, page);
+        if (o) { r.pdf.goTo(o.dest); return setTimeout(() => views.markPassage(o.title), 350); }
       }
-      if (at >= 0) { toShare(at); return mark(heading); }
+      if (at >= 0) return markAfter(heading, toShare(at));
       return toast(`Couldn't find section ${n} in this paper.`);
     }
     toast("That points to an equation; look near the passage the answer is about.");
