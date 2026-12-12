@@ -16,7 +16,7 @@
 .other-model .advanced { margin-top: 4px; display: grid; gap: 8px; }
 .other-model .advanced[open] { padding-bottom: 4px; }
 @media (max-width: 560px) { .other-model { padding-left: 0; } }
-#ai-form select { width: 100%; font: var(--t-md) var(--ui); color: var(--graphite); background-color: var(--field); border: 1px solid var(--line);
+:is(#ai-form, #meaning-form) select { width: 100%; font: var(--t-md) var(--ui); color: var(--graphite); background-color: var(--field); border: 1px solid var(--line);
   border-radius: var(--r-control); height: 38px; padding: 0 34px 0 10px; } /* (no padding above and below: the text sits level with the arrow) */
 #ai-form .advanced { display: grid; gap: 8px; margin-top: 4px; }
 .ai-field { display: grid; gap: 8px; }
@@ -86,9 +86,6 @@ input.secret:not(:placeholder-shown) { -webkit-text-security: disc; font-family:
 .set-row > label, .set-row > .label { margin: 9px 0 0; }
 .set-row .hint { margin: 4px 0 0; }
 @media (max-width: 600px) { .set-row { grid-template-columns: 1fr; } .set-row > label, .set-row > .label { margin: 0; } }
-/* The AI's two jobs, each set up the same way */
-.ai-sub { margin: 22px 0 8px; padding-top: 18px; border-top: 1px solid var(--line-soft); font-size: 15px; color: var(--heading); }
-#ai-form > .hint + .ai-sub { margin-top: 8px; padding-top: 0; border-top: 0; }
 .ls-rebuild { display: inline-block; margin-top: 10px; font-size: 13px; }
 
 /* Search by meaning: installing Papers' own model; what's kept per model */

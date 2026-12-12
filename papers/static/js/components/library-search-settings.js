@@ -30,7 +30,7 @@ export async function drawLibrarySearch(box, onSaved = () => {}) {
   box.innerHTML = `
     <div class="ai-state ${!s.meaning || (chosen?.ready && (s.meaning !== "local" || local.ready)) ? "ready" : "todo"}">${state}</div>
     ${s.error && !needsKey ? `<p class="error">${esc(s.error)}</p>` : ""}
-    <label for="ls-provider">Provider</label>
+    <div class="set-row"><label for="ls-provider">Provider</label><div>
     <select id="ls-provider"><option value="" ${!s.meaning ? "selected" : ""}>Off: keywords only</option>
       ${GROUPS.map(([label, ids]) => `<optgroup label="${label}">${ids.filter((id) => byId[id]).map((id) => `<option value="${id}" ${s.meaning === id ? "selected" : ""}>${esc(byId[id].name)}${byId[id].needs_key && byId[id].ready ? " · key saved" : ""}</option>`).join("")}</optgroup>`).join("")}</select>
     <p class="hint">${ABOUT[s.meaning] || `Uses ${esc(chosen?.name || "")}'s embeddings; your passages are sent to it once, and each question.`}
@@ -38,15 +38,15 @@ export async function drawLibrarySearch(box, onSaved = () => {}) {
     ${!local.ready ? `<div class="ls-install">${s.installing === "working" ? `<span class="spinner-inline" aria-hidden="true"></span> Installing Papers' own model… (a minute or two)`
       : s.installing && s.installing !== "done" ? `<span class="error">${esc(s.installing)}</span>`
       : `<button type="button" class="button secondary small" id="ls-install">Install Papers' own model</button>
-        <span class="hint">Free, private, offline; then it's used by default.</span>`}</div>` : ""}
+        <span class="hint">Free, private, offline; then it's used by default.</span>`}</div>` : ""}</div></div>
     ${needsKey ? `<div class="ai-field"><label for="ls-key">API key</label>
       <input id="ls-key" class="secret" type="text" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore placeholder="Paste your key">
       <p class="hint">The same key ${esc(chosen.name.split(" (")[0])} uses for answers, if you choose it there too.</p></div>` : ""}
-    ${s.meaning ? `<label for="ls-model">Model</label>
-      <div class="model-row"><input id="ls-model" list="ls-models" value="${esc(s.chosen_model)}" placeholder="${esc(chosen?.model || "")}">
+    ${s.meaning ? `<div class="set-row"><label for="ls-model">Model</label><div>
+      <div class="model-row"><input id="ls-model" list="ls-models" value="${esc(s.chosen_model)}" placeholder="${esc(chosen?.model || "")}" autocomplete="off" spellcheck="false">
         ${s.meaning !== "local" ? `<button type="button" class="button secondary small" id="ls-list">List models</button>` : ""}</div>
       <datalist id="ls-models"></datalist>
-      <button type="button" class="link-button ls-rebuild" id="ls-rebuild">Read every paper again</button>` : ""}
+      <button type="button" class="link-button ls-rebuild" id="ls-rebuild">Read every paper again</button></div></div>` : ""}
     ${s.stored?.length ? `<div class="ls-stored"><span class="label">Kept on this computer</span>
       ${s.stored.map((m) => `<div class="ls-stored-row"><span><strong>${esc(nice(m.model))}</strong>
         ${m.model === s.model ? `<span class="tag">in use</span>` : ""}</span>

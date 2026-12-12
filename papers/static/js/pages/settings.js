@@ -72,7 +72,8 @@ export async function settingsPage(stale) {
   app.innerHTML = `<div class="container page narrow settings-page">
     <div class="page-head"><h1 class="page-title">Settings</h1></div>
     <p class="tip">Changes are saved as you make them.</p>
-    <nav class="set-nav" aria-label="Sections">${[["name-form", "You"], ["ai-form", "AI"], ["features-form", "What the AI can do"], ["parts-form", "For each paper"],
+    <nav class="set-nav" aria-label="Sections">${[["name-form", "You"], ["ai-form", "AI"], ["features-form", "What the AI can do"],
+      ["meaning-form", "Passages by meaning"], ["parts-form", "For each paper"],
       ["search-form", "Finding papers"], ["storage-form", "Storage"]].map(([id, label]) => `<button type="button" data-to="${id}">${label}</button>`).join("")}</nav>
     <form class="sheet form" id="name-form">
       ${head("You")}
@@ -94,8 +95,7 @@ export async function settingsPage(stale) {
     </form>
     <form class="sheet form" id="ai-form">
       ${head("AI")}
-      <p class="hint">Two jobs, each set up the same way: which model writes the answers, and which finds passages by meaning.</p>
-      <h3 class="ai-sub">Writes answers</h3>
+      <p class="hint">The model that writes the answers, explanations and notes.</p>
       <div class="ai-state" id="ai-state"></div>
       <div class="set-row"><label for="ai-provider">Provider</label><div>
       <select id="ai-provider">${AI_GROUPS.map(([group, label]) => `<optgroup label="${label}">${s.providers.filter((p) => p.group === group)
@@ -128,8 +128,6 @@ export async function settingsPage(stale) {
       </details>
       <div class="check-row"><button type="button" class="button secondary small" id="ai-test">Check it works</button>
         <p id="ai-status" class="hint" role="status"></p></div>
-      <h3 class="ai-sub" id="library-search">Finds passages by meaning <span class="faint">(optional)</span></h3>
-      <div id="ls-box"></div>
     </form>
     <form class="sheet form" id="features-form">
       ${head("What the AI can do")}
@@ -137,6 +135,11 @@ export async function settingsPage(stale) {
       <div class="ai-can" id="ai-can"></div>
       ${toggle("ai-vision", s.ai_vision, "Look at figures", "See the paper's figures and point at their parts.")}
       ${toggle("ai-pages", s.ai_pages, "Interactive pages", "Let the AI write a small interactive page, in a sealed frame.")}
+    </form>
+    <form class="sheet form" id="meaning-form">
+      ${head(`Finds passages by meaning <span class="faint">(optional)</span>`)}
+      <p class="hint">Set up like the model that writes answers. Off, your library is searched by keywords.</p>
+      <div id="ls-box"></div>
     </form>
     <form class="sheet form" id="parts-form">
       ${head("For each paper")}
@@ -189,8 +192,8 @@ export async function settingsPage(stale) {
   app.querySelectorAll("form").forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); document.activeElement?.blur?.(); }));
   // Search by meaning: set up like the model above it (components/library-search-settings.js)
   import("../components/library-search-settings.js").then(({ drawLibrarySearch }) =>
-    drawLibrarySearch(q("#ls-box"), (note) => saved("#ai-form", note)));
-  if (location.hash === "#library-search") q("#library-search")?.scrollIntoView({ block: "start" });
+    drawLibrarySearch(q("#ls-box"), (note) => saved("#meaning-form", note)));
+  if (location.hash === "#library-search") q("#meaning-form")?.scrollIntoView({ block: "start" });
 
   // ----- Name and language -----
   q("#parts-form").addEventListener("click", async (e) => {
