@@ -96,6 +96,12 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
     sessionStorage.removeItem(`papers.ask.${id}`);
     if (asked?.text) setTimeout(() => panel.attach(asked.text, asked.label), 300);
   } catch { /* nothing asked */ }
+  // A citation clicked in the notes on their own page (a section, a figure): it's followed here, into the paper.
+  try {
+    const cited = JSON.parse(sessionStorage.getItem(`papers.cite.${id}`) || "null");
+    sessionStorage.removeItem(`papers.cite.${id}`);
+    if (cited?.kind) setTimeout(() => cite(cited.kind, cited.ref), 500);
+  } catch { /* nothing to follow */ }
   guide = setupGuide(r, {
     cite, toPaper: () => views.toPaper(), onShown: () => { vocab.refresh(); views.refreshJump(); },
     onChange: () => panel.chat.redraw(), // the guide on screen isn't repeated in the chat beside it

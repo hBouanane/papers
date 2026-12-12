@@ -73,6 +73,9 @@ body.side-hidden .sidebar { padding-inline: 0; }
 .side-dot.is-read { border-color: transparent; background: color-mix(in srgb, var(--pencil) 55%, transparent); }
 .side-paper:has(.is-read) { color: var(--pencil); }
 .side-loose { color: var(--pencil); }
+/* "Not in a goal" opens like a goal (its row is a button, not a link) */
+button.side-item { flex: 1; width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.side-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* The foot: today's reading against your goal, then Settings with the theme switch beside it. Stacked, so in the
    icons-only sidebar the ring and the Settings icon stay in the icons' column. */

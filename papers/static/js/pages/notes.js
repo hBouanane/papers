@@ -8,7 +8,8 @@ import { notesDoc } from "../components/notes-doc.js";
 export async function notesPage(id, stale) {
   const p = await api(`/papers/${id}`);
   if (stale()) return;
-  setBar({ back: { href: `/papers/${id}`, label: p.title } });
+  // back to where you read it (the reader), with the notes beside the paper
+  setBar({ back: { href: `/papers/${id}/read`, label: p.title } });
   app.innerHTML = `<div class="notes-full">
     <nav class="notes-outline" aria-label="Outline"><p class="notes-outline-head">Outline</p><div class="notes-outline-list"></div></nav>
     <div class="notes-main">
@@ -25,7 +26,12 @@ export async function notesPage(id, stale) {
     try { sessionStorage.setItem(`papers.page.${id}`, String(page)); } catch { /* opens where you stopped */ }
     go(`/papers/${id}/read`);
   };
-  const doc = notesDoc(app.querySelector(".notes-full-doc"), id, { mode: "page", onJump: jump });
+  // a citation in the notes (a section, a figure): the reader opens and follows it, as it does from the chat
+  const followCite = (kind, ref) => {
+    try { sessionStorage.setItem(`papers.cite.${id}`, JSON.stringify({ kind, ref })); } catch { /* opens where you stopped */ }
+    go(`/papers/${id}/read`);
+  };
+  const doc = notesDoc(app.querySelector(".notes-full-doc"), id, { mode: "page", onJump: jump, onCite: followCite });
   // The outline: the headings of the page you're on; click one to go to it.
   const list = app.querySelector(".notes-outline-list");
   const drawOutline = () => {

@@ -82,7 +82,7 @@ export const readerHtml = (p, id, language) => `
       <div class="notes-page-resize" id="notes-page-resize" title="Drag to resize" aria-hidden="true"></div>
       <div class="panel-head">
         <div class="panel-tabs" role="tablist" title="Drag the tab back onto the panel to put it back"></div>
-        <span class="panel-head-tools">${iconButton("close", "Put it back in the panel", { attrs: 'id="side-back"' })}</span>
+        <span class="panel-head-tools">${iconButton("panel", "Close (it goes back into the panel)", { attrs: 'id="side-back"' })}</span>
       </div>
     </section>
     <div class="finish-card sheet" id="finish-card" role="dialog" aria-live="polite" hidden></div>

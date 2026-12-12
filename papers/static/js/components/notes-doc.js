@@ -29,7 +29,7 @@ const TOP = (page, node) => { // the block (a child of the page) a node is in
   return el && el.parentNode === page ? el : null;
 };
 
-export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClose = null, onFull = null } = {}) {
+export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onCite = null, onClose = null, onFull = null } = {}) {
   box.innerHTML = `<div class="nd is-${mode}">
     <div class="nd-top">
       <nav class="nd-tabs" role="tablist" aria-label="Pages of your notes"></nav>
@@ -518,8 +518,12 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
     if (paperLink && !getSelection().toString()) { e.preventDefault(); go(paperLink.getAttribute("href")); return; }
     const web = e.target.closest?.("a[href^='http']");
     if (web && (e.ctrlKey || e.metaKey)) { open(web.href, "_blank", "noopener"); return; }
+    // a citation (§3.1, Fig. 2, Table 3, p. 5): into the paper, where the chat's citations go (reader/cite.js)
     const cite = e.target.closest?.("span[data-cite]");
-    const n = cite ? Number((/p\.\s*(\d+)/i.exec(cite.dataset.cite) || [])[1]) : 0;
+    const ref = cite?.dataset.cite.trim() || "";
+    const kind = ref.startsWith("§") ? "section" : /^(Fig|Figure)/i.test(ref) ? "figure" : /^Table/i.test(ref) ? "table" : /^Eq/i.test(ref) ? "equation" : "page";
+    if (cite && onCite && kind !== "page") return onCite(kind, ref);
+    const n = cite ? Number((/p\.\s*(\d+)/i.exec(ref) || [])[1]) : 0;
     if (n) return onJump(n);
     const fig = e.target.closest?.("figure[data-kind=figure] img");
     if (fig) return onJump(Number(fig.closest("figure").dataset.page) || 0);
@@ -789,7 +793,6 @@ export function notesDoc(box, paperId, { mode = "pane", onJump = () => {}, onClo
     setFull(on) {
       if (!fullBtn) return;
       fullBtn.setAttribute("aria-pressed", String(on));
-      fullBtn.innerHTML = icon(on ? "narrower" : "expand", 16);
       fullBtn.title = on ? "Back beside the paper and the chat" : "Full view: the notes over the paper and the chat (again to bring them back)";
       requestAnimationFrame(() => rail?.refresh?.());
     },

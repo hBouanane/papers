@@ -77,7 +77,7 @@ export function initShell() {
     else if (innerWidth < 900 && e.target.closest(".sidebar a")) document.body.classList.add("side-hidden"); // narrow: close after a pick
     if (e.target.closest("[data-side-search]")) openCommandSearch({ papers, goals });
     const fold = e.target.closest("[data-fold]");
-    if (fold) { e.preventDefault(); toggleGoal(Number(fold.dataset.fold)); }
+    if (fold) { e.preventDefault(); toggleGoal(fold.dataset.fold === "loose" ? 0 : Number(fold.dataset.fold)); }
     const add = e.target.closest(".reader-tab-add"); // + after the tabs: find a paper to open beside them
     if (add) openPaperFinder(add, { openIds: tabs.map((t) => t.id) });
     const x = e.target.closest("[data-tab-close]");
@@ -167,14 +167,25 @@ function drawGoals() {
           <a href="/goals/${g.id}" class="side-item${goalHere() === g.id ? " active" : ""}" title="${esc(g.goal)}: ${read} of ${mine.length} read">
             ${ring(mine.length ? read / mine.length : 0)}<span>${esc(g.goal)}</span><small class="side-count num">${read}/${mine.length}</small></a></div>
         ${open ? `<div class="side-papers">${rows || `<p class="side-none">No papers yet.</p>`}</div>` : ""}</div>`;
-  }).join("") + (loose.length ? `<a href="/goals" class="side-item side-loose" title="Papers in no goal">${icon("document", 16)}
-      <span>Not in a goal</span><small class="side-count num">${loose.length}</small></a>` : "")
+  }).join("") + (loose.length ? looseGroup(loose) : "")
     + (goals.length ? "" : `<p class="side-none">Say what you want to understand, and Papers finds the papers.</p>`);
+}
+
+// The papers in no goal, as a group like a goal's: it opens to them, right here (0 stands for it among the open goals).
+function looseGroup(loose) {
+  const open = openGoals.has(0);
+  const rows = loose.map((p) => `<a href="/papers/${p.id}/read" class="side-item side-paper${p.id === paperHere() ? " active" : ""}" title="${esc(p.title)}">
+      <i class="side-dot is-${p.status === "read" ? "read" : p.status === "reading" ? "reading" : "new"}" aria-hidden="true"></i><span>${esc(p.title)}</span></a>`).join("");
+  return `<div class="side-goal side-loose${open ? " is-open" : ""}">
+      <div class="side-goal-row">
+        <button type="button" class="side-fold" data-fold="loose" aria-expanded="${open}" aria-label="${open ? "Close" : "Open"} the papers in no goal">${icon("right", 14)}</button>
+        <button type="button" class="side-item" data-fold="loose" title="Papers you haven't put in a goal">${icon("document", 16)}<span>Not in a goal</span><small class="side-count num">${loose.length}</small></button></div>
+      ${open ? `<div class="side-papers">${rows}</div>` : ""}</div>`;
 }
 
 async function toggleGoal(id) {
   if (openGoals.has(id)) openGoals.delete(id);
-  else { openGoals.add(id); if (!order.has(id)) await fetchOrder(id); }
+  else { openGoals.add(id); if (id && !order.has(id)) await fetchOrder(id); }
   keepOpenGoals();
   drawGoals();
 }

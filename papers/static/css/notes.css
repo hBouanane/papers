@@ -130,8 +130,8 @@ body.reading .nd.is-pane .nd-status { flex: 0 1 auto; min-width: 0; overflow: hi
 /* ---------- What floats: the bar over a selection, the menus, the grip, a table's and a chart's bars ---------- */
 .nd-bar { position: fixed; z-index: 60; display: flex; width: max-content; align-items: center; gap: 1px; padding: 4px; border-radius: var(--r-lg);
   background: var(--sheet); box-shadow: var(--shadow-pop); animation: pane-in .12s ease-out; }
-.nd-bar .nd-tool { width: 30px; min-width: 30px; height: 30px; border-radius: var(--r-sm) !important; }
-.nd-bar .nd-tool-text { width: auto; flex: none; white-space: nowrap; display: inline-flex; gap: 5px; padding: 0 9px; font: 500 var(--t-sm) var(--ui); }
+.nd-bar button.nd-tool { width: 30px; min-width: 30px; height: 30px; border-radius: var(--r-sm) !important; }
+.nd-bar button.nd-tool.nd-tool-text { width: auto; border-radius: var(--r-sm) !important; flex: none; white-space: nowrap; display: inline-flex; gap: 5px; padding: 0 9px; font: 500 var(--t-sm) var(--ui); }
 .nd-bar .nd-tool-ai { color: var(--ink); }
 .nd-style { width: auto; height: 30px; padding: 0 4px; border: 0; border-radius: var(--r-sm); background: none; font: 500 var(--t-sm) var(--ui); color: var(--graphite); cursor: pointer; box-shadow: none; }
 .nd-style:hover { background: var(--raised); }

@@ -96,7 +96,7 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
     else toast(`On page ${n} of the original PDF (switch to Original to see it).`);
   };
   const notesDocument = () => (doc ??= import("../../components/notes-doc.js")
-    .then(({ notesDoc }) => notesDoc($("#notes-page-doc"), id, { mode: "pane", onJump: jumpTo, onFull: (on) => setFull("doc", on) })));
+    .then(({ notesDoc }) => notesDoc($("#notes-page-doc"), id, { mode: "pane", onJump: jumpTo, onCite: (kind, ref) => { setFull(null, false); cite(kind, ref); }, onFull: (on) => setFull("doc", on) })));
   // Full view: the pane a tab is in (the panel, or the one beside it) widens over the paper; again to come back.
   const setFull = (name, on, where = null) => {
     const cl = document.body.classList;
@@ -114,10 +114,11 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
     doc?.then((d) => d.setFull(full("doc")));
   };
   // The notes button on the strip: your notes in a click while the panel is closed (when it's open, its Notes tab is there).
-  $("#toggle-notes-page").onclick = () => (out === "doc" ? putBack("doc", { show: false }) : setOpen(true, "doc"));
+  // (it opens your notes alone beside the paper, in a pane of their own with just their tab; again to put them away)
+  $("#toggle-notes-page").onclick = () => (out === "doc" ? putBack("doc", { show: false }) : takeOut("doc"));
   // Things sent to the notes: a passage of the paper ("To notes" on a selection), an answer from the chat.
   const toNotes = async (e) => {
-    if (out !== "doc" && !(isOpen() && selected() === "doc")) setOpen(true, "doc");
+    if (out !== "doc" && !(isOpen() && selected() === "doc")) { if (isOpen()) setOpen(true, "doc"); else takeOut("doc"); }
     const d = await notesDocument();
     if (e.type === "notes-add-quote") await d.addQuote(e.detail.text, e.detail.page);
     else await d.addMarkdown(e.detail.md, e.detail.label);
