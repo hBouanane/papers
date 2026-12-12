@@ -45,6 +45,13 @@ const bytes = (n) => n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e
 // The reader's view switch shows Original and Guide; the Text view only when it's switched on here.
 const textViewOn = () => { try { return localStorage.getItem("papers.textView") === "on"; } catch { return false; } };
 // Reading time counts only while you're really there; you can turn it off (what you've read still counts).
+// The theme's three looks, each with its picture: the sun, half a moon (dim), the moon.
+const THEME_SVG = (inner) => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const THEME_ICONS = {
+  light: THEME_SVG('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  dim: THEME_SVG('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),
+  dark: THEME_SVG('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+};
 // The daily goal counts reading time or papers finished (papers/streak.py); its choices follow what it counts.
 const GOAL_CHOICES = { time: [0, 10, 15, 20, 30, 45, 60], papers: [0, 1, 2, 3, 5] };
 const goalLabel = (kind, g) => (!g ? "No goal" : kind === "papers" ? `${g} paper${g === 1 ? "" : "s"} a day` : `${g} minutes a day`);
@@ -75,7 +82,7 @@ export async function settingsPage(stale) {
         <div><div id="lang" aria-labelledby="lang-label"></div><p class="hint">For translations and word meanings.</p></div></div>
       <div class="set-row"><span class="label" id="theme-label">Theme</span>
         <div><div class="segmented small theme-pick" role="radiogroup" aria-labelledby="theme-label">${[["light", "Light"], ["dim", "Dim"], ["dark", "Dark"]]
-          .map(([t, label]) => `<button type="button" role="radio" data-theme-pick="${t}" class="${currentTheme() === t ? "active" : ""}" aria-pressed="${currentTheme() === t}">${label}</button>`).join("")}</div>
+          .map(([t, label]) => `<button type="button" role="radio" data-theme-pick="${t}" class="${currentTheme() === t ? "active" : ""}" aria-pressed="${currentTheme() === t}">${THEME_ICONS[t]}<span>${label}</span></button>`).join("")}</div>
           <p class="hint">Dim is a soft dark, easier on the eyes in a lit room.</p></div></div>
       <div class="set-row"><span class="label" id="goal-label">Daily goal</span>
         <div class="goal-set" aria-labelledby="goal-label">

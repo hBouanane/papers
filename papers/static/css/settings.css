@@ -145,3 +145,7 @@ input.secret:not(:placeholder-shown) { -webkit-text-security: disc; font-family:
   .set-row > label, .set-row > .label, .settings-page .ai-field > label { min-height: 0; }
   .settings-page .ai-field > :not(label) { grid-column: 1; }
 }
+
+/* the theme: each look with its picture beside its name */
+.theme-pick button { display: inline-flex; align-items: center; gap: 6px; }
+.theme-pick button svg { flex: none; }
