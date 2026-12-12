@@ -20,9 +20,9 @@ import { askBarFor, askContext } from "./components/library-ask.js";
 import { openPaperFinder } from "./components/paper-finder.js";
 import { setTabs, shellFor, tabsList } from "./shell.js";
 import { liftChip } from "./paper/reader/fly.js";
+import { pullTab } from "./tab-pull.js";
 
 const KEY = "papers.split";
-const PULL = 56; // px of pull before a tab comes free
 const titles = new Map(); // paper id → title
 
 let state = null; // { groups: [{ tabs, active }] (one or two), focused, swapped, share, panel: { open, float, width, ctx } }
@@ -54,7 +54,7 @@ const whenReady = (frame, name, fn) => {
   const tick = () => {
     const w = frame?.contentWindow;
     if (w && w[name]) return fn(w[name], w);
-    if (++tries < 100) setTimeout(tick, 100);
+    if (frame?.isConnected && ++tries < 100) setTimeout(tick, 100); // (a frame closed meanwhile: no more asking)
   };
   tick();
 };
@@ -121,10 +121,12 @@ export async function readerHost(wanted, stale) {
     panelEl.hidden = !state.panel.open;
     panelEl.classList.toggle("is-floating", state.panel.float);
     panelEl.classList.toggle("is-full", fulls.has(state.panel.ctx));
+    // (every size read first, then the frames moved: one layout, however many papers are open)
     const box = root.getBoundingClientRect();
+    const slots = groups.map((_, i) => root.querySelector(`.split-side[data-g="${i}"] .split-slot`)?.getBoundingClientRect());
     frames.forEach((f, key) => {
       const [side, id] = key.split(":").map(Number);
-      const slot = root.querySelector(`.split-side[data-g="${side}"] .split-slot`)?.getBoundingClientRect();
+      const slot = slots[side];
       if (!slot) return;
       Object.assign(f.style, { left: `${slot.left - box.left}px`, top: `${slot.top - box.top}px`, width: `${slot.width}px`, height: `${slot.height}px` });
       // hidden, not removed and not shrunk: it stays drawn, at its size, for when its tab comes back
@@ -135,6 +137,7 @@ export async function readerHost(wanted, stale) {
     const showing = want?.dataset.ready ? want : [...panels.values()].find((f) => f.classList.contains("is-shown")) || want;
     panels.forEach((f) => f.classList.toggle("is-shown", f === showing));
   };
+  const gone = new AbortController(); // listeners outside the page's own elements end with it
   const sizes = new ResizeObserver(() => place());
   sizes.observe(root);
 
@@ -297,7 +300,7 @@ export async function readerHost(wanted, stale) {
     if (b) openPanel(Number(b.dataset.ctx));
   });
   const shut = (e) => { if (!ctxMenu.hidden && !ctxMenu.contains(e.target)) ctxMenu.hidden = true; };
-  document.addEventListener("pointerdown", shut);
+  document.addEventListener("pointerdown", shut, { signal: gone.signal });
 
   const hooks = {
     __splitPanel: ask,
@@ -383,10 +386,10 @@ export async function readerHost(wanted, stale) {
       if (state.panel.open) closePanel(); else openPanel();
     }
   };
-  addEventListener("keydown", onKey);
+  addEventListener("keydown", onKey, { signal: gone.signal });
 
   // ----- Dragging: the gap shares the width; the panel's edge sets its width; tabs split off or move between sides -----
-  const drag = (getEl, onMove) => root.parentNode.addEventListener("pointerdown", (e) => {
+  const drag = (getEl, onMove) => app.addEventListener("pointerdown", (e) => {
     const el = getEl(e);
     if (!el || e.button !== 0 || e.target.closest("button")) return;
     e.preventDefault();
@@ -399,7 +402,7 @@ export async function readerHost(wanted, stale) {
       document.body.classList.remove("split-resizing");
       keep();
     }, { once: true });
-  });
+  }, { signal: gone.signal });
   drag((e) => e.target.closest(".split-gap"), (m) => {
     const b = root.getBoundingClientRect();
     const x = (m.clientX - b.left) / b.width;
@@ -424,9 +427,10 @@ export async function readerHost(wanted, stale) {
       const s = [...root.querySelectorAll(".split-side")].find((el) => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
       return s && Number(s.dataset.g) !== from ? { to: Number(s.dataset.g), rect: s.getBoundingClientRect() } : null;
     };
-    pull(e, tab, {
-      target: (x, y) => where(x, y)?.rect || null,
+    pullTab(e, tab, {
+      target: (x, y) => { const w = where(x, y); return w && { rect: w.rect, ready: true }; },
       drop: (x, y) => { const w = where(x, y); if (w) move(from, id, w.to); },
+      home: () => root.querySelector(`.split-tabs .tab[data-id="${id}"]`)?.getBoundingClientRect() || null,
     });
   });
 
@@ -445,84 +449,13 @@ export async function readerHost(wanted, stale) {
   return () => {
     host = null;
     sizes.disconnect();
-    document.removeEventListener("pointerdown", shut);
-    removeEventListener("keydown", onKey);
+    gone.abort();
     Object.keys(hooks).forEach((k) => delete window[k]);
-    document.body.classList.remove("split-on", "split-docked");
+    document.body.classList.remove("split-on", "split-docked", "split-panel-open", "split-resizing", "split-dragging", "reader-away");
+    document.body.style.removeProperty("--sp-w");
+    document.getElementById("split-away")?.remove();
     askContext(null);
   };
-}
-
-// ---------- Pulling a tab (held back as if drawn out of water, then free, an outline where it will land) ----------
-function pull(e, tab, { target, drop }) {
-  const x0 = e.clientX, y0 = e.clientY;
-  let moved = false, free = false, ghost = null, hint = null, frame = 0, gx = 0, gy = 0, tx = 0, ty = 0, vx = 0;
-  try { tab.setPointerCapture(e.pointerId); } catch { /* gone already */ } // keeps the pointer even over the frames
-  const float = () => {
-    gx += (tx - gx) * 0.28; gy += (ty - gy) * 0.28; vx = vx * 0.8 + (tx - gx) * 0.2;
-    ghost.style.transform = `translate(${gx}px, ${gy}px) rotate(${Math.max(-8, Math.min(8, vx * 0.35))}deg)`;
-    frame = requestAnimationFrame(float);
-  };
-  const show = (rect) => {
-    if (!rect) { hint.classList.remove("is-on", "is-ready"); return; }
-    Object.assign(hint.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
-    hint.classList.add("is-on", "is-ready");
-  };
-  const move = (m) => {
-    const dx = m.clientX - x0, dy = m.clientY - y0, d = Math.hypot(dx, dy);
-    if (!moved && d < 4) return;
-    moved = true;
-    if (!free) {
-      const k = 0.45 / (1 + d / 80);
-      tab.classList.add("is-pulling");
-      tab.style.transform = `translate(${dx * k}px, ${dy * k}px) scale(${1 + Math.min(d, PULL) / 700})`;
-      if (d <= PULL) return;
-      free = true;
-      document.body.classList.add("split-dragging"); // the frames let the pointer through to the page
-      const b = tab.getBoundingClientRect();
-      ghost = Object.assign(document.createElement("div"), { className: "tab-ghost", textContent: tab.textContent.trim() });
-      ghost.style.width = `${Math.min(240, b.width)}px`;
-      document.body.append(ghost);
-      gx = b.left; gy = b.top;
-      tab.classList.remove("is-pulling");
-      tab.style.transform = "";
-      tab.classList.add("is-lifted");
-      hint = Object.assign(document.createElement("div"), { className: "dock-hint" });
-      document.body.append(hint);
-      frame = requestAnimationFrame(float);
-    }
-    tx = m.clientX - ghost.offsetWidth / 2;
-    ty = m.clientY - 18;
-    show(target(m.clientX, m.clientY));
-  };
-  const end = (u) => {
-    tab.removeEventListener("pointermove", move);
-    tab.removeEventListener("pointerup", end);
-    tab.removeEventListener("pointercancel", end);
-    document.body.classList.remove("split-dragging");
-    if (moved) { // the click that ends a drag isn't a click (and only that one: it comes at once, or not at all)
-      const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
-      addEventListener("click", eat, { capture: true, once: true });
-      setTimeout(() => removeEventListener("click", eat, { capture: true }), 80);
-    }
-    if (!free) {
-      tab.classList.remove("is-pulling");
-      tab.classList.add("is-settling");
-      tab.style.transform = "";
-      setTimeout(() => tab.classList.remove("is-settling"), 450);
-      return;
-    }
-    cancelAnimationFrame(frame);
-    hint?.remove();
-    tab.classList.remove("is-lifted");
-    ghost.classList.add("is-landing");
-    ghost.style.opacity = "0";
-    setTimeout(() => ghost.remove(), 360);
-    if (u.type === "pointerup" && target(u.clientX, u.clientY)) drop(u.clientX, u.clientY);
-  };
-  tab.addEventListener("pointermove", move);
-  tab.addEventListener("pointerup", end);
-  tab.addEventListener("pointercancel", end);
 }
 
 // For the frames (?beside=1): what they tell the host.
