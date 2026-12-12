@@ -85,7 +85,6 @@ button.side-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow
 .side-bottom-row { display: flex; align-items: center; gap: 4px; }
 .side-bottom-row > .side-item { flex: 1 1 auto; }
 .side-bottom-tools { display: flex; align-items: center; flex: none; }
-.side-theme-step { display: none; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 /* The theme switch sits at the sidebar's foot, small and still */
 .sidebar .theme-switch { position: relative; inset: auto; margin: 0; flex: none; box-shadow: none; background: transparent; border: 0; border-radius: var(--r-pill); }
 .sidebar .theme-switch .theme-thumb, .sidebar .theme-switch button { border-radius: 50%; }
@@ -107,9 +106,7 @@ body.side-rail { --side-w: 56px; }
   body.side-rail .sidebar :is(.side-nav a, .side-goals-head > a[data-nav], .side-item, .side-search) { width: 220px; flex: none; }
   body.side-rail .sidebar .side-bottom-row > .side-item { width: auto; flex: 1 1 auto; }
   body.side-rail:not(.side-peek) .side-bottom-tools, body.side-rail:not(.side-peek) .side-goals-add { display: none; }
-  /* icons only: the theme as one button under Settings (the switch has no room there) */
-  body.side-rail:not(.side-peek) .side-theme-step { display: flex; }
-  body.side-rail:not(.side-peek) .side-theme-step span { opacity: 0; }
+
   body.side-rail .side-toggle { color: var(--ink); }
 }
 

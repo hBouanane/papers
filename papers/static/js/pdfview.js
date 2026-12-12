@@ -217,6 +217,7 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     fitWidth() { fit = fitScale(); view.currentScale = fit; },
     // The container changed width: "fit" is measured again and the zoom you chose is kept relative to it.
     refit() {
+      if (container.clientWidth < 40) return; // laid out with no width yet (a hidden reader): fit it when it has one
       const zoom = view.currentScale / fit;
       refitting = true; // the in-between scales aren't zooms of yours: don't report them
       fit = fitScale();

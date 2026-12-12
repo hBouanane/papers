@@ -1,5 +1,6 @@
 // Settings: name, language, the AI model and what it can do, and where everything is kept. Everything saves as you change it.
 import { confirmAction } from "../components/confirm.js";
+import { currentTheme } from "../theme.js";
 import { combobox } from "../components/combobox.js";
 import { chooseFolder } from "../components/folderpicker.js";
 import { api, app, busy, empty, esc, loading, toast } from "../core.js";
@@ -72,6 +73,10 @@ export async function settingsPage(stale) {
         <div><input id="name" value="${esc(s.name)}" autocomplete="given-name" maxlength="60" placeholder="For the greeting"></div></div>
       <div class="set-row" id="lang-form"><span class="label" id="lang-label">First language</span>
         <div><div id="lang" aria-labelledby="lang-label"></div><p class="hint">For translations and word meanings.</p></div></div>
+      <div class="set-row"><span class="label" id="theme-label">Theme</span>
+        <div><div class="segmented small theme-pick" role="radiogroup" aria-labelledby="theme-label">${[["light", "Light"], ["dim", "Dim"], ["dark", "Dark"]]
+          .map(([t, label]) => `<button type="button" role="radio" data-theme-pick="${t}" class="${currentTheme() === t ? "active" : ""}" aria-pressed="${currentTheme() === t}">${label}</button>`).join("")}</div>
+          <p class="hint">Dim is a soft dark, easier on the eyes in a lit room.</p></div></div>
       <div class="set-row"><span class="label" id="goal-label">Daily goal</span>
         <div class="goal-set" aria-labelledby="goal-label">
           <div class="segmented small" role="radiogroup" aria-label="What the goal counts" id="goal-kind">

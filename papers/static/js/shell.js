@@ -18,7 +18,6 @@ import { api, esc, go } from "./core.js";
 import { icon } from "./icons.js";
 import { openCommandSearch } from "./components/command-search.js";
 import { openPaperFinder } from "./components/paper-finder.js";
-import { THEMES, currentTheme, setTheme } from "./theme.js";
 
 const TABS = "papers.tabs", HIDDEN = "papers.sidebar", OPEN_GOALS = "papers.sidebar.goals";
 const SECTIONS = [["library", "/", "home", "Home"], ["recall", "/recall", "recall", "Recall"], ["map", "/map", "map", "Map"]];
@@ -61,20 +60,8 @@ export function initShell() {
       <a href="/" class="side-item side-today" id="side-today" hidden></a>
       <div class="side-bottom-row">
         <a href="/settings" data-nav="settings" class="side-item" title="Settings">${icon("settings", 18)}<span>Settings</span></a>
-        <span class="side-bottom-tools"></span></div>
-      <button type="button" class="side-item side-theme-step" data-theme-step title="Theme: light, dim or dark (click for the next)"></button></div>`;
-  const theme = document.querySelector(".theme-switch");
-  if (theme) side.querySelector(".side-bottom-tools").append(theme);
-  // In the icons-only sidebar the switch has no room: one button there steps through the themes.
-  const step = side.querySelector("[data-theme-step]");
-  const drawStep = () => {
-    const t = currentTheme();
-    step.innerHTML = `${icon(t === "light" ? "sun" : "moon", 18)}<span>${t[0].toUpperCase()}${t.slice(1)}</span>`;
-    step.setAttribute("aria-label", `Theme: ${t}. Click for the next one`);
-  };
-  drawStep();
-  document.addEventListener("theme-changed", drawStep);
-  step.addEventListener("click", (e) => setTheme(THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length], [e.clientX, e.clientY]));
+        <span class="side-bottom-tools"></span></div></div>`;
+
   const top = document.getElementById("topbar");
   top.insertAdjacentHTML("afterbegin", `<button type="button" class="side-btn side-show" data-side-show title="Show the sidebar"
     aria-label="Show the sidebar">${icon("panel-left", 18)}</button>`);
