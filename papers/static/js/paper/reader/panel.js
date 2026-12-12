@@ -5,6 +5,7 @@ import { conversationView } from "../../chat/conversation.js";
 import { api, esc, renderVocab, toast } from "../../core.js";
 import { icon } from "../../icons.js";
 import { tabDrag } from "./tab-drag.js";
+import { holdGrip } from "../../grip.js";
 import { createRail } from "../../rail.js";
 
 const WIDTH_KEY = "papers.panelWidth";
@@ -153,17 +154,12 @@ export function setupPanel(r, { notes, cite, allowPages = false, relay = false, 
   try { const w = Number(localStorage.getItem(NOTES_W)); if (w) setNotesWidth(w); } catch { /* the usual width */ }
   const notesGrip = $("#notes-page-resize");
   notesGrip.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    notesGrip.setPointerCapture(e.pointerId);
-    document.body.classList.add("notes-resizing");
     const right = side.getBoundingClientRect().right;
-    const move = (m) => setNotesWidth(right - m.clientX);
-    notesGrip.addEventListener("pointermove", move);
-    notesGrip.addEventListener("pointerup", () => {
-      notesGrip.removeEventListener("pointermove", move);
-      document.body.classList.remove("notes-resizing");
-      try { localStorage.setItem(NOTES_W, String(Math.round(side.offsetWidth))); } catch { /* this visit */ }
-    }, { once: true });
+    holdGrip(e, notesGrip, {
+      bodyClass: "notes-resizing",
+      move: (m) => setNotesWidth(right - m.clientX),
+      end: () => { try { localStorage.setItem(NOTES_W, String(Math.round(side.offsetWidth))); } catch { /* this visit */ } },
+    });
   });
   addEventListener("route", function closeSide() { document.body.classList.remove("notesdoc-open", "notes-full"); removeEventListener("route", closeSide); });
   tabDrag({ panel, side, out: () => out, takeOut, putBack, isOpen });
@@ -176,19 +172,9 @@ export function setupPanel(r, { notes, cite, allowPages = false, relay = false, 
   };
   setWidth(savedWidth(), false);
   const handle = $("#panel-resize");
-  handle.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    handle.setPointerCapture(e.pointerId);
-    document.body.classList.add("panel-resizing");
-    const move = (m) => setWidth(innerWidth - m.clientX, false);
-    const up = () => {
-      handle.removeEventListener("pointermove", move);
-      document.body.classList.remove("panel-resizing");
-      saveWidth(panel.offsetWidth);
-    };
-    handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", up, { once: true });
-  });
+  handle.addEventListener("pointerdown", (e) => holdGrip(e, handle, {
+    bodyClass: "panel-resizing", move: (m) => setWidth(innerWidth - m.clientX, false), end: () => saveWidth(panel.offsetWidth),
+  }));
   const onResize = () => setWidth(panel.offsetWidth, false);
   addEventListener("resize", onResize);
 

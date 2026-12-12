@@ -22,6 +22,7 @@ import { streamEvents } from "../chat/stream.js";
 import { createRail } from "../rail.js";
 import { askLine } from "./ask-line.js";
 import { openAtPassage } from "../passage.js";
+import { holdGrip } from "../grip.js";
 
 const KEY = "papers.libraryChats", WIDE = "papers.libraryAskWidth", MAX = 30;
 const newChat = () => ({ id: Date.now().toString(36), at: Date.now(), turns: [] });
@@ -309,27 +310,19 @@ export function initAskBar() {
     box.dataset.n = n;
     box.hidden = false;
     box.innerHTML = `<p class="lib-src-quote">“${esc(s.text)}”</p>
-      <button type="button" class="link-button" data-go="${s.paper_id}" data-page="${s.page || ""}">Open ${esc(s.title)}${s.page ? `, page ${s.page}` : ""}, with this marked →</button>`;
+      <button type="button" class="link-button" data-go="${s.paper_id}" data-page="${s.page || ""}">Open ${esc(s.title)}${s.page ? `, page ${s.page}` : ""}, with this marked</button>`;
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
   // Drag the panel's left edge to make it wider or narrower (remembered).
   const grip = view.querySelector(".lib-ask-resize");
-  grip.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    grip.setPointerCapture(e.pointerId);
-    document.body.classList.add("lib-ask-resizing");
-    const move = (m) => {
+  grip.addEventListener("pointerdown", (e) => holdGrip(e, grip, {
+    bodyClass: "lib-ask-resizing",
+    move: (m) => {
       const w = Math.min(Math.max(320, innerWidth - m.clientX), Math.round(innerWidth * 0.7));
       document.documentElement.style.setProperty("--lib-ask-w", `${w}px`);
-    };
-    const up = () => {
-      grip.removeEventListener("pointermove", move);
-      document.body.classList.remove("lib-ask-resizing");
-      try { localStorage.setItem(WIDE, String(view.offsetWidth)); } catch { /* this visit */ }
-    };
-    grip.addEventListener("pointermove", move);
-    grip.addEventListener("pointerup", up, { once: true });
-  });
+    },
+    end: () => { try { localStorage.setItem(WIDE, String(view.offsetWidth)); } catch { /* this visit */ } },
+  }));
   view.addEventListener("toggle", (e) => { // remember an opened search line across redraws while streaming
     const d = e.target.closest?.(".lib-step");
     const turn = d?.closest(".lib-turn");

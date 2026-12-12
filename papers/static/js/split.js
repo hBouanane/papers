@@ -21,6 +21,7 @@ import { openPaperFinder } from "./components/paper-finder.js";
 import { setTabs, shellFor, tabsList } from "./shell.js";
 import { liftChip } from "./paper/reader/fly.js";
 import { pullTab } from "./tab-pull.js";
+import { holdGrip } from "./grip.js";
 
 const KEY = "papers.split";
 const titles = new Map(); // paper id → title
@@ -392,16 +393,7 @@ export async function readerHost(wanted, stale) {
   const drag = (getEl, onMove) => app.addEventListener("pointerdown", (e) => {
     const el = getEl(e);
     if (!el || e.button !== 0 || e.target.closest("button")) return;
-    e.preventDefault();
-    el.setPointerCapture(e.pointerId);
-    document.body.classList.add("split-resizing");
-    const move = (m) => { onMove(m); place(); };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", () => {
-      el.removeEventListener("pointermove", move);
-      document.body.classList.remove("split-resizing");
-      keep();
-    }, { once: true });
+    holdGrip(e, el, { bodyClass: "split-resizing", move: (m) => { onMove(m); place(); }, end: keep });
   }, { signal: gone.signal });
   drag((e) => e.target.closest(".split-gap"), (m) => {
     const b = root.getBoundingClientRect();
