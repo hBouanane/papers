@@ -188,7 +188,7 @@
 .today-day.is-today i { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 55%, transparent); }
 .today-day:hover b { filter: brightness(1.1); }
 .today-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--t-xs); font-weight: 500; color: var(--pencil); }
-.today-goal select { width: auto; height: 28px; padding: 0 8px; font-size: var(--t-xs); }
+.today-goal select { width: auto; height: 28px; padding: 0 28px 0 8px; background-position: right 6px center; font-size: var(--t-xs); }
 @media (prefers-reduced-motion: reduce) { .today .ring-fill, .today-day b, .today-streak svg { animation: none; } }
 /* In the reader's bar: a small ring, and the streak */
 .bar-today { display: inline-flex; align-items: center; gap: 3px; font: 600 12px var(--ui); color: var(--ink); line-height: 1; }

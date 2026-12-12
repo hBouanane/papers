@@ -303,7 +303,7 @@ body.notes-open .reader-route { display: none; }
 .tool-btn:hover, .bar-more[open] > .tool-btn { background: var(--raised); color: var(--heading); }
 .jump-wrap { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 8px; border-radius: 7px; color: var(--graphite); cursor: pointer; }
 .jump-wrap:hover { background: var(--raised); }
-.reader-bar .jump-wrap .jump { width: auto; max-width: 140px; height: 30px; padding: 0 4px; border: 0; background: none; font: 500 13px var(--ui); color: var(--graphite); cursor: pointer; }
+.reader-bar .jump-wrap .jump { width: auto; max-width: 140px; height: 30px; padding: 0 22px 0 4px; border: 0; background: transparent var(--chev) no-repeat right 2px center / 14px; font: 500 13px var(--ui); color: var(--graphite); cursor: pointer; }
 .page-nav { margin: 0 auto; display: inline-flex; align-items: center; gap: 4px; font: 500 13px var(--ui); color: var(--pencil); }
 .page-at { width: 40px !important; height: 26px; padding: 0 4px; border: 0; border-radius: 6px; background: var(--raised); text-align: center; font: 500 13px var(--ui); color: var(--heading); }
 .page-at:focus { box-shadow: 0 0 0 2px var(--ink-tint); }

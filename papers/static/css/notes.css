@@ -19,6 +19,7 @@
 .nd-tab-name { width: 120px; height: 28px; padding: 0 8px; font: 500 var(--t-sm) var(--ui); }
 .nd-status { margin-left: auto; padding: 0 6px; font: 400 var(--t-xs) var(--ui); color: var(--pencil); white-space: nowrap; }
 .nd-comments-btn { position: relative; }
+.nd-count:empty { display: none; }
 .nd-count:not(:empty) { position: absolute; top: 2px; right: 1px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: var(--r-pill);
   background: var(--ink-fill); color: var(--on-ink); font: 600 10px/15px var(--ui); text-align: center; }
 .nd-more { margin: 0; }
@@ -133,8 +134,8 @@ body.reading .nd.is-pane .nd-status { flex: 0 1 auto; min-width: 0; overflow: hi
 .nd-bar button.nd-tool { width: 30px; min-width: 30px; height: 30px; border-radius: var(--r-sm) !important; }
 .nd-bar button.nd-tool.nd-tool-text { width: auto; border-radius: var(--r-sm) !important; flex: none; white-space: nowrap; display: inline-flex; gap: 5px; padding: 0 9px; font: 500 var(--t-sm) var(--ui); }
 .nd-bar .nd-tool-ai { color: var(--ink); }
-.nd-style { width: auto; height: 30px; padding: 0 4px; border: 0; border-radius: var(--r-sm); background: none; font: 500 var(--t-sm) var(--ui); color: var(--graphite); cursor: pointer; box-shadow: none; }
-.nd-style:hover { background: var(--raised); }
+.nd-style { width: auto; height: 30px; padding: 0 22px 0 6px; border: 0; border-radius: var(--r-sm); background: transparent var(--chev) no-repeat right 4px center / 14px; font: 500 var(--t-sm) var(--ui); color: var(--graphite); cursor: pointer; box-shadow: none; }
+.nd-style:hover { background-color: var(--raised); }
 .nd-sep { width: 1px; height: 18px; margin: 0 3px; background: var(--line); }
 .nd-menu { position: fixed; z-index: 70; width: 310px; max-height: 360px; overflow-y: auto; padding: 6px; border-radius: var(--r-lg);
   background: var(--sheet); box-shadow: var(--shadow-pop); scrollbar-width: thin; animation: pane-in .1s ease-out; }

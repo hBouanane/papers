@@ -3,7 +3,7 @@
 
 /* Small marks drawn by CSS (a tick, plus, minus, undo): Lucide's own shapes as masks in the text's colour, never a
    typed character. Use: content: ""; background: currentColor; -webkit-mask: var(--i-check) center / contain no-repeat. */
-:root { --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); --i-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M12 5v14'/%3E%3C/svg%3E"); --i-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); --i-undo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E"); }
+:root { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e96' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); --i-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); --i-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M12 5v14'/%3E%3C/svg%3E"); --i-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); --i-undo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E"); }
 .combo-list li.chosen::after { content: ""; width: 14px; height: 14px; margin-left: auto; background: var(--ink); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
 
 /* ---------- Buttons: one shape (round-ended), three kinds, two heights ---------- */
@@ -27,8 +27,18 @@
 /* ---------- Fields: one look for inputs, text boxes and selects ---------- */
 textarea, input { width: 100%; font: 400 var(--t-md)/1.5 var(--ui); color: var(--heading); background: var(--field);
   border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px 12px; resize: vertical; transition: border-color .12s, box-shadow .12s; }
-select { width: 100%; height: var(--control-h); font: 400 var(--t-md) var(--ui); color: var(--heading); background: var(--field);
-  border: 1px solid var(--line); border-radius: var(--r-md); padding: 0 10px; }
+/* One chevron for every list to choose from (selects, a box with suggestions), instead of each browser's own arrow */
+select { width: 100%; height: var(--control-h); font: 400 var(--t-md) var(--ui); color: var(--heading);
+  background: var(--field) var(--chev) no-repeat right 10px center / 16px; appearance: none; -webkit-appearance: none;
+  border: 1px solid var(--line); border-radius: var(--r-md); padding: 0 34px 0 10px; cursor: pointer; }
+input[list] { background: var(--field) var(--chev) no-repeat right 10px center / 16px; padding-right: 34px; }
+input[list]::-webkit-calendar-picker-indicator { opacity: 0; cursor: pointer; }
+/* a "More options" fold: the same chevron, turning as it opens (not the browser's triangle) */
+details.advanced > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+details.advanced > summary::-webkit-details-marker { display: none; }
+details.advanced > summary::before { content: ""; width: 14px; height: 14px; background: currentColor; transform: rotate(-90deg); transition: transform .2s ease;
+  -webkit-mask: var(--i-chevron) center / contain no-repeat; mask: var(--i-chevron) center / contain no-repeat; }
+details.advanced[open] > summary::before { transform: none; }
 textarea::placeholder, input::placeholder { color: var(--pencil); opacity: .85; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 textarea:focus-visible, input:focus-visible, select:focus-visible { outline: none; border-color: color-mix(in srgb, var(--ink) 50%, var(--line)); box-shadow: var(--ring); }
