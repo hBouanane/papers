@@ -237,8 +237,10 @@ body.notes-open .notes { transform: none; visibility: visible; box-shadow: var(-
 /* Resizing a pane by its left edge (the panel: reader/panel.js; the notes page: the same; the library's panel:
    components/library-ask.js). One grip for all: a 16px zone along the inside of the edge (so you don't have to hit
    the line exactly), where a soft pill shows when you come near and turns ink while you drag. */
-:is(.panel-resize, .notes-page-resize, .lib-ask-resize) { position: absolute; left: 0; top: 0; bottom: 0; width: 16px; cursor: col-resize; z-index: 6; background: none; }
-:is(.panel-resize, .notes-page-resize, .lib-ask-resize)::after { content: ""; position: absolute; left: 5px; top: 50%; width: 4px; height: 44px; margin-top: -22px;
+/* (the zone is the whole gap between the two panes, and a little of the pane; the handle sits in the gap's middle) */
+:is(.panel-resize, .notes-page-resize, .lib-ask-resize) { position: absolute; left: calc(-1 * var(--pane-gap, 8px) - 2px); top: 0; bottom: 0;
+  width: calc(var(--pane-gap, 8px) + 8px); cursor: col-resize; z-index: 6; background: none; }
+:is(.panel-resize, .notes-page-resize, .lib-ask-resize)::after { content: ""; position: absolute; left: calc(var(--pane-gap, 8px) / 2); top: 50%; width: 4px; height: 44px; margin-top: -22px;
   border-radius: var(--r-pill); background: color-mix(in srgb, var(--pencil) 45%, transparent); opacity: 0; transition: opacity .15s, background .15s, height .15s; }
 :is(.panel-resize, .notes-page-resize, .lib-ask-resize):hover::after { opacity: 1; height: 56px; margin-top: -28px; }
 :is(body.panel-resizing .panel-resize, body.notes-resizing .notes-page-resize, body.lib-ask-resizing .lib-ask-resize)::after { opacity: 1; background: var(--ink); }

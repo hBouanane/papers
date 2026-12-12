@@ -2,7 +2,8 @@
 // document: components/notes-doc.js), Words (the paper's vocabulary) and Highlights, one tab at a time. One of them can
 // be dragged out into a pane of its own beside the panel (reader/tab-drag.js). Drag the left edges to resize.
 import { conversationView } from "../../chat/conversation.js";
-import { api, renderVocab, toast } from "../../core.js";
+import { api, esc, renderVocab, toast } from "../../core.js";
+import { icon } from "../../icons.js";
 import { tabDrag } from "./tab-drag.js";
 import { createRail } from "../../rail.js";
 
@@ -15,7 +16,9 @@ const firstWidth = () => (innerWidth >= 1100 ? Math.round(innerWidth * 0.42) : 4
 const savedWidth = () => { try { return Number(localStorage.getItem(WIDTH_KEY)) || firstWidth(); } catch { return firstWidth(); } };
 const saveWidth = (w) => { try { localStorage.setItem(WIDTH_KEY, String(Math.round(w))); } catch { /* not remembered */ } };
 
-export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChanged, onScreen } = {}) {
+// relay: this reader is a side of a split; what's sent to its panel goes to the shared one (split.js).
+// panelOnly: this is the shared panel itself, its paper shown in a side; what it points to is followed there.
+export function setupPanel(r, { notes, cite, allowPages = false, relay = false, panelOnly = false, onLibraryChanged, onScreen } = {}) {
   const { id, $ } = r;
   const panel = $("#notes"), side = $("#notes-page");
   // The panel's tabs, in their order. Any of them can be dragged out into a pane of its own beside the panel
@@ -92,6 +95,7 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   // A quote or a figure in the notes leads to its page in the paper.
   const jumpTo = (n) => {
     if (!n) return;
+    if (panelOnly) return parent.__splitJump?.(id, n);
     setFull(null, false); // the paper comes back to show it
     if (r.pdf) r.pdf.showPoint(n, 0, { smooth: true });
     else toast(`On page ${n} of the original PDF (switch to Original to see it).`);
@@ -119,6 +123,7 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   $("#toggle-notes-page").onclick = () => (out === "doc" ? showSide(side.hidden) : setOpen(true, "doc"));
   // Things sent to the notes: a passage of the paper ("To notes" on a selection), an answer from the chat.
   const toNotes = async (e) => {
+    if (relay) return parent.__splitPanel(id, "event", [e.type, e.detail]);
     if (out !== "doc" && !(isOpen() && selected() === "doc")) setOpen(true, "doc");
     const d = await notesDocument();
     if (e.type === "notes-add-quote") await d.addQuote(e.detail.text, e.detail.page);
@@ -128,7 +133,11 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   addEventListener("notes-add-quote", toNotes);
   addEventListener("notes-add-md", toNotes);
   // Words from your notes to ask about ("Ask in chat" in the notes): attached to your next message in the chat.
-  const toChat = (e) => { setOpen(true, "ask"); chat.attach(e.detail.text, "From your notes"); };
+  const toChat = (e) => {
+    if (relay) return parent.__splitPanel(id, "event", [e.type, e.detail]);
+    setOpen(true, "ask");
+    chat.attach(e.detail.text, "From your notes");
+  };
   addEventListener("notes-ask-chat", toChat);
   addEventListener("route", function stopNotes() {
     removeEventListener("notes-add-quote", toNotes); removeEventListener("notes-add-md", toNotes); removeEventListener("notes-ask-chat", toChat);
@@ -207,18 +216,31 @@ export function setupPanel(r, { notes, cite, allowPages = false, onLibraryChange
   side.addEventListener("click", fullClick);
   addEventListener("route", function endFull() { setFull(null, false); removeEventListener("route", endFull); });
   const toggle = () => setOpen(!isOpen());
+  // The shared panel of a split: in its bar, which paper it's for (choose the other side's), docked or floating over
+  // the papers, and closing it (split.js does each).
+  if (panelOnly) {
+    const tools = panel.querySelector(".panel-head-tools");
+    tools.insertAdjacentHTML("afterbegin", `<button type="button" class="split-ctx" data-split-ctx title="Which paper this panel is for">
+        ${icon("document", 14)}<span>${esc(r.paper.title)}</span>${icon("down", 13)}</button>
+      <button type="button" class="icon-button" data-split-float title="Float over the papers, or dock beside them" aria-label="Float or dock the panel">${icon("wider", 16)}</button>`);
+    tools.addEventListener("click", (e) => {
+      const ctx = e.target.closest("[data-split-ctx]");
+      if (ctx) { const b = ctx.getBoundingClientRect(); parent.__splitChoose?.({ left: b.left, top: b.bottom, width: b.width }); }
+      if (e.target.closest("[data-split-float]")) parent.__splitFloat?.();
+    });
+  }
   // In a side of a split (split.js), the side's own buttons ask for the panel and the notes.
   const onCommand = (e) => { if (e.detail === "panel") toggle(); else if (e.detail === "notes") setOpen(!(isOpen() && selected() === "doc"), "doc"); };
   addEventListener("reader-command", onCommand);
   addEventListener("route", function stopCommands() { removeEventListener("reader-command", onCommand); removeEventListener("route", stopCommands); });
   $("#toggle-notes").onclick = toggle;
-  $("#close-notes").onclick = () => setOpen(false);
+  $("#close-notes").onclick = () => (panelOnly ? parent.__splitPanelClose?.() : setOpen(false));
 
   // The tab you had out last time comes out again (the notes page's "Read beside the paper" asks for the notes).
   try {
     let start = localStorage.getItem(SIDE_KEY) || "";
     if (localStorage.getItem("papers.notesPage") === "open") { start = "doc"; localStorage.removeItem("papers.notesPage"); }
-    if (start) takeOut(start);
+    if (start && !panelOnly && !relay) takeOut(start); // (not in a split: its panel is shared, and one pane)
   } catch { /* none out */ }
 
   // ----- Words and Highlights: the reader's rail beside each list, in place of its scrollbar -----

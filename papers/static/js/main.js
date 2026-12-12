@@ -90,7 +90,11 @@ try { new EventSource("/api/app/presence"); } catch { /* an old browser: Papers 
 window.addEventListener("popstate", render);
 window.addEventListener("route", render);
 // A paper read beside another (reader/beside.js) is this app in a frame: just the reader, no sidebar, no tabs.
-if (new URLSearchParams(location.search).has("beside")) document.body.classList.add("is-beside");
+// In a split (split.js) the app runs in frames: a side's reader (?beside=1) or the shared panel (?beside=1&panel=1).
+{
+  const q = new URLSearchParams(location.search);
+  if (q.has("beside")) document.body.classList.add("is-beside", q.has("panel") ? "split-panel-frame" : "split-reader");
+}
 frameHooks();
 initSplit();
 initShell();

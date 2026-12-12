@@ -208,7 +208,7 @@ body.reading .reader-scroll.has-rail { scrollbar-width: none; }
 body.reading .reader-scroll.has-rail::-webkit-scrollbar { display: none; }
 /* The panel, like the reader: its tabs (Ask, Words, Highlights) sit on the grey frame, the others soft grey blocks and
    the one you're on white, joining the panel's sheet under it; the sheet starts below them. */
-body.reading .notes { background: none; border: 0; }
+body.reading .notes { background: none; border: 0; overflow: visible; } /* (its resize grip reaches into the gap before it) */
 body.reading :is(.notes, .notes-page) > .panel-head { height: 40px; padding: 0 0 0 2px; gap: 4px; justify-content: space-between; align-items: flex-end; border: 0; background: none; }
 body.reading :is(.notes, .notes-page) .panel-tabs { flex: 0 1 auto; min-width: 0; align-self: stretch; align-items: flex-end; gap: 4px; padding: 0 10px; background: none; border-radius: 0; }
 body.reading :is(.notes, .notes-page) .panel-tabs [role=tab] { position: relative; flex: 0 1 112px; width: 112px; min-width: 60px; overflow: hidden; text-overflow: ellipsis; height: 32px; margin-bottom: 4px; padding: 0 10px; border-radius: var(--r-md); background: var(--tab-idle);
@@ -253,7 +253,7 @@ body.reading .guide-ask, body.reading .finish-card { margin-left: calc(var(--sid
 .lib-ask.is-over:not(.is-wide-bar) { right: calc(var(--pane-gap) + 12px); bottom: calc(var(--pane-gap) + 12px); }
 .lib-ask:not(.is-over) { bottom: calc(var(--pane-gap) + 16px); }
 body.lib-ask-docked .shell-main { margin-right: calc(var(--lib-ask-w) + 2 * var(--pane-gap)); transition: margin-right .25s ease; }
-.lib-ask-view:not(.is-wide) { top: var(--pane-gap); right: var(--pane-gap); bottom: var(--pane-gap); overflow: hidden; background: var(--pane); box-shadow: none;
+.lib-ask-view:not(.is-wide) { top: var(--pane-gap); right: var(--pane-gap); bottom: var(--pane-gap); overflow: visible; background: var(--pane); box-shadow: none;
   border: 1px solid var(--pane-edge); border-radius: var(--pane-r); }
 
 /* ---------- Narrow: the sidebar slides over the page, the page fills the window ---------- */
@@ -296,29 +296,79 @@ body.reading.notes-full .notes-page .pane-ask .composer { left: 50%; right: auto
 .recall-extras { transition: opacity .35s ease; }
 body:has(.recall-backdrop.searching) .recall-extras { opacity: .12; pointer-events: none; }
 
-/* ---------- Two papers side by side (split.js): two equal sides, each with its tabs and its own reader ---------- */
+/* ---------- Two papers side by side (split.js): two equal sides, each with its tabs; one panel for both ----------
+   The sides share the width (--share: the left side's part), the gap between them is a handle with the swap at its
+   top; every paper's reader is a frame laid over its side's slot (only the shown tab's is visible). */
 body.split-on .shell-main { background: none; border: 0; overflow: hidden; }
-.split { position: fixed; top: var(--pane-gap); right: var(--pane-gap); bottom: var(--pane-gap); left: calc(var(--side-w) + var(--pane-gap));
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--pane-gap); }
-.split.is-swapped .split-group[data-g="1"] { order: -1; }
-.split-group { display: flex; flex-direction: column; min-width: 0; min-height: 0; animation: pane-in .25s ease-out; }
+body.split-on .topbar { display: none; } /* (it sat over the sides' tabs, and took their clicks) */
+.split { --share: .5; position: fixed; top: var(--pane-gap); bottom: var(--pane-gap); left: calc(var(--side-w) + var(--pane-gap)); right: var(--pane-gap);
+  display: grid; grid-template-columns: calc((100% - var(--pane-gap) * 2) * var(--share)) calc(var(--pane-gap) * 2) minmax(0, 1fr); }
+body.split-docked .split { right: calc(var(--pane-gap) * 2 + var(--sp-w, 420px)); }
+.split.is-swapped { grid-template-columns: calc((100% - var(--pane-gap) * 2) * (1 - var(--share))) calc(var(--pane-gap) * 2) minmax(0, 1fr); }
+.split.is-swapped .split-side[data-g="1"] { order: -1; }
+.split.is-swapped .split-side[data-g="0"] { order: 2; }
+.split-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .split-head { flex: none; display: flex; align-items: stretch; gap: 2px; height: 40px; padding: 0 2px 0 0; }
 .split-head .open-tabs { flex: 0 1 auto; min-width: 0; }
 .split-head .reader-tab-add { align-self: center; }
-.split-tools { margin-left: auto; align-self: center; display: flex; gap: 2px; }
-.split-head :is(.tool-btn, .reader-tab-add):hover { background: var(--tab-idle); color: var(--heading); }
-.split-frame { flex: 1; min-height: 0; width: 100%; border: 1px solid var(--pane-edge); border-radius: var(--pane-r); background: var(--pane);
-  transition: box-shadow .2s ease; }
-/* the side you're using: its frame quietly outlined */
-.split-group.is-focused .split-frame { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
-.split-group:not(.is-focused) .split-tabs .tab.active { color: var(--graphite); }
-/* a tab pulled out of a strip (split.js): held back, then free */
+.split-head :is(.tool-btn, .reader-tab-add):hover, .split-tools .tool-btn:hover { background: var(--tab-idle); color: var(--heading); }
+.split-slot { flex: 1; min-height: 0; border-radius: var(--pane-r); background: var(--pane); }
+/* the side you use: its reader quietly outlined */
+.split-side.is-focused .split-slot { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
+.split-side:not(.is-focused) .split-tabs .tab.active { color: var(--graphite); }
+/* the gap: drag it anywhere to share the width; the swap at its top */
+.split-gap { position: relative; cursor: col-resize; display: flex; justify-content: center; }
+.split-gap::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 44px; margin: -22px 0 0 -2px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--pencil) 45%, transparent); opacity: 0; transition: opacity .15s, height .15s, background .15s; }
+.split-gap:hover::after { opacity: 1; height: 56px; margin-top: -28px; }
+body.split-resizing .split-gap::after { opacity: 1; background: var(--ink); }
+.split-swap { position: relative; z-index: 2; width: 26px; height: 26px; margin-top: 7px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: var(--tab-idle); color: var(--pencil); cursor: pointer; transition: background .15s, color .15s, transform .35s cubic-bezier(.2, .8, .2, 1); }
+.split-swap:hover { background: var(--tab-hover); color: var(--heading); transform: rotate(180deg); }
+.split-tools { position: absolute; top: 0; right: 0; height: 40px; display: flex; align-items: center; gap: 2px; z-index: 3; }
+.split:not(.is-swapped) .split-side[data-g="1"] .split-head, .split.is-swapped .split-side[data-g="0"] .split-head { padding-right: 84px; }
+/* the readers, over their slots */
+.split-frames { position: absolute; inset: 0; pointer-events: none; }
+.split-frame { position: absolute; border: 0; border-radius: var(--pane-r); background: var(--pane); visibility: hidden; pointer-events: none; }
+.split-frame.is-shown { visibility: visible; pointer-events: auto; }
+body:is(.split-resizing, .split-dragging) :is(.split-frame, .split-panel-frame) { pointer-events: none !important; }
+body.split-resizing { cursor: col-resize; user-select: none; }
+/* the one panel: docked beside the papers, or floating over them in the same place */
+.split-panel { position: fixed; z-index: 30; top: var(--pane-gap); bottom: var(--pane-gap); right: var(--pane-gap); width: var(--sp-w, 420px); }
+.split-panel.is-floating { top: calc(var(--pane-gap) + 44px); filter: drop-shadow(0 18px 40px rgb(0 0 0 / .45)); }
+.split-panel-frames { position: absolute; inset: 0; }
+.split-panel-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; visibility: hidden; }
+.split-panel-frame.is-shown { visibility: visible; }
+.split-panel-grip { position: absolute; z-index: 2; top: 0; bottom: 0; left: calc(-1 * var(--pane-gap) - 2px); width: calc(var(--pane-gap) + 8px); cursor: col-resize; }
+.split-panel-grip::after { content: ""; position: absolute; left: calc(var(--pane-gap) / 2); top: 50%; width: 4px; height: 44px; margin-top: -22px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--pencil) 45%, transparent); opacity: 0; transition: opacity .15s; }
+.split-panel-grip:hover::after, body.split-resizing .split-panel-grip::after { opacity: 1; }
+/* which paper the panel is for (its bar's chooser opens this) */
+.split-ctx-menu { position: fixed; z-index: 60; min-width: 260px; max-width: 360px; padding: 6px; display: grid; gap: 2px; }
+.split-ctx-menu button { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: var(--r-sm); background: none; color: var(--graphite);
+  font: 500 var(--t-sm) var(--ui); text-align: left; cursor: pointer; }
+.split-ctx-menu button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.split-ctx-menu button small { color: var(--pencil); font-weight: 400; }
+.split-ctx-menu button:hover, .split-ctx-menu button.is-on { background: var(--raised); color: var(--heading); }
+/* a tab pulled out of a strip: held back, then free */
 .open-tabs .tab { touch-action: none; -webkit-user-drag: none; }
 .open-tabs .tab.is-pulling { z-index: 3; transition: none; cursor: grabbing; box-shadow: 0 8px 22px -10px rgb(0 0 0 / .5); }
 .open-tabs .tab.is-settling { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
 .open-tabs .tab.is-lifted { opacity: .35; }
 /* the paper never jumps on its own while pages and marks are drawn around the view */
 body.reading .reader-scroll { overflow-anchor: none; }
+/* the shared panel's frame: only the panel, filling it (its tabs on the frame, as beside a paper) */
+body.split-panel-frame { background: var(--shell); }
+body.split-panel-frame :is(.reader-bar, .reader-scroll, .paper-rail, .guide-scroll, .guide-rail, .guide-ask, .notes-page, .strip, .finish-card) { display: none !important; }
+body.split-panel-frame.reading .notes { left: 0; right: 0; top: 0; bottom: 0; width: auto !important; transform: none; opacity: 1; visibility: visible; }
+body.split-panel-frame .panel-resize { display: none; }
+body.split-panel-frame .split-ctx { display: inline-flex; align-items: center; gap: 6px; max-width: 170px; height: 30px; padding: 0 8px; border: 0;
+  border-radius: var(--r-pill); background: none; color: var(--graphite); font: 500 var(--t-xs) var(--ui); cursor: pointer; }
+body.split-panel-frame .split-ctx span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.split-panel-frame .split-ctx:hover { background: var(--tab-idle); color: var(--heading); }
+.split-ctx { display: none; }
+/* a side's reader: its own panel never shows (the shared one does its work) */
+body.split-reader :is(.notes, .notes-page) { display: none !important; }
 /* a side of a split, inside its frame: only the reader (no sidebar, no tab strip, no library box) */
 body.is-beside { --side-w: 0px; --pane-gap: 0px; }
 body.is-beside :is(.sidebar, .lib-ask, .lib-ask-view, .reader-tabs, .side-show) { display: none !important; }
