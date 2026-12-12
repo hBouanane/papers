@@ -82,7 +82,8 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   // Open the paper, then go back to where you stopped (or to the note you came to see).
   if (!panelOnly) await views.show(r.view);
   if (stale()) { r.pdf?.close(); bar.cleanup(); vocab.cleanup(); return; }
-  const jumpTo = views.restore({ quiet: !!openOnGuide || !!before });
+  // (the shared panel has no paper to go back in: its side does that, and takes the note or page asked for)
+  const jumpTo = panelOnly ? null : views.restore({ quiet: !!openOnGuide || !!before });
   // Deep mode can change the library (a note, a highlight, a word): show it right away.
   const libraryChanged = async (kind) => {
     if (kind === "note" || kind === "highlight") return notes.load().catch(() => {});

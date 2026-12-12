@@ -327,6 +327,10 @@ body.split-resizing .split-gap::after { opacity: 1; background: var(--ink); }
 .split-swap { position: relative; z-index: 2; width: 26px; height: 26px; margin-top: 7px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%;
   background: var(--tab-idle); color: var(--pencil); cursor: pointer; transition: background .15s, color .15s, transform .35s cubic-bezier(.2, .8, .2, 1); }
 .split-swap:hover { background: var(--tab-hover); color: var(--heading); transform: rotate(180deg); }
+/* the swap is wider than the gap: the tabs on either side keep clear of it */
+.split.is-split { --swap-clear: calc(13px - var(--pane-gap) + 4px); }
+.split.is-split:not(.is-swapped) .split-side[data-g="0"] .split-head, .split.is-split.is-swapped .split-side[data-g="1"] .split-head { padding-right: var(--swap-clear); }
+.split.is-split:not(.is-swapped) .split-side[data-g="1"] .split-head, .split.is-split.is-swapped .split-side[data-g="0"] .split-head { padding-left: var(--swap-clear); }
 .split-tools { position: absolute; top: 0; right: 0; height: 40px; display: flex; align-items: center; gap: 2px; z-index: 3; }
 .split:not(.is-split) .split-head, .split.is-split:not(.is-swapped) .split-side[data-g="1"] .split-head, .split.is-split.is-swapped .split-side[data-g="0"] .split-head { padding-right: 84px; }
 .split-back { align-self: center; flex: none; color: var(--pencil); }
@@ -386,7 +390,7 @@ body.split-panel-frame.reading:is(.chat-full, .notes-full) .notes > .panel-head 
 body.reader-away :is(.split, .split-panel) { filter: blur(6px) saturate(.8); transition: filter .4s ease; }
 /* with the panel open its own bar has everything: the papers' bar loses its notes and panel buttons */
 body.split-panel-open .split-tools { display: none; }
-body.split-panel-open .split .split-head { padding-right: 0 !important; }
+body.split-panel-open :is(.split:not(.is-split) .split-head, .split.is-split:not(.is-swapped) .split-side[data-g="1"] .split-head, .split.is-split.is-swapped .split-side[data-g="0"] .split-head) { padding-right: 0; }
 body.split-panel-frame.split-one :is(.split-ctx, [data-split-float]) { display: none !important; }
 /* a side's reader: its own panel never shows (the shared one does its work) */
 body.split-reader :is(.notes, .notes-page) { display: none !important; }
