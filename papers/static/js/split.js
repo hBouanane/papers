@@ -109,7 +109,9 @@ export async function readerHost(wanted, stale) {
   // ----- Layout -----
   const place = () => {
     if (built !== groups.length) build();
-    root.style.setProperty("--share", String(state.share));
+    // (each side keeps about 240px when the window allows it, whatever share was set on a wider one)
+    const least = Math.min(0.5, 240 / Math.max(1, root.clientWidth));
+    root.style.setProperty("--share", String(Math.min(1 - least, Math.max(least, state.share))));
     root.classList.toggle("is-swapped", state.swapped && groups.length === 2);
     document.body.classList.toggle("split-docked", state.panel.open && !state.panel.float);
     document.body.classList.toggle("split-panel-open", state.panel.open); // (its buttons leave the papers' bar)
@@ -117,7 +119,14 @@ export async function readerHost(wanted, stale) {
     if (state.panel.open) groups.forEach((g) => panelFor(g.active));
     // (a tab pulled out of the panel gets a pane of its own beside it: the panel is twice as wide)
     const isWide = wides.has(state.panel.ctx);
-    const wide = isWide ? Math.min(state.panel.width * 2 + 8, innerWidth * 0.62) : state.panel.width;
+    let wide = isWide ? Math.min(state.panel.width * 2 + 8, innerWidth * 0.62) : state.panel.width;
+    // docked, it leaves every paper beside it room to be read (about 300px a side): on a small window it's narrower
+    // for now, not smaller for good (the width you set comes back when there's room)
+    if (state.panel.open && !state.panel.float) {
+      const left = parseFloat(getComputedStyle(root).left) || 0, gap = parseFloat(getComputedStyle(root).top) || 0;
+      const room = innerWidth - left - gap * 2 - groups.length * 300 - (groups.length - 1) * gap * 2;
+      wide = Math.max(300, Math.min(wide, room));
+    }
     document.body.style.setProperty("--sp-w", `${Math.round(wide)}px`);
     panelEl.hidden = !state.panel.open;
     panelEl.classList.toggle("is-floating", state.panel.float);
