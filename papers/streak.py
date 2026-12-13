@@ -4,6 +4,8 @@ Reading time is what the reader counts as real reading (tracker.js): the page vi
 the last two minutes), not skimming, not racing through it. The reader sends it with each progress save; it's added
 up per day (reading_days). Your goal (setting daily_goal, in minutes; 0 turns it off) is met on a day when that day's
 reading reaches it. Today not met yet doesn't break the streak: it's still yours to keep until the day ends.
+The goal can count papers instead (goal_kind = "papers", papers_goal a day): a paper counts on the day it's first
+marked read (routes/reading.py finish).
 """
 from datetime import date, timedelta
 

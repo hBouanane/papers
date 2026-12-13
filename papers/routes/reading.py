@@ -58,6 +58,12 @@ def save_progress(paper_id: int, body: ProgressIn):
 def finish_paper(paper_id: int):
     """Mark it read; its review questions are due right away, while it's fresh."""
     paper = get_paper(paper_id)
+    # it counts toward a goal of papers once, the first time (two clicks at once can't count it twice)
+    with db.connect() as conn:
+        first = conn.execute("update papers set status = 'read' where id = ? and status != 'read'", (paper_id,)).rowcount
+    if first:
+        from papers import streak
+        streak.record_paper()
     questions = json.dumps(paper["quiz"]) if paper["quiz"] else None
     if not questions:
         try:
@@ -65,9 +71,6 @@ def finish_paper(paper_id: int):
         except llm.AIError:
             pass  # still mark it read; the quiz can be written later
     due = date.today().isoformat() if questions else None
-    if paper["status"] != "read":  # finished today: it counts toward a goal of papers
-        from papers import streak
-        streak.record_paper()
     return update_paper(paper_id, status="read", progress=1.0, read_slices="1" * SLICES, quiz=questions, review_due=due)
 
 
