@@ -135,12 +135,20 @@ const fetchOrder = async (goalId) => {
   try { order.set(goalId, (await api(`/papers?topic_id=${goalId}`)).map((p) => p.id)); } catch { /* the order we have */ }
 };
 
-// Reading now: the papers you're in the middle of, the last touched first (three at most).
-function drawReading() {
+// Reading now: the papers you're in the middle of, the last touched first (three at most). Before the library has
+// come, it shows what it showed last time, so the sidebar doesn't move down a moment after the page is open.
+const READING = "papers.sidebar.reading";
+function drawReading(fromLast = false) {
   const box = document.getElementById("side-reading");
   if (!box) return;
-  const now = papers.filter((p) => !p.archived && p.status === "reading")
-    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 3);
+  let now;
+  if (fromLast) { try { now = JSON.parse(localStorage.getItem(READING) || "[]"); } catch { now = []; } }
+  else {
+    now = papers.filter((p) => !p.archived && p.status === "reading")
+      .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 3)
+      .map(({ id, title, progress }) => ({ id, title, progress }));
+    try { localStorage.setItem(READING, JSON.stringify(now)); } catch { /* drawn when the library comes */ }
+  }
   box.closest("section").hidden = !now.length;
   box.innerHTML = now.map((p) => `<a href="/papers/${p.id}/read" class="side-item${p.id === paperHere() ? " active" : ""}" title="${esc(p.title)}">
       ${ring(p.progress)}<span>${esc(p.title)}</span></a>`).join("");
@@ -237,5 +245,6 @@ function closeTab(id) {
 export function shellFor(path) {
   here = path;
   drawTabs();
+  if (!papers.length) drawReading(true); // (the first page: the library isn't here yet)
   drawSidebar();
 }

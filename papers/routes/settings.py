@@ -34,6 +34,8 @@ SEARCH_KEYS = ("semanticscholar", "openalex")
 
 def settings() -> dict:
     """Everything the Settings page shows. API keys never leave the server, only whether one is set."""
+    from papers import streak  # (here, as in _daily_goal: streak reads the settings this module serves)
+
     folder = library.root()
     cfg = providers.openai_config()
     return {"library_dir": str(folder) if folder else "", "inbox": str(folder / library.INBOX) if folder else "",
@@ -44,7 +46,8 @@ def settings() -> dict:
             "ai_key_set": bool(cfg["api_key"]), "ai_context": db.setting("ai_context") or "full",
             "ai_vision": db.setting("ai_vision") == "on", "ai_pages": db.setting("ai_pages") == "on",
             "ai_name": providers.ai_name(), "providers": providers.PROVIDERS, "ai_can": capabilities.known(),
-            "language": db.setting("language"), "name": db.setting("name"), "daily_goal": _daily_goal(), "goal_kind": _goal_kind(), "papers_goal": _papers_goal(), "parts": _parts(),
+            "language": db.setting("language"), "name": db.setting("name"), "daily_goal": _daily_goal(), "goal_kind": _goal_kind(), "papers_goal": _papers_goal(),
+            "goal_choices": {"time": streak.GOALS, "papers": streak.PAPER_GOALS}, "parts": _parts(),
             "api_key_set": config.anthropic_key_in_env(),
             # which providers have a key saved ("…a1b2"), and where keys are kept, so you never paste one twice
             "keys_saved": {p["id"]: h for p in providers.PROVIDERS

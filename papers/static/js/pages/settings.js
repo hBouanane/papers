@@ -47,8 +47,7 @@ const bytes = (n) => n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e
 const textViewOn = () => { try { return localStorage.getItem("papers.textView") === "on"; } catch { return false; } };
 // The theme's three looks, each with its picture: the sun, half a moon (dim), the moon.
 const THEME_ICONS = { light: icon("sun", 18), dim: icon("dim", 18), dark: icon("moon", 18) };
-// The daily goal counts reading time or papers finished (papers/streak.py); its choices follow what it counts.
-const GOAL_CHOICES = { time: [0, 10, 15, 20, 30, 45, 60], papers: [0, 1, 2, 3, 5] };
+// The daily goal counts reading time or papers finished; its choices (from papers/streak.py) follow what it counts.
 const goalLabel = (kind, g) => (!g ? "No goal" : kind === "papers" ? `${g} paper${g === 1 ? "" : "s"} a day` : `${g} minutes a day`);
 const goalHint = (kind) => (kind === "papers"
   ? "A paper counts the day you mark it read. No reading time is counted."
@@ -213,7 +212,7 @@ export async function settingsPage(stale) {
   const drawGoal = () => {
     const now = goalKind === "papers" ? s.papers_goal ?? 1 : s.daily_goal ?? 20;
     q("#goal-kind").querySelectorAll("[data-kind]").forEach((b) => { b.classList.toggle("active", b.dataset.kind === goalKind); b.setAttribute("aria-checked", String(b.dataset.kind === goalKind)); });
-    q("#daily-goal").innerHTML = GOAL_CHOICES[goalKind].map((g) => `<option value="${g}" ${g === now ? "selected" : ""}>${goalLabel(goalKind, g)}</option>`).join("");
+    q("#daily-goal").innerHTML = (s.goal_choices?.[goalKind] || [0]).map((g) => `<option value="${g}" ${g === now ? "selected" : ""}>${goalLabel(goalKind, g)}</option>`).join("");
     q("#goal-hint").textContent = goalHint(goalKind);
     try { localStorage.setItem("papers.goalKind", goalKind); } catch { /* this visit */ }
   };
