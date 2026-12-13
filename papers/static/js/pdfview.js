@@ -178,9 +178,13 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
   await ready;
   // "Fit" means the panel's width, but never wider than is comfortable to read (MAX_WIDTH).
   const pageWidth = (await doc.getPage(1)).getViewport({ scale: 1 }).width * CSS_PER_PDF_UNIT;
+  // (it also measures the room pdf.js leaves beside a page at "page-width", its scrollbar padding: with it, refit()
+  // works a new width's fit out without setting "page-width", which throws the drawn pages away and shows them blank)
+  let side = null;
   const fitScale = () => {
     if (container.clientWidth < 40) return 1; // no width yet (hidden): refit() fits it once it has one
     view.currentScaleValue = "page-width";
+    side = container.clientWidth - view.currentScale * pageWidth;
     return Math.min(view.currentScale, MAX_WIDTH / pageWidth);
   };
   let fit = fitScale(); // zoom is shown relative to this
@@ -217,12 +221,20 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     },
     fitWidth() { fit = fitScale(); view.currentScale = fit; },
     // The container changed width: "fit" is measured again and the zoom you chose is kept relative to it.
+    // The pages already drawn are stretched to the new width at once and redrawn sharp a moment later, as with a
+    // smooth zoom, so dragging the split or resizing the window never shows a blank paper.
     refit() {
       if (container.clientWidth < 40) return; // laid out with no width yet (a hidden reader): fit it when it has one
       const zoom = view.currentScale / fit;
       refitting = true; // the in-between scales aren't zooms of yours: don't report them
-      fit = fitScale();
-      view.currentScale = fit * zoom;
+      const next = Math.min((container.clientWidth - side) / pageWidth, MAX_WIDTH / pageWidth);
+      if (side === null) { // never laid out yet (opened hidden): fit it the plain way once
+        fit = fitScale();
+        view.currentScale = fit * zoom;
+      } else if (Math.abs(next * zoom - view.currentScale) > 0.001) {
+        view.updateScale({ scaleFactor: (next * zoom) / view.currentScale, drawingDelay: 220 });
+        fit = next;
+      }
       refitting = false;
       zoomListeners.forEach((listener) => listener(zoom));
     },
