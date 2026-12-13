@@ -16,13 +16,20 @@ export function createRail(rail, scroller, { items, onPick = null }) {
   const marks = rail.querySelector(".rail-marks"), thumb = rail.querySelector(".rail-thumb");
   const label = rail.querySelector(".rail-label"), tags = rail.querySelector(".rail-tags"), leaders = rail.querySelector(".rail-leaders");
   let parts = [];
+  // Where each part is, in the scroll (measured once, again when the text grows or shrinks): scrolling only reads these.
+  let tops = [], measuredAt = -1;
+  const measured = () => {
+    if (scroller.scrollHeight !== measuredAt) { tops = parts.map((p) => topOf(p.el || p)); measuredAt = scroller.scrollHeight; }
+    return tops;
+  };
 
   const topOf = (el) => (el?.nodeType ? el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
     : (el?.at ?? 0) * Math.max(1, scroller.scrollHeight));
   const current = (kind) => {
     let at = -1;
     const line = scroller.scrollTop + scroller.clientHeight / 3;
-    parts.forEach((p, i) => { if ((!kind || (p.kind || "section") === kind) && topOf(p.el || p) < line) at = i; });
+    const y = measured();
+    parts.forEach((p, i) => { if ((!kind || (p.kind || "section") === kind) && y[i] < line) at = i; });
     return at;
   };
   const go = (i) => {
@@ -36,11 +43,12 @@ export function createRail(rail, scroller, { items, onPick = null }) {
     const show = parts.length > 0 && scroller.getClientRects().length > 0 && scroller.scrollHeight > scroller.clientHeight + 4;
     rail.hidden = !show;
     if (!show) return;
+    // (everything read first, then written: no layout forced on each scroll)
     const total = Math.max(1, scroller.scrollHeight);
-    thumb.style.top = `${(scroller.scrollTop / total) * 100}%`;
-    thumb.style.height = `${Math.max(2, (scroller.clientHeight / total) * 100)}%`;
     const at = Math.max(0, current());
     const asked = current("question"); // in a conversation, the question you're under stands out too
+    thumb.style.top = `${(scroller.scrollTop / total) * 100}%`;
+    thumb.style.height = `${Math.max(2, (scroller.clientHeight / total) * 100)}%`;
     const mark = (el, i) => {
       el.classList.toggle("is-here", i === at || i === asked);
       el.classList.toggle("is-read", i < at);
@@ -62,7 +70,7 @@ export function createRail(rail, scroller, { items, onPick = null }) {
     const H = rail.clientHeight;
     if (!H || !parts.length) return;
     const total = Math.max(1, scroller.scrollHeight);
-    const at = parts.map((p) => (topOf(p.el || p) / total) * H);
+    const at = measured().map((t) => (t / total) * H);
     const gap = Math.max(15, Math.min(GAP, H / parts.length));
     const y = [...at];
     for (let i = 1; i < y.length; i++) y[i] = Math.max(y[i], y[i - 1] + gap);
@@ -76,9 +84,10 @@ export function createRail(rail, scroller, { items, onPick = null }) {
 
   const refresh = () => {
     parts = items().filter((p) => p.el?.isConnected || (!p.el && typeof p.at === "number"));
-    const total = Math.max(1, scroller.scrollHeight);
+    measuredAt = -1;
+    const total = Math.max(1, scroller.scrollHeight), y = measured();
     marks.innerHTML = parts.map((p, i) => `<button type="button" class="rail-mark is-${p.kind || "section"}" data-rail="${i}"
-      style="top:${(topOf(p.el || p) / total) * 100}%" aria-label="${esc(p.label)}"></button>`).join("");
+      style="top:${(y[i] / total) * 100}%" aria-label="${esc(p.label)}"></button>`).join("");
     tags.innerHTML = parts.map((p, i) => `<button type="button" class="rail-tag is-${p.kind || "section"}" data-rail="${i}" style="--i:${Math.min(i, 30)}"
       tabindex="-1">${esc(p.label)}</button>`).join("");
     placeTags();
@@ -152,7 +161,8 @@ export function createRail(rail, scroller, { items, onPick = null }) {
     rail.onpointerup = () => { rail.onpointermove = null; };
   });
 
-  const onScroll = () => requestAnimationFrame(() => paint(true));
+  let painting = 0; // (one paint a frame, however many scroll events come)
+  const onScroll = () => { painting ||= requestAnimationFrame(() => { painting = 0; paint(true); }); };
   scroller.addEventListener("scroll", onScroll, { passive: true });
   const sizes = new ResizeObserver(() => refresh());
   sizes.observe(scroller);
@@ -164,6 +174,6 @@ export function createRail(rail, scroller, { items, onPick = null }) {
     go,
     step: (d) => go(current() + d),
     observe: (el) => sizes.observe(el),
-    destroy() { sizes.disconnect(); scroller.removeEventListener("scroll", onScroll); },
+    destroy() { sizes.disconnect(); cancelAnimationFrame(painting); scroller.removeEventListener("scroll", onScroll); },
   };
 }
