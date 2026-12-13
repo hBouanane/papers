@@ -46,6 +46,7 @@
 .cover-fan .cover-wrap { position: absolute; left: 50%; bottom: 0; width: 82px; transform-origin: 50% 100%;
   transition: transform .5s cubic-bezier(.3, .8, .25, 1); }
 .cover-fan .cover-sheet { display: none; }
+.cover-fan .cover-title { font-size: 10px; } /* (a cover 82px wide: the small cover's 13px broke its words) */
 .cover-fan .cover-wrap:nth-child(1) { transform: translateX(-50%) rotate(-11deg) translateX(-14px); z-index: 1; }
 .cover-fan .cover-wrap:nth-child(2) { transform: translateX(-50%) rotate(0deg) translateY(-6px); z-index: 2; }
 .cover-fan .cover-wrap:nth-child(3) { transform: translateX(-50%) rotate(11deg) translateX(14px); z-index: 3; }

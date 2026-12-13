@@ -3,7 +3,7 @@
    they're needed: the bar over a selection, the / menu, the grip beside a block, a table's and a chart's own small bar. */
 
 /* ---------- The frame: in the reader's pane it fills the pane and scrolls inside; on its own page it's the page ---------- */
-.notes-page-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.notes-page-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: clip; } /* (clip, not hidden: a caret or a jump to a block can never scroll the page's head out of sight) */
 .nd { position: relative; display: flex; flex-direction: column; min-height: 0; }
 .notes-page-body > .nd { flex: 1; }
 .nd-top { display: flex; align-items: center; gap: 2px; flex: none; height: 46px; padding: 0 8px 0 10px; border-bottom: 1px solid var(--line-soft); }
