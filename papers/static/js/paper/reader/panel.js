@@ -234,14 +234,12 @@ export function setupPanel(r, { notes, cite, allowPages = false, relay = false, 
 
   // ----- Words and Highlights: the reader's rail beside each list, in place of its scrollbar -----
   // (a mark for each word, by its name; for each highlight or note, by its first words)
-  const lists = [["words", ".word", (el) => el.querySelector(".term-name, dt")?.textContent],
+  const lists = [["words", ".word", (el) => el.querySelector(".term-name")?.textContent],
     ["notes", ".note-item", (el) => (el.querySelector(".note-quote, .note-body, p")?.textContent || "").trim().slice(0, 60)]]
     .map(([name, sel, label]) => {
       const pane = paneOf(name), scroller = pane.querySelector(".pane-scroll");
-      // (a long list gets a dozen marks at most, spread evenly through it: an index you can read, not a comb)
-      const sparse = (all, most = 12) => (all.length <= most ? all : Array.from({ length: most }, (_, k) => all[Math.round((k * (all.length - 1)) / (most - 1))]));
       const rail = createRail(pane.querySelector(".pane-rail"), scroller, {
-        items: () => sparse([...scroller.querySelectorAll(sel)]).map((el) => ({ el, label: (label(el) || "").replace(/\s+/g, " ").trim(), kind: "section" })),
+        items: () => [...scroller.querySelectorAll(sel)].map((el) => ({ el, label: (label(el) || "").replace(/\s+/g, " ").trim(), kind: "section" })),
       });
       new MutationObserver(() => { clearTimeout(rail.t); rail.t = setTimeout(() => rail.refresh(), 150); })
         .observe(scroller, { childList: true, subtree: true });

@@ -129,6 +129,11 @@
 .rail-tag.is-question { font-weight: 600; color: var(--heading); }
 .rail-tag.is-section { font-size: calc(var(--tag-size, 13.5px) - 1.5px); padding-right: 16px; }
 .rail-tag.is-question.is-here { color: var(--ink); }
+/* a long list of names: it slides with the pointer along the marks, fading at its edges (rail.js) */
+.rail.is-list .rail-tags { -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent); }
+.rail.is-list .rail-tag { transition: top .18s cubic-bezier(.2, .8, .2, 1), opacity .15s ease, color .15s ease; }
+.rail.is-list .rail-tag.is-near { color: var(--heading); background: var(--raised); }
+.rail-tag.is-out { visibility: hidden; }
 
 /* Over the guide: a box to ask about it (the answer opens beside the guide). */
 .guide-ask { display: none; position: fixed; z-index: 12; bottom: 18px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 96px)); align-items: center; gap: 6px; padding: 6px; animation: rise-in .35s cubic-bezier(.2, .8, .2, 1) both; }

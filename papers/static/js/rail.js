@@ -65,18 +65,37 @@ export function createRail(rail, scroller, { items, onPick = null }) {
   };
 
   // Each name sits at its mark; names too close are pushed apart (down, then back up from the bottom), and a thin
-  // line leads from each name to its mark.
+  // line leads from each name to its mark. More names than fit at a readable size: they stand in a list a name apart,
+  // and the list slides as you move along the marks, so the name of the mark you point at is beside the pointer (the
+  // first ones at the top, the last at the bottom); the others fade at the list's edges.
+  let pointerY = null; // where the pointer is along the marks (null: not on them)
   const placeTags = () => {
     const H = rail.clientHeight;
     if (!H || !parts.length) return;
     const total = Math.max(1, scroller.scrollHeight);
     const at = measured().map((t) => (t / total) * H);
-    const gap = Math.max(15, Math.min(GAP, H / parts.length));
-    const y = [...at];
-    for (let i = 1; i < y.length; i++) y[i] = Math.max(y[i], y[i - 1] + gap);
-    if (y.at(-1) > H) { y[y.length - 1] = H; for (let i = y.length - 2; i >= 0; i--) y[i] = Math.min(y[i], y[i + 1] - gap); }
+    let y, gap = Math.max(15, Math.min(GAP, H / parts.length));
+    const list = parts.length * 20 > H; // they'd be squeezed under 20px apart
+    rail.classList.toggle("is-list", list);
+    if (list) {
+      gap = 22;
+      // the mark nearest the pointer (or the part you're in) and its name side by side
+      const near = pointerY === null ? Math.max(0, current())
+        : at.reduce((best, m, i) => (Math.abs(m - pointerY) < Math.abs(at[best] - pointerY) ? i : best), 0);
+      const anchor = pointerY === null ? at[near] : pointerY;
+      const top = Math.min(gap / 2, Math.max(H - gap / 2 - (parts.length - 1) * gap, anchor - near * gap));
+      y = parts.map((_, i) => top + i * gap);
+      tags.querySelectorAll("[data-rail]").forEach((t, i) => t.classList.toggle("is-near", i === near));
+    } else {
+      y = [...at];
+      for (let i = 1; i < y.length; i++) y[i] = Math.max(y[i], y[i - 1] + gap);
+      if (y.at(-1) > H) { y[y.length - 1] = H; for (let i = y.length - 2; i >= 0; i--) y[i] = Math.min(y[i], y[i + 1] - gap); }
+    }
     rail.style.setProperty("--tag-size", gap < 20 ? "12px" : "13.5px");
-    tags.querySelectorAll("[data-rail]").forEach((t, i) => { t.style.top = `${y[i]}px`; });
+    tags.querySelectorAll("[data-rail]").forEach((t, i) => {
+      t.style.top = `${y[i]}px`;
+      t.classList.toggle("is-out", y[i] < -gap || y[i] > H + gap); // well past the edges: not drawn
+    });
     leaders.setAttribute("viewBox", `0 0 24 ${H}`);
     leaders.setAttribute("height", H);
     leaders.innerHTML = at.map((m, i) => `<path d="M0 ${y[i].toFixed(1)} C 12 ${y[i].toFixed(1)}, 10 ${m.toFixed(1)}, 22 ${m.toFixed(1)}" style="--i:${i}"/>`).join("");
@@ -112,6 +131,7 @@ export function createRail(rail, scroller, { items, onPick = null }) {
   };
   const close = () => {
     rail.classList.remove("is-open");
+    pointerY = null;
     removeEventListener("pointermove", watch, true);
     removeEventListener("keydown", onEsc, true);
     removeEventListener("wheel", watch, true);
@@ -135,6 +155,15 @@ export function createRail(rail, scroller, { items, onPick = null }) {
   rail.addEventListener("pointerleave", () => {
     clearTimeout(openTimer);
     closeTimer = setTimeout(close, 160);
+  });
+  // Moving along the marks (not over the names): in a long list, the names slide with you.
+  let sliding = 0;
+  rail.addEventListener("pointermove", (e) => {
+    if (!rail.classList.contains("is-open") || !rail.classList.contains("is-list") || e.target.closest(".rail-tag")) return;
+    const b = rail.getBoundingClientRect();
+    if (e.clientX < b.right - 28) return;
+    pointerY = e.clientY - b.top;
+    sliding ||= requestAnimationFrame(() => { sliding = 0; placeTags(); });
   });
   rail.addEventListener("pointerover", (e) => { // pointing at a name lights its mark
     const i = e.target.closest?.("[data-rail]")?.dataset.rail;
