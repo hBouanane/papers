@@ -1,5 +1,8 @@
 """A reading roadmap for a goal: the best papers for it, in the order to read them, and what each one teaches.
 
+0. Search the web: the AI searches and reads like a researcher would (the papers people recommend, how good
+   guides order the topic, the best tutorials and lists), with its own web tools on a subscription and Papers' own
+   (papers/websearch.py) otherwise; its notes guide every step after. A model that can't search skips this.
 1. Think first: the AI lays out what the goal really takes (the stages a learner goes through, what each answers),
    and names the papers it knows for each stage, by exact title, with search queries for the rest.
 2. Look everything up: each named paper is checked against the paper databases (one that doesn't exist is dropped,
@@ -19,7 +22,8 @@ import time
 
 from pydantic import BaseModel
 
-from papers import ai, db, pdf, scholar
+from papers import ai, db, pdf, scholar, websearch
+from papers.ai import providers, research
 from papers.store import add_to_goal, find_existing, get_paper, insert_paper, save_pdf, update_paper
 
 
@@ -39,11 +43,18 @@ class Stage(BaseModel):
     papers: list[Pick]
 
 
+class Resource(BaseModel):
+    source: int  # the web page's number in the list
+    kind: str  # "Tutorial", "Blog post", "Course", "Reading list", "Code"...
+    note: str  # what it gives you, in a sentence
+
+
 class Plan(BaseModel):
     intro: str  # two sentences: the path through the topic
     stages: list[Stage]
     shortlist: list[int]  # short on time: the 3 to 5 to read first, by number
     advice: str  # where to start, and what to keep in mind
+    resources: list[Resource]  # beyond the papers: the best pages the web search found
 
 
 # Step 1: the outline, before any search.
@@ -64,11 +75,40 @@ class Outline(BaseModel):
     stages: list[OutlineStage]
 
 
-def outline(goal: str) -> Outline:
+def web_research(goal: str) -> tuple[research.Found | None, str]:
+    """What the web says about the goal (None when the model can't search), and why not when it failed."""
+    if not research.can_search():
+        why = ("Add a web search key in Settings (Finding papers) to let the AI search the web first."
+               if providers.backend() in ("api", "openai") else "This AI can't search the web from Papers.")
+        return None, why + " This roadmap comes from the paper databases only."
     prompt = (
-        "A researcher wants to reach this goal and needs a reading roadmap. Before anything is searched, think about "
-        "the topic the way an expert teacher would.\n\n"
+        "A researcher wants to reach this goal and needs a reading roadmap:\n\n"
         f"<goal>{goal}</goal>\n\n"
+        "Before recommending anything, search the web the way an expert would. Find: (1) the papers people recommend "
+        "for this, with their exact titles and years: the paper that started it, the ones that changed it, the best "
+        "surveys, the newest important work; (2) how good guides, courses and reading lists order the topic; (3) the "
+        "best resources besides papers: tutorials, explainer blog posts, lecture notes, curated lists, code. Do 4 to 8 "
+        "searches, and read the 2 or 3 most useful pages.\n\n"
+        "Then write your notes: the stages you would teach, the papers for each (exact title, year, first author), "
+        "and the resources worth adding, each with its address. Plain words, no more than about 800 words."
+    )
+    try:
+        found = research.search(prompt, effort="medium")
+    except Exception as e:  # noqa: BLE001  (the roadmap is still made, from the paper databases)
+        return None, f"The web search didn't work this time ({str(e)[:200]}), so the roadmap comes from the paper databases only."
+    return (found, "") if found.notes or found.sources else (None, "The web search found nothing.")
+
+
+def _web_block(web: research.Found | None) -> str:
+    return f"\n\n<web_research>\n{web.notes[:8000]}\n</web_research>" if web and web.notes else ""
+
+
+def outline(goal: str, web: research.Found | None = None) -> Outline:
+    prompt = (
+        "A researcher wants to reach this goal and needs a reading roadmap. Before the paper databases are searched, "
+        "think about the topic the way an expert teacher would" + (", using what your web search found" if web else "")
+        + ".\n\n"
+        f"<goal>{goal}</goal>{_web_block(web)}\n\n"
         "First say in one sentence what the goal really asks for (it may contain spelling mistakes; read past them). "
         "Then lay out 3 or 4 stages a learner goes through, from the foundations to the newest work (for example: "
         "the architecture, then how it is trained, then how it runs at scale, then modern variants), each with the "
@@ -105,10 +145,10 @@ def _save(topic_id: int, plan: dict) -> None:
     db.set_setting(_key(topic_id), json.dumps(plan))
 
 
-def candidates(goal: str) -> tuple[list[dict], Outline | None]:
+def candidates(goal: str, web: research.Found | None = None) -> tuple[list[dict], Outline | None]:
     """The papers to choose from, and the outline they were looked up from (None without an AI)."""
     try:
-        plan = outline(goal)
+        plan = outline(goal, web)
         titles = [p.title.strip() for s in plan.stages for p in s.papers if p.title.strip()][:20]
         queries = [q.strip() for s in plan.stages for q in s.queries if q.strip()][:8] or [scholar.keywords(goal)]
         return scholar.gather([*queries, f"{queries[0]} survey"], titles, per_query=8, most=50), plan
@@ -129,12 +169,15 @@ def _why_listed(p: dict) -> str:
     return "; " + "; ".join(notes) if notes else ""
 
 
-def plan_with_ai(goal: str, found: list[dict], sketch: Outline | None = None) -> Plan:
+def plan_with_ai(goal: str, found: list[dict], sketch: Outline | None = None, web: research.Found | None = None) -> Plan:
     listing = "\n\n".join(
         f"[{n}] {p['title']} ({p.get('year') or 'n.d.'}; {_first_author(p)}; {p.get('citations') or 'unknown'} citations;"
         f" {'full text available' if p.get('pdf_url') else 'no free PDF'}"
         f"{_why_listed(p)})\n{(p.get('abstract') or '')[:600]}"
         for n, p in enumerate(found, 1))
+    pages = ""
+    if web and web.sources:
+        pages = "\n\n<web_pages>\n" + "\n".join(f"[W{n}] {s.title} ({s.url})" for n, s in enumerate(web.sources, 1)) + "\n</web_pages>"
     thought = ""
     if sketch:
         thought = ("\n\n<your_outline>\nWhat the goal asks for: " + sketch.focus + "\n" + "\n".join(
@@ -142,7 +185,7 @@ def plan_with_ai(goal: str, found: list[dict], sketch: Outline | None = None) ->
     prompt = (
         "A researcher wants to reach this goal and needs a reading roadmap, the kind an expert teacher would give: "
         "a solid, reasonable path, not a list of search results.\n\n"
-        f"<goal>{goal}</goal>{thought}\n\n<candidates>\n{listing}\n</candidates>\n\n"
+        f"<goal>{goal}</goal>{thought}{_web_block(web)}\n\n<candidates>\n{listing}\n</candidates>{pages}\n\n"
         "These candidates are real papers, found in the paper databases. Pick the 6 to 12 that best serve the goal and "
         "order them into 3 or 4 stages (follow your outline where the papers allow it), in chronological order inside "
         "a stage when one builds on another: the foundations first (the paper that started the idea, or a survey), "
@@ -158,7 +201,10 @@ def plan_with_ai(goal: str, found: list[dict], sketch: Outline | None = None) ->
         "\nThen: a two-sentence intro describing the path; the 3 to 5 picks to read first when time is short (their "
         "numbers, in order); and one or two sentences of advice (where to start, and what to keep in mind: for "
         "example two different aims the goal could mean). In every text the reader sees, name a paper by its "
-        "short name or first author and year (\"Switch Transformers\", \"Shazeer et al., 2017\"), never by its number. Use plain "
+        "short name or first author and year (\"Switch Transformers\", \"Shazeer et al., 2017\"), never by its number.\n"
+        "Last, from the web pages (if any), the 2 to 5 best resources that aren't papers in the candidates (a tutorial, "
+        "an explainer, lecture notes, a curated list, code): each one's number (W3 is 3), what kind it is in a word "
+        "or two, and one sentence on what it gives the reader. None when there are no good ones. Use plain "
         "words: the reader may not be a native speaker."
     )
     return ai.parse(prompt, Plan, effort="high")
@@ -172,10 +218,11 @@ def _first_author(p: dict) -> str:
 
 
 def build(topic_id: int, goal: str) -> dict:
-    found, sketch = candidates(goal)
-    shortlist, advice = [], ""
+    web, web_note = web_research(goal)
+    found, sketch = candidates(goal, web)
+    shortlist, advice, resources = [], "", []
     try:
-        plan = plan_with_ai(goal, found, sketch) if found else Plan(intro="", stages=[], shortlist=[], advice="")
+        plan = plan_with_ai(goal, found, sketch, web) if found else Plan(intro="", stages=[], shortlist=[], advice="", resources=[])
         stages = []
         used = set()
         for st in plan.stages:
@@ -191,6 +238,12 @@ def build(topic_id: int, goal: str) -> dict:
         picked = {n: found[n - 1] for n in used}
         shortlist = [_item_key(picked[n]) for n in dict.fromkeys(plan.shortlist) if n in picked][:5]
         intro, advice, by_ai = plan.intro, plan.advice.strip(), True
+        pages = web.sources if web else []
+        for r in plan.resources:
+            if 1 <= r.source <= len(pages) and pages[r.source - 1].url not in {x["url"] for x in resources}:
+                page = pages[r.source - 1]
+                resources.append({"title": page.title, "url": page.url, "kind": r.kind.strip()[:40], "note": r.note.strip()[:400]})
+        resources = resources[:6]
     except Exception:  # no AI (or it failed): the most cited results, as one stage
         ranked = sorted(found, key=lambda p: (not p.get("landmark"), -(p.get("cited_here") or 0),
                                               -(p.get("citations") or 0)))[:8]
@@ -200,7 +253,8 @@ def build(topic_id: int, goal: str) -> dict:
         intro, by_ai = "", False
     others = [p for n, p in enumerate(found, 1) if n not in used]
     plan = {"goal": goal, "intro": intro, "by_ai": by_ai, "made_at": int(time.time()), "stages": stages,
-            "others": others, "shortlist": shortlist, "advice": advice, "focus": sketch.focus if sketch else ""}
+            "others": others, "shortlist": shortlist, "advice": advice, "focus": sketch.focus if sketch else "",
+            "resources": resources, "web": {"searched": bool(web), "pages": len(web.sources) if web else 0, "note": web_note}}
     for item in [i for s in stages for i in s["items"]] + others:
         item["paper_id"] = find_existing(item)
         item["in_library_before"] = bool(item["paper_id"])
@@ -237,22 +291,6 @@ PDF_DAYS = 7
 PDF_MOST = 60_000_000  # bytes: a bigger file isn't fetched for a cover
 
 
-def _public(url: str) -> bool:
-    """Whether a link goes to the internet (http or https, a host that isn't this computer or the local network):
-    a roadmap can come from someone else's shared file, and its links are fetched without asking."""
-    import ipaddress
-    import socket
-    from urllib.parse import urlsplit
-    parts = urlsplit(url)
-    if parts.scheme not in ("http", "https") or not parts.hostname:
-        return False
-    try:
-        addresses = {a[4][0] for a in socket.getaddrinfo(parts.hostname, parts.port or 443)}
-    except OSError:
-        return False
-    return all(ipaddress.ip_address(a.split("%")[0]).is_global for a in addresses)
-
-
 def _cache_path(url: str):
     import hashlib
 
@@ -266,7 +304,7 @@ def cached_pdf(url: str) -> bytes:
     folder = path.parent
     if path.exists():
         return path.read_bytes()
-    if not _public(url):
+    if not websearch.public(url):  # (a roadmap can come from someone else's shared file)
         raise ValueError("That link isn't on the internet.")
     data = scholar.fetch_pdf(url)
     if not pdf.is_pdf(data) or len(data) > PDF_MOST:

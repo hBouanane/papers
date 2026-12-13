@@ -59,6 +59,14 @@ const toggle = (id, on, title, text) => `<label class="switch-row" for="${id}">
 
 // Everything saves as you change it; each section says "Saved" for a moment, so there is no Save button to forget.
 export async function settingsPage(stale) {
+  // A key field for a search service, with where to get one (Finding papers).
+  const keyFields = (list) => list.map(([name, label, page, note]) => `
+      <div class="ai-field"><label for="key-${name}">${label} <span class="faint">(optional)</span></label>
+        <input id="key-${name}" class="secret" type="text" data-search-key="${name}" autocomplete="off" autocapitalize="off" autocorrect="off"
+          spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"
+          placeholder="${s.search_keys?.[name] ? `Key ${s.search_keys[name] === "saved" ? "" : `ending in ${esc(s.search_keys[name].slice(1))} `}saved. Paste a new one to replace it.` : "Paste your key"}">
+        <p class="hint">${note} Get one at <a href="https://${page}" target="_blank" rel="noopener">${page}</a>.
+          ${s.search_keys?.[name] ? `<button type="button" class="link-button" data-forget-key="${name}">Forget this key</button>` : ""}</p></div>`).join("");
   app.innerHTML = `<div class="container page">${loading()}</div>`;
   const [s, store] = await Promise.all([api("/settings"), api("/storage")]);
   if (stale()) return;
@@ -148,14 +156,13 @@ export async function settingsPage(stale) {
     <form class="sheet form" id="search-form">
       ${head("Finding papers")}
       <p class="hint">Goals search Semantic Scholar and OpenAlex. They work without keys; a free key of your own avoids "too many requests".</p>
-      ${[["semanticscholar", "Semantic Scholar key", "semanticscholar.org/product/api", "Free; you get it by email. Allows about one search a second."],
-         ["openalex", "OpenAlex key", "openalex.org/settings/api", "Free; about 1,000 searches a day."]].map(([name, label, page, note]) => `
-      <div class="ai-field"><label for="key-${name}">${label} <span class="faint">(optional)</span></label>
-        <input id="key-${name}" class="secret" type="text" data-search-key="${name}" autocomplete="off" autocapitalize="off" autocorrect="off"
-          spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"
-          placeholder="${s.search_keys?.[name] ? `Key ${s.search_keys[name] === "saved" ? "" : `ending in ${esc(s.search_keys[name].slice(1))} `}saved. Paste a new one to replace it.` : "Paste your key"}">
-        <p class="hint">${note} Get one at <a href="https://${page}" target="_blank" rel="noopener">${page}</a>.
-          ${s.search_keys?.[name] ? `<button type="button" class="link-button" data-forget-key="${name}">Forget this key</button>` : ""}</p></div>`).join("")}
+      ${keyFields([["semanticscholar", "Semantic Scholar key", "semanticscholar.org/product/api", "Free; you get it by email. Allows about one search a second."],
+         ["openalex", "OpenAlex key", "openalex.org/settings/api", "Free; about 1,000 searches a day."]])}
+      <h3>Searching the web</h3>
+      <p class="hint">Before making a roadmap, the AI searches the web for what experts recommend. A Claude or ChatGPT subscription
+        searches with its own tools. Any other AI uses Papers' web search, which needs one of these keys.</p>
+      ${keyFields([["brave", "Brave Search key", "brave.com/search/api", "Free plan to start."],
+         ["tavily", "Tavily key", "tavily.com", "Free plan to start; made for AI search."]])}
     </form>
     <form class="sheet form" id="storage-form">
       ${head("Where everything is kept")}

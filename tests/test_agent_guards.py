@@ -85,9 +85,9 @@ def test_reading_times_stay_believable(client, monkeypatch):
     monkeypatch.setattr(scholar, "search", lambda q, limit=10: [{"external_id": "s2-1", "title": "P", "authors": "", "year": 2020,
                                                                  "abstract": "", "url": "", "pdf_url": "", "citations": 1}])
     monkeypatch.setattr(scholar, "foundations", lambda found, most=10: found)
-    plan = roadmap.Plan(intro="", shortlist=[], advice="", stages=[roadmap.Stage(title="S", why="", concepts=[], practice="", papers=[
+    plan = roadmap.Plan(intro="", shortlist=[], advice="", resources=[], stages=[roadmap.Stage(title="S", why="", concepts=[], practice="", papers=[
         roadmap.Pick(number=1, reason="r", learn=[], essential=False, minutes=900)])])
-    monkeypatch.setattr(roadmap, "plan_with_ai", lambda goal, found, sketch=None: plan)
+    monkeypatch.setattr(roadmap, "plan_with_ai", lambda goal, found, sketch=None, web=None: plan)
     goal = client.post("/api/topics", json={"goal": "g"}).json()["id"]
     assert client.post(f"/api/topics/{goal}/roadmap").json()["stages"][0]["items"][0]["minutes"] == 240
 

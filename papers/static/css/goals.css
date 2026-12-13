@@ -178,6 +178,14 @@ label.rm-row { cursor: pointer; }
 .rm-advice { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0 0; padding: 14px 16px; border-radius: 12px;
   font-family: var(--paper); font-size: 16.5px; line-height: 1.6; color: var(--reading); background: var(--ink-tint); max-width: 80ch; }
 .rm-advice .icon { flex-shrink: 0; margin-top: 4px; color: var(--ink); }
+.rm-resources { margin-top: 18px; padding: 14px 18px; border-radius: 14px; }
+.rm-resources ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.rm-resources li { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 4px 10px; }
+.rm-resources li .hint { grid-column: 1 / -1; margin: 0; }
+.rm-resources a { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--heading); text-decoration: none; }
+.rm-resources a:hover { color: var(--ink); text-decoration: underline; }
+.rm-sum .icon { vertical-align: -2px; color: var(--pencil); }
+.rm-web-note { margin: 6px 0 0; }
 .rm-status { flex-shrink: 0; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 4px; border-radius: 50%;
   border: 2px solid var(--line); font-size: 11px; font-weight: 600; color: var(--on-ink); }
 .rm-status.rm-reading { border-color: var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }

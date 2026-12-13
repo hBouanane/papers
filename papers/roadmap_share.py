@@ -127,7 +127,7 @@ def shared(topic_id: int, author: str = "") -> dict:
         raise ValueError("There's no roadmap with papers to share yet.")
     return {"format": FORMAT, "version": VERSION, "goal": plan.get("goal", ""), "intro": plan.get("intro", ""),
             "author": _text(author, 60), "shared_at": int(time.time()),
-            "advice": plan.get("advice", ""),
+            "advice": plan.get("advice", ""), "resources": plan.get("resources", []),
             "stages": [{"title": s["title"], "why": s.get("why", ""), "concepts": s.get("concepts", []), "practice": s.get("practice", ""),
                         "items": [{k: i.get(k) for k in SHARED if i.get(k) not in (None, "")} for i in s["items"]]}
                        for s in plan["stages"] if s["items"]]}
@@ -148,7 +148,18 @@ def read(raw: bytes | str) -> dict:
     if not any(s["items"] for s in stages):
         raise ValueError("That roadmap has no papers in it.")
     return {"goal": _text(data.get("goal"), 300) or "A shared reading roadmap", "intro": _text(data.get("intro"), 1000),
-            "advice": _text(data.get("advice"), 1000), "author": _text(data.get("author"), 60), "stages": stages}
+            "advice": _text(data.get("advice"), 1000), "author": _text(data.get("author"), 60), "stages": stages,
+            "resources": _resources(data.get("resources"))}
+
+
+def _resources(raw) -> list[dict]:
+    """A shared roadmap's web pages: plain fields, and only http(s) addresses."""
+    out = []
+    for r in raw if isinstance(raw, list) else []:
+        if isinstance(r, dict) and re.match(r"^https?://", str(r.get("url") or "")):
+            out.append({"title": _text(r.get("title"), 300) or _text(r["url"], 300), "url": _text(r["url"], 1000),
+                        "kind": _text(r.get("kind"), 40), "note": _text(r.get("note"), 400)})
+    return out[:8]
 
 
 def import_shared(data: dict) -> int:
@@ -159,7 +170,7 @@ def import_shared(data: dict) -> int:
         for i in s["items"]:
             i.pop("paper_id", None)  # the sender's library, not yours
     _link_to_library([i for s in data["stages"] for i in s["items"]])
-    _save(topic_id, {"goal": data["goal"], "intro": data["intro"], "advice": data.get("advice", ""), "by_ai": False, "shared_by": data["author"], "imported": True,
+    _save(topic_id, {"goal": data["goal"], "intro": data["intro"], "advice": data.get("advice", ""), "resources": data.get("resources", []), "by_ai": False, "shared_by": data["author"], "imported": True,
                      "made_at": int(time.time()), "stages": data["stages"], "others": []})
     return topic_id
 

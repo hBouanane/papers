@@ -325,9 +325,9 @@ export async function goalPage(id, stale) {
   const makeRoadmap = () => busy(makeButton, "Working…", async () => {
     app.querySelector("#suggestions").innerHTML = "";
     section.classList.remove("no-plan");
-    const stop = searchScene(roadmapBox, ["Thinking through what your goal takes", "Looking up each paper it names",
-      "Searching Semantic Scholar, OpenAlex and arXiv", "Finding the papers the field is built on",
-      "Reading the abstracts and putting them in order"], "This takes a minute or two.");
+    const stop = searchScene(roadmapBox, ["Searching the web for what experts recommend", "Reading the most useful pages",
+      "Thinking through what your goal takes", "Looking up each paper in Semantic Scholar, OpenAlex and arXiv",
+      "Finding the papers the field is built on", "Reading the abstracts and putting them in order"], "This takes two or three minutes.");
     try {
       const made = await api(`/topics/${id}/roadmap`, { method: "POST" });
       showPlan(made, true);
@@ -485,7 +485,9 @@ function roadmapHtml(plan, byId = new Map(), enter = false, goalId = 0) {
       <p class="rm-sum"><span><strong class="num">${items.length}</strong> ${items.length === 1 ? "paper" : "papers"}</span>
         ${plan.stages.length > 1 ? `<span><strong class="num">${plan.stages.length}</strong> stages</span>` : ""}
         ${total(items) ? `<span><strong>${minutes(total(items)).replace("about ", "")}</strong> of reading</span>` : ""}
-        ${done ? `<span><strong class="num">${done}</strong> finished</span>` : ""}</p></div>
+        ${done ? `<span><strong class="num">${done}</strong> finished</span>` : ""}
+        ${plan.web?.searched ? `<span title="The AI searched the web before choosing">${icon("search", 13)} <strong class="num">${plan.web.pages}</strong> web pages read</span>` : ""}</p>
+      ${plan.web && !plan.web.searched && plan.web.note ? `<p class="hint rm-web-note">${esc(plan.web.note)}</p>` : ""}</div>
     <ol class="rm-stages">${plan.stages.map((s, k) => `<li class="rm-stage" style="--s:${k}">
       <span class="rm-step num" aria-hidden="true">${k + 1}</span>
       <div class="sheet rm-card">
@@ -494,7 +496,10 @@ function roadmapHtml(plan, byId = new Map(), enter = false, goalId = 0) {
         ${s.concepts?.length ? `<div class="rm-concepts"><span class="rm-label">To understand</span>${s.concepts.map((c) => `<span class="rm-concept">${esc(c)}</span>`).join("")}</div>` : ""}
         <ul class="rm-items">${s.items.map((i) => row(i)).join("")}</ul>
         ${s.practice ? `<p class="rm-practice">${icon("code", 15)}<span><strong>Try it</strong> ${esc(s.practice)}</span></p>` : ""}</div></li>`).join("")}</ol>
-    ${plan.advice ? `<p class="rm-advice">${icon("sparkle", 16)}<span>${esc(plan.advice)}</span></p>` : ""}`
+    ${plan.advice ? `<p class="rm-advice">${icon("sparkle", 16)}<span>${esc(plan.advice)}</span></p>` : ""}
+    ${plan.resources?.length ? `<div class="sheet rm-resources"><span class="rm-label">Beyond the papers</span>
+      <ul>${plan.resources.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}${icon("external", 13)}</a>
+        ${r.kind ? `<span class="rm-concept">${esc(r.kind)}</span>` : ""}<span class="hint">${esc(r.note)}</span></li>`).join("")}</ul></div>` : ""}`
       : plan.others.length ? "" : nothingFound("Reading roadmap")}
     ${plan.others.length ? `<details class="sheet rm-others"><summary>${plural(plan.others.length, "more result")} the roadmap left out</summary>
       <ul class="rm-items">${plan.others.map((i) => row(i, true)).join("")}</ul></details>` : ""}

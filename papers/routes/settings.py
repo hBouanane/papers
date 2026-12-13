@@ -27,9 +27,11 @@ class SettingsIn(BaseModel):
     # Optional keys for finding papers (kept in the keychain like the AI's; empty forgets one)
     search_key_semanticscholar: str | None = None
     search_key_openalex: str | None = None
+    search_key_brave: str | None = None  # web search, for providers without their own (papers/websearch.py)
+    search_key_tavily: str | None = None
 
 
-SEARCH_KEYS = ("semanticscholar", "openalex")
+SEARCH_KEYS = ("semanticscholar", "openalex", "brave", "tavily")
 
 
 def settings() -> dict:
