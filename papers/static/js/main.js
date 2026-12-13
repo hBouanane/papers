@@ -93,7 +93,9 @@ document.addEventListener("click", (e) => {
   else if (url.hash) location.hash = url.hash;
 });
 // While this page is open, Papers knows it (papers/presence.py): closing the last Papers window stops Papers.
-try { new EventSource("/api/app/presence"); } catch { /* an old browser: Papers just keeps running */ }
+// Only the window itself says so, not the papers in its frames (split.js): each would hold a connection open for good,
+// and a browser opens only six at once to one server, so the next files (a PDF, its library) would wait forever.
+if (!inFrame) { try { new EventSource("/api/app/presence"); } catch { /* an old browser: Papers just keeps running */ } }
 window.addEventListener("popstate", render);
 window.addEventListener("route", render);
 // A paper read beside another (reader/beside.js) is this app in a frame: just the reader, no sidebar, no tabs.
