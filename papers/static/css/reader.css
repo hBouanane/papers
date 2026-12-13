@@ -174,6 +174,12 @@ body.pages-dim .view-pdf .pdfViewer .page canvas { filter: brightness(.86) contr
 body.pages-dark .view-pdf .pdfViewer .page canvas { filter: none; }
 body.pages-dark .view-pdf .pdfViewer .page { background: var(--dark-page); } /* like the cards in dim and dark mode */
 .view-pdf .pdfViewer .page .textLayer { z-index: 2; }
+/* Selected text: one solid colour blended onto the page, so where the text layer's spans overlap the colour can't
+   stack into darker stripes (a see-through colour per span does) */
+.view-pdf .pdfViewer .page .textLayer { mix-blend-mode: multiply; }
+.view-pdf .textLayer ::selection { background: color-mix(in srgb, var(--ink) 26%, #fff); }
+body.pages-dark .view-pdf .pdfViewer .page .textLayer { mix-blend-mode: screen; }
+body.pages-dark .view-pdf .textLayer ::selection { background: color-mix(in srgb, var(--ink) 45%, #000); }
 
 /* Highlights on the paper. In the Text view they're marks in the text; in the PDF they sit in a layer under
    the text, and are found by position when clicked. */

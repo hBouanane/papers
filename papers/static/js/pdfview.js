@@ -146,7 +146,9 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     // All the measuring first, then all the changes: measuring between changes made the browser lay the page out
     // again for every line (hundreds of times a page), and scrolling stalled while each page came in.
     const fits = todo.map(({ span, run, look, was }) => {
-      const scale = Number(span.dataset.scale || (/ scale\(([\d.e-]+)\)/.exec(span.style.transform) || [])[1]) || 1;
+      // (a run PDF.js drew without a sideways squeeze has "scale(…)" alone: read without the space before it, it was
+      // taken as 1, and the glyph came out a thousand times too tall, its selection a bar down the page)
+      const scale = Number(span.dataset.scale || (/(?:^|\s)scale\(([\d.e-]+)\)/.exec(span.style.transform) || [])[1]) || 1;
       // Big type (a title) can ask for more than the browser draws (it caps font sizes, at 8000px in Chrome): the
       // text then comes out smaller than the printed line and sits too high. Scale it up by what was cut off.
       const asked = factor * (parseFloat((/\*\s*([\d.]+)px/.exec(span.style.fontSize) || [])[1]) || 0);
