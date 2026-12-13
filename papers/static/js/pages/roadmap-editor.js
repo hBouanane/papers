@@ -14,7 +14,7 @@ export function editRoadmap(box, goalId, plan, onSaved) {
   const draft = {
     intro: plan?.intro || "",
     stages: (plan?.stages?.length ? plan.stages : [{ title: STAGE_NAMES[0], why: "", items: [] }])
-      .map((s) => ({ title: s.title, why: s.why || "", items: s.items.map((i) => ({ ...i })) })),
+      .map((s) => ({ ...s, why: s.why || "", items: s.items.map((i) => ({ ...i })) })),
   };
   let library = null; // your papers, for the picker (fetched once)
   const before = box.innerHTML;

@@ -21,7 +21,8 @@ from papers.store import find_existing, get_paper
 
 FORMAT = "papers-roadmap"
 VERSION = 1
-SHARED = ("title", "authors", "year", "url", "pdf_url", "external_id", "abstract", "citations", "reason", "minutes")
+SHARED = ("title", "authors", "year", "url", "pdf_url", "external_id", "abstract", "citations", "reason", "minutes",
+          "learn", "essential")
 KEPT = SHARED + ("paper_id", "in_library_before", "landmark", "cited_here", "venue")
 
 
@@ -41,6 +42,9 @@ def _item(raw: dict) -> dict | None:
             item[k] = _text(item[k], 600)
     item["abstract"] = _text(raw.get("abstract"), 2000)
     item["reason"] = _text(raw.get("reason"), 600)
+    learn = raw.get("learn")
+    item["learn"] = [_text(x, 160) for x in learn if _text(x, 160)][:5] if isinstance(learn, list) else []
+    item["essential"] = raw.get("essential") is True
     try:
         item["minutes"] = min(240, max(0, int(raw.get("minutes") or 0)))
     except (TypeError, ValueError):
@@ -69,7 +73,10 @@ def _stages(raw_stages) -> list[dict]:
             if item and _key(item) not in seen:  # a paper appears once in a roadmap
                 seen.add(_key(item))
                 items.append(item)
-        stages.append({"title": _text(s.get("title"), 120) or f"Stage {n}", "why": _text(s.get("why"), 600), "items": items})
+        concepts = s.get("concepts")
+        stages.append({"title": _text(s.get("title"), 120) or f"Stage {n}", "why": _text(s.get("why"), 600), "items": items,
+                       "concepts": [_text(c, 120) for c in concepts if _text(c, 120)][:8] if isinstance(concepts, list) else [],
+                       "practice": _text(s.get("practice"), 400)})
     return stages[:12]
 
 
@@ -120,7 +127,8 @@ def shared(topic_id: int, author: str = "") -> dict:
         raise ValueError("There's no roadmap with papers to share yet.")
     return {"format": FORMAT, "version": VERSION, "goal": plan.get("goal", ""), "intro": plan.get("intro", ""),
             "author": _text(author, 60), "shared_at": int(time.time()),
-            "stages": [{"title": s["title"], "why": s.get("why", ""),
+            "advice": plan.get("advice", ""),
+            "stages": [{"title": s["title"], "why": s.get("why", ""), "concepts": s.get("concepts", []), "practice": s.get("practice", ""),
                         "items": [{k: i.get(k) for k in SHARED if i.get(k) not in (None, "")} for i in s["items"]]}
                        for s in plan["stages"] if s["items"]]}
 
@@ -140,7 +148,7 @@ def read(raw: bytes | str) -> dict:
     if not any(s["items"] for s in stages):
         raise ValueError("That roadmap has no papers in it.")
     return {"goal": _text(data.get("goal"), 300) or "A shared reading roadmap", "intro": _text(data.get("intro"), 1000),
-            "author": _text(data.get("author"), 60), "stages": stages}
+            "advice": _text(data.get("advice"), 1000), "author": _text(data.get("author"), 60), "stages": stages}
 
 
 def import_shared(data: dict) -> int:
@@ -151,7 +159,7 @@ def import_shared(data: dict) -> int:
         for i in s["items"]:
             i.pop("paper_id", None)  # the sender's library, not yours
     _link_to_library([i for s in data["stages"] for i in s["items"]])
-    _save(topic_id, {"goal": data["goal"], "intro": data["intro"], "by_ai": False, "shared_by": data["author"], "imported": True,
+    _save(topic_id, {"goal": data["goal"], "intro": data["intro"], "advice": data.get("advice", ""), "by_ai": False, "shared_by": data["author"], "imported": True,
                      "made_at": int(time.time()), "stages": data["stages"], "others": []})
     return topic_id
 

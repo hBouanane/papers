@@ -124,6 +124,19 @@ def make_roadmap(topic_id: int):
     return roadmap.build(topic_id, topic["goal"])
 
 
+@router.get("/topics/{topic_id}/roadmap/pdf")
+def roadmap_pdf(topic_id: int, key: str):
+    """The PDF of a paper in this goal's roadmap, not added yet, so its cover can show its first page."""
+    from fastapi import Response
+    try:
+        data = roadmap.item_pdf(topic_id, key)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:  # noqa: BLE001  (unreachable, not a PDF, ...): it keeps its typeset cover
+        raise HTTPException(502, f"Couldn't get that PDF: {e}")
+    return Response(data, media_type="application/pdf", headers={"Cache-Control": "private, max-age=86400"})
+
+
 @router.post("/topics/{topic_id}/roadmap/add")
 def add_from_roadmap(topic_id: int, body: RoadmapAdd, background: BackgroundTasks):
     """Add the chosen papers to the goal now; their PDFs download in the background."""

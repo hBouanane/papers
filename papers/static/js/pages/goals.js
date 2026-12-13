@@ -193,7 +193,7 @@ export async function goalPage(id, stale) {
         <span class="bar-actions"><span id="rm-own" class="rm-own"></span><button class="button quiet" id="find">Just search</button>
           <button class="button${plan ? " secondary" : ""}" id="make-roadmap">${plan ? "Make a new roadmap" : "Suggest a roadmap"}</button></span>
       </div>
-      <div id="roadmap">${plan ? roadmapHtml(plan, byId) : `<div class="sheet rm-start">
+      <div id="roadmap">${plan ? roadmapHtml(plan, byId, false, id) : `<div class="sheet rm-start">
         <div class="rm-start-text"><span class="chain-label">Find papers for this goal</span>
           <h3>Want a reading roadmap?</h3>
           <p class="hint">Papers searches Semantic Scholar and OpenAlex, finds the papers the field is built on, and puts the best in the order to read them: the basics
@@ -269,7 +269,7 @@ export async function goalPage(id, stale) {
   const showPlan = (made, enter = false) => {
     current = made;
     section.classList.toggle("no-plan", !made);
-    roadmapBox.innerHTML = roadmapHtml(made, byId, enter);
+    roadmapBox.innerHTML = roadmapHtml(made, byId, enter, id);
     drawCovers(roadmapBox);
     drawOwn();
     countChosen();
@@ -325,8 +325,9 @@ export async function goalPage(id, stale) {
   const makeRoadmap = () => busy(makeButton, "Working…", async () => {
     app.querySelector("#suggestions").innerHTML = "";
     section.classList.remove("no-plan");
-    const stop = searchScene(roadmapBox, ["Writing search queries for your goal", "Searching Semantic Scholar and OpenAlex",
-      "Finding the papers the field is built on", "Putting the best papers in reading order"], "This takes up to a minute.");
+    const stop = searchScene(roadmapBox, ["Thinking through what your goal takes", "Looking up each paper it names",
+      "Searching Semantic Scholar, OpenAlex and arXiv", "Finding the papers the field is built on",
+      "Reading the abstracts and putting them in order"], "This takes a minute or two.");
     try {
       const made = await api(`/topics/${id}/roadmap`, { method: "POST" });
       showPlan(made, true);
@@ -444,7 +445,7 @@ function searchScene(box, steps, note) {
 // Stages of papers in reading order. Papers not added yet have a tick box (ticked unless they're only "more results");
 // added ones show how far you are, and the first one you haven't finished is "Next up".
 const minutes = (m) => m ? (m >= 60 ? `about ${Math.round(m / 6) / 10} h` : `about ${m} min`) : "";
-function roadmapHtml(plan, byId = new Map(), enter = false) {
+function roadmapHtml(plan, byId = new Map(), enter = false, goalId = 0) {
   const items = plan.stages.flatMap((s) => s.items);
   const next = items.find((i) => i.paper_id && i.status !== "read");
   const open = [...items, ...plan.others].filter((i) => !i.paper_id).length;
@@ -458,22 +459,29 @@ function roadmapHtml(plan, byId = new Map(), enter = false) {
       : `<input type="checkbox" data-pick="${key}" ${other ? "data-other" : fresh ? "checked" : ""} aria-label="Add ${esc(i.title)}">`;
     const title = i.paper_id ? `<a class="paper-name" href="/papers/${i.paper_id}">${esc(i.title)}</a>` : `<span class="paper-name">${esc(i.title)}</span>`;
     const Tag = i.paper_id ? "div" : "label";
-    const page = cover({ id: i.paper_id || "", title: i.title, has_pdf: byId.get(i.paper_id)?.has_pdf }, "small");
+    const page = cover(i.paper_id ? { id: i.paper_id, title: i.title, has_pdf: byId.get(i.paper_id)?.has_pdf }
+      : { id: `rm:${goalId}:${i.external_id || i.title}`, title: i.title, file: i.pdf_url ? `/api/topics/${goalId}/roadmap/pdf?key=${encodeURIComponent(i.external_id || i.title)}` : "" }, "small");
+    const link = i.url || (i.external_id?.startsWith("arXiv:") ? `https://arxiv.org/abs/${i.external_id.slice(6)}` : "");
     return `<li class="rm-item${i === next ? " is-next" : ""}" style="--n:${Math.min(n++, 14)}"><${Tag} class="rm-row">${mark}
       <span class="rm-cover" aria-hidden="true">${page}</span>
       <span class="rm-body">${i === next ? `<span class="chip chip-reading rm-next">${items[0] === i ? "Start here" : "Next up"}</span>` : ""}${title}
         <span class="result-cite"><span>${cite(i)}</span>${i.citations ? `<span>${i.citations.toLocaleString()} citations</span>` : ""}
           ${i.pdf_url ? `<span class="rm-tag">Free PDF</span>` : `<span class="rm-tag rm-tag-none" title="Added with its abstract; upload the PDF if you have it">No free PDF</span>`}
-          ${i.in_library_before ? `<span class="rm-tag rm-tag-have">Already in your library</span>` : ""}${standing(i)}</span>
-        ${i.reason ? `<span class="rm-reason">${esc(i.reason)}</span>` : ""}</span>
+          ${i.in_library_before ? `<span class="rm-tag rm-tag-have">Already in your library</span>` : ""}${i.essential ? `<span class="rm-tag rm-tag-essential">Essential</span>` : standing(i)}</span>
+        ${i.reason ? `<span class="rm-reason">${esc(i.reason)}</span>` : ""}
+        ${i.learn?.length ? `<ul class="rm-learn" aria-label="What you'll learn">${i.learn.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        ${link ? `<a class="rm-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Read the paper${icon("external", 13)}</a>` : ""}</span>
       <span class="rm-time">${minutes(i.minutes)}</span></${Tag}></li>`;
   };
   const total = (list) => list.reduce((t, i) => t + (i.minutes || 0), 0);
   const done = items.filter((i) => i.status === "read").length;
+  const short = (plan.shortlist || []).map((k) => items.find((i) => (i.external_id || i.title) === k)).filter(Boolean);
   return `<div class="roadmap${enter ? " rm-enter" : ""}">
     ${plan.stages.length ? `<div class="rm-top">
       ${plan.shared_by ? `<p class="rm-shared">${icon("share", 14)} Shared by ${esc(plan.shared_by)}</p>` : ""}
       ${plan.intro ? `<p class="rm-intro">${esc(plan.intro)}</p>` : ""}
+      ${short.length ? `<div class="rm-short"><span class="rm-label">Short on time? Read these first</span>
+        <ol>${short.map((i) => `<li>${esc(i.title)}${i.year ? ` <span class="faint">(${i.year})</span>` : ""}</li>`).join("")}</ol></div>` : ""}
       <p class="rm-sum"><span><strong class="num">${items.length}</strong> ${items.length === 1 ? "paper" : "papers"}</span>
         ${plan.stages.length > 1 ? `<span><strong class="num">${plan.stages.length}</strong> stages</span>` : ""}
         ${total(items) ? `<span><strong>${minutes(total(items)).replace("about ", "")}</strong> of reading</span>` : ""}
@@ -483,7 +491,10 @@ function roadmapHtml(plan, byId = new Map(), enter = false) {
       <div class="sheet rm-card">
         <div class="rm-stage-head"><span class="rm-stage-title"><strong>${esc(s.title)}</strong>
           ${s.why ? `<span class="hint">${esc(s.why)}</span>` : ""}</span><span class="rm-time">${minutes(total(s.items))}</span></div>
-        <ul class="rm-items">${s.items.map((i) => row(i)).join("")}</ul></div></li>`).join("")}</ol>`
+        ${s.concepts?.length ? `<div class="rm-concepts"><span class="rm-label">To understand</span>${s.concepts.map((c) => `<span class="rm-concept">${esc(c)}</span>`).join("")}</div>` : ""}
+        <ul class="rm-items">${s.items.map((i) => row(i)).join("")}</ul>
+        ${s.practice ? `<p class="rm-practice">${icon("code", 15)}<span><strong>Try it</strong> ${esc(s.practice)}</span></p>` : ""}</div></li>`).join("")}</ol>
+    ${plan.advice ? `<p class="rm-advice">${icon("sparkle", 16)}<span>${esc(plan.advice)}</span></p>` : ""}`
       : plan.others.length ? "" : nothingFound("Reading roadmap")}
     ${plan.others.length ? `<details class="sheet rm-others"><summary>${plural(plan.others.length, "more result")} the roadmap left out</summary>
       <ul class="rm-items">${plan.others.map((i) => row(i, true)).join("")}</ul></details>` : ""}

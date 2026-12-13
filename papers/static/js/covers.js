@@ -9,7 +9,7 @@ import { cite, esc } from "./core.js";
 const RENDER_WIDTH = 240; // CSS px; the largest cover is about this wide
 const drawn = new Map(); // paper id -> Promise of an image URL (or null when the PDF can't be drawn)
 const CACHE = "paper-covers-v1";
-const key = (id) => `/covers/${id}.png`;
+const key = (id) => `/covers/${encodeURIComponent(id)}.png`;
 let queue = Promise.resolve();
 
 // The browser's Cache Storage survives reloads; it may be missing (or refuse) in private windows.
@@ -24,18 +24,18 @@ async function keep(id, blob) {
 // Every cover has a second sheet tilted behind it; inside a link, hovering lifts the page and fans the sheet.
 export function cover(p, size = "small") {
   return `<span class="cover-wrap"><span class="cover-sheet" aria-hidden="true"></span>
-    <span class="cover cover-${size}" data-cover="${p.id}" ${p.has_pdf ? "data-pdf" : ""}>
+    <span class="cover cover-${size}" data-cover="${esc(String(p.id))}" ${p.has_pdf || p.file ? "data-pdf" : ""}${p.file ? ` data-file="${esc(p.file)}"` : ""}>
     <span class="cover-type" aria-hidden="true">
       <span class="cover-title">${esc(p.title)}</span>
       ${p.authors || p.year ? `<span class="cover-rule"></span><span class="cover-cite">${cite(p)}</span>` : ""}
     </span></span></span>`;
 }
 
-function thumbnail(id) {
+function thumbnail(id, file = `/api/papers/${id}/file`) {
   if (!drawn.has(id)) {
     const job = cached(id).then((blob) => blob || (queue = queue.then(async () => {
       const { renderThumbnail } = await import("./pdfview.js");
-      const canvas = await renderThumbnail(`/api/papers/${id}/file`, document.createElement("canvas"), RENDER_WIDTH);
+      const canvas = await renderThumbnail(file, document.createElement("canvas"), RENDER_WIDTH);
       const drawnBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
       if (drawnBlob) await keep(id, drawnBlob);
       return drawnBlob;
@@ -48,7 +48,7 @@ function thumbnail(id) {
 }
 
 async function fill(el, tries = 2) {
-  const src = await thumbnail(el.dataset.cover);
+  const src = await thumbnail(el.dataset.cover, el.dataset.file);
   if (!src && tries > 0 && el.isConnected) return void setTimeout(() => fill(el, tries - 1), 4000); // just arrived, perhaps
   if (!src || !el.isConnected || el.querySelector("img")) return;
   const img = new Image();
