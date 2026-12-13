@@ -29,6 +29,20 @@ from papers.ai.errors import AIError
 DEFAULT_MODEL = {"openai": "text-embedding-3-small", "gemini": "text-embedding-004", "mistral": "mistral-embed",
                  "openrouter": "openai/text-embedding-3-small", "ollama": "nomic-embed-text", "local": "BAAI/bge-small-en-v1.5"}
 CAN_EMBED = ["openai", "gemini", "mistral", "openrouter", "ollama", "lmstudio", "custom"]  # providers with /embeddings
+# The models Papers' own search can run on this computer (all through fastembed, downloaded once when chosen), from the
+# smallest to the best. Each works as is for both passages and questions (no prefixes to add).
+LOCAL_MODELS = [
+    {"id": "BAAI/bge-small-en-v1.5", "mb": 67, "group": "English", "note": "Small and good. The default."},
+    {"id": "sentence-transformers/all-MiniLM-L6-v2", "mb": 90, "group": "English", "note": "The fastest; a little less exact."},
+    {"id": "jinaai/jina-embeddings-v2-small-en", "mb": 120, "group": "English", "note": "Small, and reads long passages whole."},
+    {"id": "BAAI/bge-base-en-v1.5", "mb": 210, "group": "English", "note": "Better matches, still quick."},
+    {"id": "mixedbread-ai/mxbai-embed-large-v1", "mb": 640, "group": "English", "note": "Among the best; slower to read a paper."},
+    {"id": "BAAI/bge-large-en-v1.5", "mb": 1200, "group": "English", "note": "Large and exact; slower to read a paper."},
+    {"id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", "mb": 220, "group": "Many languages",
+     "note": "About 50 languages: ask in yours, find it in English."},
+    {"id": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2", "mb": 1000, "group": "Many languages",
+     "note": "About 50 languages, more exact."},
+]
 BATCH = 64
 
 
@@ -57,7 +71,7 @@ def local_available() -> bool:
     return importlib.util.find_spec("fastembed") is not None
 
 
-_local_model = None
+_local_model = None, ""  # the model loaded, and its name (choosing another loads that one)
 
 
 def _local(texts: list[str]) -> list[list[float]]:
@@ -65,11 +79,11 @@ def _local(texts: list[str]) -> list[list[float]]:
     if not local_available():
         raise AIError('Search by meaning on this computer needs one more package: run  uv tool install "papers-app[local-search]"'
                       '  (or  pip install "papers-app[local-search]"), then start Papers again.')
-    if _local_model is None:
+    name = db.setting("rag_embed_model") or DEFAULT_MODEL["local"]
+    if _local_model[1] != name:
         from fastembed import TextEmbedding
-        _local_model = TextEmbedding(db.setting("rag_embed_model") or DEFAULT_MODEL["local"],
-                                     cache_dir=str(config.data_dir() / "models"))
-    return [list(map(float, v)) for v in _local_model.embed(texts)]
+        _local_model = TextEmbedding(name, cache_dir=str(config.data_dir() / "models")), name
+    return [list(map(float, v)) for v in _local_model[0].embed(texts)]
 
 
 def _provider(pid: str, texts: list[str]) -> list[list[float]]:
