@@ -207,6 +207,9 @@ mark.cite-mark, .article-body .is-flash { background-image: linear-gradient(colo
 .sel-bar .sel-dot { padding: 7px 6px; display: inline-grid; place-items: center; }
 .sel-bar .sel-dot .hl-dot { width: 16px; height: 16px; transition: transform .15s; }
 .sel-bar .sel-dot:hover .hl-dot { transform: scale(1.18); }
+/* a narrow paper (a side of a split): its names stay on one line each, a little tighter, and the bar takes two rows if it must */
+.sel-bar { flex-wrap: wrap; max-width: calc(100vw - 16px); } .sel-bar button { white-space: nowrap; }
+@media (max-width: 820px) { .sel-bar button { padding: 7px 8px; font-size: 13.5px; } }
 .hl-pop .sel-dot.active .hl-dot { box-shadow: 0 0 0 2px var(--pop), 0 0 0 3.5px var(--dot); }
 
 /* Finishing: asked at the end of the paper. */
