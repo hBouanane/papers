@@ -284,9 +284,11 @@ body.reading :is(.notes, .notes-page) .panel-tabs [role=tab].is-pulling { z-inde
   box-shadow: 0 8px 22px -10px rgb(0 0 0 / .5); }
 body.reading :is(.notes, .notes-page) .panel-tabs [role=tab].is-settling { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
 body.reading :is(.notes, .notes-page) .panel-tabs [role=tab].is-lifted { opacity: .35; }
-.tab-ghost { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; display: grid; place-items: center; height: 36px; padding: 0 14px;
+.tab-ghost { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; overflow: hidden;
   border-radius: var(--r-md); background: var(--pane); color: var(--heading); font: 500 var(--t-sm) var(--ui); white-space: nowrap; cursor: grabbing;
   box-shadow: 0 22px 44px -14px rgb(0 0 0 / .55), 0 0 0 1px var(--line-soft); will-change: transform; }
+.tab-ghost span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab-ghost svg { flex: none; width: 15px; height: 15px; opacity: .7; }
 .tab-ghost.is-landing { transition: transform .34s cubic-bezier(.2, .9, .3, 1.1), opacity .34s ease; }
 .dock-hint { position: fixed; z-index: 35; pointer-events: none; border-radius: var(--pane-r); background: color-mix(in srgb, var(--ink) 6%, transparent);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, transparent); opacity: 0; transform: scale(.985);

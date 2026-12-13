@@ -31,7 +31,11 @@ export function pullTab(e, tab, { pull = 56, target, drop, home = () => null }) 
     free = true;
     document.body.classList.add("split-dragging"); // frames let the pointer through to the page
     const r = tab.getBoundingClientRect();
-    ghost = Object.assign(document.createElement("div"), { className: "tab-ghost", textContent: tab.textContent.trim() });
+    // the floating tab looks like the tab: its icon and its name, cut short with "…" (a long title never spills out)
+    ghost = Object.assign(document.createElement("div"), { className: "tab-ghost" });
+    const icon = tab.querySelector("svg");
+    if (icon) ghost.append(icon.cloneNode(true));
+    ghost.append(Object.assign(document.createElement("span"), { textContent: (tab.querySelector(":scope > span") || tab).textContent.trim() }));
     ghost.style.width = `${Math.min(240, r.width)}px`;
     document.body.append(ghost);
     gx = r.left; gy = r.top;
