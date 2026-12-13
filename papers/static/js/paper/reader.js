@@ -74,10 +74,16 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   const vocab = setupVocab(r);
   const views = createViews(r, { notes, vocab, fitBar: bar.fit });
 
+  // In a split (split.js): a side's reader shares one panel with the other side; the shared panel is this reader
+  // without its paper (it only shows the panel; what it points to in the paper is followed in the side showing it).
+  const splitReader = document.body.classList.contains("split-reader") && !!parent.__splitPanel;
+  const panelOnly = document.body.classList.contains("split-panel-frame");
+  if (panelOnly) document.body.classList.add("is-unfocused"); // it counts no reading time
   // Open the paper, then go back to where you stopped (or to the note you came to see).
-  await views.show(r.view);
+  if (!panelOnly) await views.show(r.view);
   if (stale()) { r.pdf?.close(); bar.cleanup(); vocab.cleanup(); return; }
-  const jumpTo = views.restore({ quiet: !!openOnGuide || !!before });
+  // (the shared panel has no paper to go back in: its side does that, and takes the note or page asked for)
+  const jumpTo = panelOnly ? null : views.restore({ quiet: !!openOnGuide || !!before });
   // Deep mode can change the library (a note, a highlight, a word): show it right away.
   const libraryChanged = async (kind) => {
     if (kind === "note" || kind === "highlight") return notes.load().catch(() => {});
@@ -86,16 +92,39 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
       if (fresh) { p.glossary = fresh.glossary; panel.renderWords(); vocab.refresh(); }
     }
   };
-  const cite = citeHandler(r, views);
+  const citeHere = citeHandler(r, views);
+  // (from the shared panel: where the click was, in the host's coordinates, so its chip can fly from there)
+  const inHost = (el) => {
+    const b = el?.getBoundingClientRect?.(), f = window.frameElement?.getBoundingClientRect();
+    return b && f ? { left: b.left + f.left, top: b.top + f.top, width: b.width, height: b.height } : null;
+  };
+  const cite = panelOnly ? (kind, ref, _ctx, from) => parent.__splitCite?.(id, kind, ref, inHost(from)) : citeHere;
+  if (splitReader) { window.__cite = citeHere; window.__jump = (n) => r.pdf?.showPoint(n, 0, { smooth: true }); }
   let guide = null;
-  const panel = setupPanel(r, { notes, cite, allowPages, onLibraryChanged: (kind) => libraryChanged(kind), onScreen: () => guide?.shown() });
-  if (panelOpen) panel.setOpen(true);
+  const ownPanel = setupPanel(r, { notes, cite, allowPages, relay: splitReader, panelOnly, onLibraryChanged: (kind) => libraryChanged(kind), onScreen: () => guide?.shown() });
+  // A side of a split hands what it asks of the panel to the shared one (split.js), which turns to this paper.
+  const toShared = (method) => (...args) => parent.__splitPanel(id, method, args);
+  const panel = splitReader ? { ...ownPanel, setOpen: toShared("setOpen"), toggle: toShared("toggle"), explain: toShared("explain"),
+    attach: toShared("attach"), openConversation: toShared("openConversation"), renderWords: toShared("refresh"),
+    chat: { ...ownPanel.chat, askIn: toShared("askIn"), askHere: toShared("askHere"), newChat: toShared("newChat") } } : ownPanel;
+  if (panelOnly) {
+    ownPanel.setOpen(true, "ask");
+    window.__panel = { ...ownPanel, refresh: async () => { await notes.load().catch(() => {}); await libraryChanged("word"); },
+      askIn: (...a) => ownPanel.chat.askIn(...a), askHere: (...a) => ownPanel.chat.askHere(...a), newChat: () => ownPanel.chat.newChat() };
+  } else if (panelOpen && !splitReader) panel.setOpen(true);
+
   // Asked about a part of a live figure: that part comes with the next question, in the Ask panel.
   try {
     const asked = JSON.parse(sessionStorage.getItem(`papers.ask.${id}`) || "null");
     sessionStorage.removeItem(`papers.ask.${id}`);
     if (asked?.text) setTimeout(() => panel.attach(asked.text, asked.label), 300);
   } catch { /* nothing asked */ }
+  // A citation clicked in the notes on their own page (a section, a figure): it's followed here, into the paper.
+  try {
+    const cited = JSON.parse(sessionStorage.getItem(`papers.cite.${id}`) || "null");
+    sessionStorage.removeItem(`papers.cite.${id}`);
+    if (cited?.kind) setTimeout(() => cite(cited.kind, cited.ref), 500);
+  } catch { /* nothing to follow */ }
   guide = setupGuide(r, {
     cite, toPaper: () => views.toPaper(), onShown: () => { vocab.refresh(); views.refreshJump(); },
     onChange: () => panel.chat.redraw(), // the guide on screen isn't repeated in the chat beside it
@@ -145,7 +174,8 @@ export async function readerPage(id, stale, { guide: openOnGuide = null } = {}) 
   const zoom = setupZoom(r);
   const unbindKeys = bindKeys(r, { progress, panel, selection, highlighter, zoom, vocab, guide });
   bindReadingPrefs(r.$("#bar"));
-  if (openOnGuide) views.openGuide(openOnGuide);
+  if (panelOnly) { /* no paper here: no guide over it either */ }
+  else if (openOnGuide) views.openGuide(openOnGuide);
   else if (before?.guide) views.openGuide("latest");
   // A long answer in the chat opens here as the guide view.
   const onOpenGuide = (e) => { e.preventDefault(); panel.setOpen(false); views.openGuide(e.detail, { exact: true }); };

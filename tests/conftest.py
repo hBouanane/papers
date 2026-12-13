@@ -50,6 +50,10 @@ def no_real_claude(request, monkeypatch):
     monkeypatch.setattr(anthropic_api, "request", blocked)
     monkeypatch.setattr(claude_code, "run", blocked)
     monkeypatch.setattr(openai_compat, "send", blocked)
+    from papers.ai import research
+    monkeypatch.setattr(research, "search", blocked)  # (each provider's web search, and Papers' own)
+    from papers import websearch
+    monkeypatch.setattr(websearch, "TRANSPORT", httpx.MockTransport(lambda r: httpx.Response(599)))
 
 
 @pytest.fixture

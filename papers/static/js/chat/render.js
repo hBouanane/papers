@@ -404,7 +404,7 @@ async function drawCompare(stage, spec, ctx) {
   stage.innerHTML = `<div class="cmp-sides">${sides.map(side).join("")}</div>
     ${(c.pairs || []).length ? `<ul class="cmp-pairs">${c.pairs.map((p, i) => `<li data-pair="${i}" style="--pair:${PAIR[i % PAIR.length]}">
       <i aria-hidden="true"></i><strong>${esc(p.same || "The same part")}</strong>
-      <span class="faint">${esc(label(0, p.left))} ↔ ${esc(label(1, p.right))}</span></li>`).join("")}</ul>`
+      <span class="faint">${esc(label(0, p.left))} · ${esc(label(1, p.right))}</span></li>`).join("")}</ul>`
       : `<p class="faint">No parts were matched with confidence.</p>`}`;
   const light = (i) => {
     stage.querySelectorAll("[data-pair]").forEach((el) => el.classList.toggle("is-lit", i != null && el.dataset.pair === i));
@@ -417,7 +417,7 @@ async function drawCompare(stage, spec, ctx) {
 const DRAW = { diagram: drawDiagram, chart: drawChart, math: drawMath, figure: drawFigure, compare: drawCompare };
 
 export async function drawVisuals(root, ctx = {}) {
-  root.querySelectorAll(".cite").forEach((b) => { b.onclick = () => ctx.onCite?.(b.dataset.cite, b.dataset.ref, ctx); });
+  root.querySelectorAll(".cite").forEach((b) => { b.onclick = () => ctx.onCite?.(b.dataset.cite, b.dataset.ref, ctx, b); });
   for (const el of root.querySelectorAll("figure.visual[data-visual]:not([data-drawn])")) {
     el.dataset.drawn = "1";
     el.querySelector(".visual-open").onclick = () => ctx.onOpen?.(el.dataset.visual, el.dataset.spec);

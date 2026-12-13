@@ -9,7 +9,8 @@ const SHARE_OF_READING_TIME = 0.33; // a quick read still counts; scrolling past
 const MAX_GAP = 3; // unread runs this short between read parts were read too (same rule as the server)
 
 // `scroller` is the element the paper scrolls in.
-export function startTracker({ scroller, paper, words, onRead }) {
+// countTime: false counts no reading time at all (Settings: "Count my reading time"); the parts read still count.
+export function startTracker({ scroller, paper, words, onRead, countTime = true }) {
   const bits = (paper.read_slices || "0".repeat(SLICES))
     .replace(new RegExp(`(?<=1)0{1,${MAX_GAP}}(?=1)`, "g"), (gap) => "1".repeat(gap.length)).split("");
   const dwell = new Array(SLICES).fill(0);
@@ -35,7 +36,7 @@ export function startTracker({ scroller, paper, words, onRead }) {
     lastT = now;
     lastTop = scroller.scrollTop;
     if (mode !== "read" || document.hidden || Date.now() - lastInput > IDLE_MS || screensPerSecond > FAST) return;
-    activeMs += Math.min(seconds, 2) * 1000; // here and reading (a long pause between ticks isn't reading)
+    if (typeof countTime === "function" ? countTime() : countTime) activeMs += Math.min(seconds, 2) * 1000; // here and reading (a long pause between ticks isn't reading)
     // Reading happens in the middle of the screen, not at its edges.
     const height = scroller.scrollHeight;
     const first = Math.max(0, Math.floor(((scroller.scrollTop + screen * 0.15) / height) * SLICES));
@@ -67,6 +68,10 @@ export function startTracker({ scroller, paper, words, onRead }) {
   return {
     bits,
     get mode() { return mode; },
+    // How long since you last did anything (moved, scrolled, typed), in ms; you're away past IDLE_MS.
+    idleMs: () => Date.now() - lastInput,
+    away: () => Date.now() - lastInput > IDLE_MS,
+    here() { lastInput = Date.now(); lastT = performance.now(); },
     setMode(next) { mode = next; lastT = performance.now(); lastTop = scroller.scrollTop; },
     // What to send to the server since the last call (null when nothing changed).
     take() {

@@ -22,6 +22,7 @@ import { streamEvents } from "../chat/stream.js";
 import { createRail } from "../rail.js";
 import { askLine } from "./ask-line.js";
 import { openAtPassage } from "../passage.js";
+import { holdGrip } from "../grip.js";
 
 const KEY = "papers.libraryChats", WIDE = "papers.libraryAskWidth", MAX = 30;
 const newChat = () => ({ id: Date.now().toString(36), at: Date.now(), turns: [] });
@@ -107,10 +108,12 @@ export function initAskBar() {
     pill.querySelector(".lib-ask-ctx").innerHTML = ctx
       ? `<span class="ask-ctx" title="Asking about ${esc(ctx.label)}">${esc(ctx.label.length > 28 ? ctx.label.slice(0, 26) + "…" : ctx.label)}
           <button type="button" data-ctx-off title="Ask the whole library instead" aria-label="Ask the whole library instead">${icon("close", 12)}</button></span>`
-      : context ? `<button type="button" class="ask-ctx is-off" data-ctx-on title="Ask about ${esc(context.label)} only">+ ${esc(context.kind === "goal" ? "this goal" : "this paper")}</button>` : "";
+      : context ? `<button type="button" class="ask-ctx is-off" data-ctx-on title="Ask about ${esc(context.label)} only">+ ${esc(context.kind === "goal" ? "this goal" : context.kind === "papers" ? "both papers" : "this paper")}</button>` : "";
     input.placeholder = open && turns.length ? "Ask a follow-up…"
-      : ctx?.kind === "paper" ? "Ask about this paper…" : ctx?.kind === "goal" ? "Ask about this goal's papers…" : "Ask your whole library…";
-    line.label(ctx?.kind === "paper" ? "Ask about this paper" : ctx?.kind === "goal" ? "Ask about this goal" : "Ask your library");
+      : ctx?.kind === "paper" ? "Ask about this paper…" : ctx?.kind === "goal" ? "Ask about this goal's papers…"
+        : ctx?.kind === "papers" ? "Ask about both papers…" : "Ask your whole library…";
+    line.label(ctx?.kind === "paper" ? "Ask about this paper" : ctx?.kind === "goal" ? "Ask about this goal"
+      : ctx?.kind === "papers" ? "Ask about both papers" : "Ask your library");
     const p = pill.querySelector("[data-panel]");
     p.classList.toggle("is-on", open);
     p.title = open ? "Close the conversation panel" : "Open the conversation panel";
@@ -307,27 +310,19 @@ export function initAskBar() {
     box.dataset.n = n;
     box.hidden = false;
     box.innerHTML = `<p class="lib-src-quote">“${esc(s.text)}”</p>
-      <button type="button" class="link-button" data-go="${s.paper_id}" data-page="${s.page || ""}">Open ${esc(s.title)}${s.page ? `, page ${s.page}` : ""}, with this marked →</button>`;
+      <button type="button" class="link-button" data-go="${s.paper_id}" data-page="${s.page || ""}">Open ${esc(s.title)}${s.page ? `, page ${s.page}` : ""}, with this marked</button>`;
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
   // Drag the panel's left edge to make it wider or narrower (remembered).
   const grip = view.querySelector(".lib-ask-resize");
-  grip.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    grip.setPointerCapture(e.pointerId);
-    document.body.classList.add("lib-ask-resizing");
-    const move = (m) => {
+  grip.addEventListener("pointerdown", (e) => holdGrip(e, grip, {
+    bodyClass: "lib-ask-resizing",
+    move: (m) => {
       const w = Math.min(Math.max(320, innerWidth - m.clientX), Math.round(innerWidth * 0.7));
       document.documentElement.style.setProperty("--lib-ask-w", `${w}px`);
-    };
-    const up = () => {
-      grip.removeEventListener("pointermove", move);
-      document.body.classList.remove("lib-ask-resizing");
-      try { localStorage.setItem(WIDE, String(view.offsetWidth)); } catch { /* this visit */ }
-    };
-    grip.addEventListener("pointermove", move);
-    grip.addEventListener("pointerup", up, { once: true });
-  });
+    },
+    end: () => { try { localStorage.setItem(WIDE, String(view.offsetWidth)); } catch { /* this visit */ } },
+  }));
   view.addEventListener("toggle", (e) => { // remember an opened search line across redraws while streaming
     const d = e.target.closest?.(".lib-step");
     const turn = d?.closest(".lib-turn");

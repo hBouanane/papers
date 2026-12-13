@@ -43,3 +43,30 @@ def test_the_goal_can_be_changed_or_turned_off(client):
     s = client.put("/api/streak/goal", json={"minutes": 0}).json()
     assert s["goal"] == 0 and s["streak"] == 0
     assert client.put("/api/streak/goal", json={"minutes": 7}).status_code == 400
+
+
+def test_each_paper_keeps_its_reading_time_and_the_total_adds_up(client):
+    a = client.post("/api/papers", json={"title": "A", "text": "Some text."}).json()
+    b = client.post("/api/papers", json={"title": "B", "text": "Some text."}).json()
+    client.put(f"/api/papers/{a['id']}/progress", json={"position": 0.1, "slices": [1], "seconds": 300})
+    client.put(f"/api/papers/{a['id']}/progress", json={"position": 0.2, "slices": [], "seconds": 5000})  # capped at 10 min
+    client.put(f"/api/papers/{b['id']}/progress", json={"position": 0.1, "slices": [], "seconds": 120})
+    assert client.get(f"/api/papers/{a['id']}").json()["read_seconds"] == 900
+    assert client.get(f"/api/papers/{b['id']}").json()["read_seconds"] == 120
+    assert client.get("/api/streak").json()["total"] == 17  # minutes, every day and paper together
+
+
+def test_a_goal_of_papers_counts_the_papers_finished_each_day(client):
+    client.put("/api/streak/goal", json={"kind": "papers", "papers": 2})
+    a = client.post("/api/papers", json={"title": "A", "text": "Some text."}).json()
+    b = client.post("/api/papers", json={"title": "B", "text": "Some text."}).json()
+    client.put(f"/api/papers/{a['id']}/progress", json={"position": 0.1, "slices": [1], "seconds": 600})  # time doesn't count
+    s = client.get("/api/streak").json()
+    assert (s["kind"], s["unit"], s["goal"], s["today"], s["met_today"]) == ("papers", "papers", 2, 0, False)
+    client.post(f"/api/papers/{a['id']}/finish")
+    client.post(f"/api/papers/{a['id']}/finish")  # finishing it again doesn't count twice
+    assert client.get("/api/streak").json()["today"] == 1
+    client.post(f"/api/papers/{b['id']}/finish")
+    s = client.get("/api/streak").json()
+    assert s["today"] == 2 and s["met_today"] and s["streak"] == 1
+    assert client.put("/api/streak/goal", json={"kind": "pages"}).status_code == 400

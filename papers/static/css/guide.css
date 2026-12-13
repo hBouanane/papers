@@ -129,6 +129,11 @@
 .rail-tag.is-question { font-weight: 600; color: var(--heading); }
 .rail-tag.is-section { font-size: calc(var(--tag-size, 13.5px) - 1.5px); padding-right: 16px; }
 .rail-tag.is-question.is-here { color: var(--ink); }
+/* a long list of names: it slides with the pointer along the marks, fading at its edges (rail.js) */
+.rail.is-list .rail-tags { -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+.rail.is-list .rail-tag { transition: opacity .15s ease, color .15s ease, background-color .15s ease; }
+.rail.is-list .rail-tag.is-near { color: var(--heading); background: var(--raised); }
+.rail-tag.is-out { visibility: hidden; }
 
 /* Over the guide: a box to ask about it (the answer opens beside the guide). */
 .guide-ask { display: none; position: fixed; z-index: 12; bottom: 18px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 96px)); align-items: center; gap: 6px; padding: 6px; animation: rise-in .35s cubic-bezier(.2, .8, .2, 1) both; }
@@ -266,7 +271,7 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: none; transiti
 .ask-line { height: 50px; justify-content: center; transition: width .4s cubic-bezier(.2, .8, .2, 1), height .35s cubic-bezier(.2, .8, .2, 1),
   padding .35s, background .3s, border-color .3s, box-shadow .3s, opacity .3s; }
 /* An easy target while it's a line; only then (open, it would sit over the box and take its clicks). */
-.ask-line.is-line::before { content: ""; position: absolute; inset: -18px -28px; }
+.ask-line.is-line::before { content: ""; position: absolute; inset: -8px -10px; } /* a little room to catch it, no more */
 .ask-line-label { display: none; align-items: center; gap: 8px; white-space: nowrap; font: 600 13px var(--ui); color: var(--graphite); pointer-events: none; }
 .ask-line-label kbd { min-width: 20px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--sheet); text-align: center;
   font: 600 11px var(--ui); color: var(--pencil); }
@@ -282,3 +287,16 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: none; transiti
 .ask-line:not(.is-line) > :not(.ask-line-label) { animation: pane-in .3s ease-out; }
 @media (prefers-reduced-motion: reduce) { .ask-line { transition: none; } }
 .guide-ask input, .guide-ask input:focus, .guide-ask input:focus-visible { border: 0 !important; box-shadow: none !important; background: transparent !important; outline: none; }
+
+/* Words and Highlights (reader/panel.js): the list scrolls inside, the reader's rail beside it in place of a scrollbar,
+   and they're set in the app's type (the paper's serif is for the paper itself). */
+.pane.pane-list { position: relative; display: flex; padding: 0; overflow: hidden; }
+.pane.pane-list[hidden] { display: none; }
+.pane-list > .pane-scroll { flex: 1; min-width: 0; overflow-y: auto; padding: 16px 28px 24px 18px; scrollbar-width: none; }
+.pane-list > .pane-scroll::-webkit-scrollbar { display: none; }
+.pane-rail { position: absolute; top: 18px; bottom: 18px; right: 6px; }
+.pane-rail .rail-float { width: min(320px, calc(var(--panel-w, 420px) - 80px)); }
+.pane-rail .rail-label { display: none; }
+:is(.notes, .notes-page) :is(#reader-vocab, #notes-list) :is(.term-name, q, blockquote, .note-quote, .note-hl) { font-family: var(--ui); }
+:is(.notes, .notes-page) #reader-vocab .term-name { font-size: var(--t-md); font-weight: 600; color: var(--heading); }
+:is(.notes, .notes-page) :is(#reader-vocab q, #notes-list .note-quote) { font-size: var(--t-sm); line-height: 1.55; }

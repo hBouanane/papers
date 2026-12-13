@@ -14,7 +14,7 @@ export function glide(scroller, top) {
     scroller.scrollTop = to;
     return Promise.resolve();
   }
-  const duration = Math.min(720, 260 + Math.sqrt(Math.abs(distance)) * 9);
+  const duration = Math.min(1000, 380 + Math.sqrt(Math.abs(distance)) * 10);
   return new Promise((done) => {
     let frame = 0;
     const start = performance.now();

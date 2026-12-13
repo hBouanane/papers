@@ -3,7 +3,7 @@
 
 /* Small marks drawn by CSS (a tick, plus, minus, undo): Lucide's own shapes as masks in the text's colour, never a
    typed character. Use: content: ""; background: currentColor; -webkit-mask: var(--i-check) center / contain no-repeat. */
-:root { --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); --i-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M12 5v14'/%3E%3C/svg%3E"); --i-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); --i-undo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E"); }
+:root { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e96' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); --i-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); --i-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M12 5v14'/%3E%3C/svg%3E"); --i-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); --i-undo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E"); }
 .combo-list li.chosen::after { content: ""; width: 14px; height: 14px; margin-left: auto; background: var(--ink); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
 
 /* ---------- Buttons: one shape (round-ended), three kinds, two heights ---------- */
@@ -27,8 +27,18 @@
 /* ---------- Fields: one look for inputs, text boxes and selects ---------- */
 textarea, input { width: 100%; font: 400 var(--t-md)/1.5 var(--ui); color: var(--heading); background: var(--field);
   border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px 12px; resize: vertical; transition: border-color .12s, box-shadow .12s; }
-select { width: 100%; height: var(--control-h); font: 400 var(--t-md) var(--ui); color: var(--heading); background: var(--field);
-  border: 1px solid var(--line); border-radius: var(--r-md); padding: 0 10px; }
+/* One chevron for every list to choose from (selects, a box with suggestions), instead of each browser's own arrow */
+select { width: 100%; height: var(--control-h); font: 400 var(--t-md) var(--ui); color: var(--heading);
+  background: var(--field) var(--chev) no-repeat right 10px center / 16px; appearance: none; -webkit-appearance: none;
+  border: 1px solid var(--line); border-radius: var(--r-md); padding: 0 34px 0 10px; cursor: pointer; }
+input[list] { background: var(--field) var(--chev) no-repeat right 10px center / 16px; padding-right: 34px; }
+input[list]::-webkit-calendar-picker-indicator { opacity: 0; cursor: pointer; }
+/* a "More options" fold: the same chevron, turning as it opens (not the browser's triangle) */
+details.advanced > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+details.advanced > summary::-webkit-details-marker { display: none; }
+details.advanced > summary::before { content: ""; width: 14px; height: 14px; background: currentColor; transform: rotate(-90deg); transition: transform .2s ease;
+  -webkit-mask: var(--i-chevron) center / contain no-repeat; mask: var(--i-chevron) center / contain no-repeat; }
+details.advanced[open] > summary::before { transform: none; }
 textarea::placeholder, input::placeholder { color: var(--pencil); opacity: .85; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 textarea:focus-visible, input:focus-visible, select:focus-visible { outline: none; border-color: color-mix(in srgb, var(--ink) 50%, var(--line)); box-shadow: var(--ring); }
@@ -131,18 +141,34 @@ label { font-weight: 500; }
   filter: var(--cover-page); opacity: 0; transition: opacity .25s ease; }
 .cover.has-page img { opacity: 1; }
 .cover.has-page .cover-type { visibility: hidden; }
+/* A page still being drawn (covers.js): a sketch of a paper's first page (title, authors, two columns of text) with a
+   soft light passing over it, instead of the typeset title, so it reads as "on its way". */
+.cover[data-pdf]:not(.has-page):not(.no-page) .cover-type { border-top-color: transparent; --sk: color-mix(in srgb, var(--pencil) 30%, transparent); }
+.cover[data-pdf]:not(.has-page):not(.no-page) .cover-type > * { visibility: hidden; }
+.cover[data-pdf]:not(.has-page):not(.no-page) .cover-type::before { content: ""; position: absolute; inset: 11% 11% 9%;
+  background:
+    linear-gradient(var(--sk) 0 0) 50% 0 / 76% 4.5% no-repeat,
+    linear-gradient(var(--sk) 0 0) 50% 7% / 52% 4.5% no-repeat,
+    linear-gradient(var(--sk) 0 0) 50% 15% / 38% 2.2% no-repeat,
+    repeating-linear-gradient(var(--sk) 0 2.2%, transparent 2.2% 5.2%) 0 100% / 46% 74% no-repeat,
+    repeating-linear-gradient(var(--sk) 0 2.2%, transparent 2.2% 5.2%) 100% 100% / 46% 74% no-repeat; }
+.cover[data-pdf]:not(.has-page):not(.no-page)::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--pencil) 16%, transparent) 50%, transparent 65%) 0 0 / 260% 100%;
+  animation: cover-coming 1.5s ease-in-out infinite; }
+@keyframes cover-coming { from { background-position: 100% 0; } to { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .cover[data-pdf]:not(.has-page)::after { animation: none; } }
 /* The typeset cover, for papers without a PDF (and while the page is being drawn). */
-.cover-type { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 16% 12% 12%; gap: 8px;
-  border-top: 3px solid var(--ink); background: var(--cover-paper); }
+.cover-type { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 16% 12% 12%; gap: 5cqw;
+  border-top: 3px solid var(--ink); background: var(--cover-paper); container-type: inline-size; }
+/* (its words are sized by the cover's own width, so one rule fits every cover, from a list's thumbnail to Recall's
+   big fan: about a tenth of the cover for the title) */
 .cover-title { font-family: var(--paper); font-weight: 600; color: var(--heading); line-height: 1.2; overflow-wrap: anywhere;
+  font-size: clamp(4px, 11.5cqw, 32px); -webkit-line-clamp: 6;
   display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 .cover-rule { width: 28px; height: 1px; background: var(--line); margin-top: 4px; flex-shrink: 0; }
-.cover-cite { font-family: var(--paper); font-style: italic; color: var(--pencil); line-height: 1.3;
+.cover-cite { font-family: var(--paper); font-style: italic; color: var(--pencil); line-height: 1.3; font-size: clamp(4px, 8.5cqw, 22px);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cover-large .cover-title { font-size: 17px; -webkit-line-clamp: 7; }
-.cover-large .cover-cite { font-size: 13px; }
-.cover-small .cover-title { font-size: 13px; -webkit-line-clamp: 6; }
-.cover-small .cover-cite { font-size: 11px; }
+.cover-large .cover-title { -webkit-line-clamp: 7; }
 .cover-link { display: block; }
 .cover-link:hover .cover, .shelf-item:hover .cover { transform: translateY(-3px); box-shadow: var(--shadow-cover-lift); }
 .cover-wrap { position: relative; display: block; }
@@ -154,6 +180,9 @@ label { font-weight: 500; }
   box-shadow: 0 10px 24px -10px rgb(0 0 0 / .35); transition: transform .45s cubic-bezier(.3, .8, .25, 1); }
 a:hover .cover-wrap .cover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 3px 6px rgb(0 0 0 / .2), 0 24px 40px -10px rgb(0 0 0 / .5); }
 a:hover .cover-wrap .cover-sheet { transform: rotate(9deg) translate(12px, 0); }
+/* The words of a card (its title, its line under it) stay in front of its cover: when the paper behind leans out on
+   hover and passes under them, they still read. (Every part of a card link that isn't the cover is lifted above it.) */
+a:has(.cover-wrap) > :not(.cover-wrap):not(:has(.cover-wrap)) { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .cover-wrap .cover, .cover-sheet { transition: none; } }
 
 /* A paper card: its cover, the title and progress under it (Also reading, a goal's shelf, the Map's chains).
@@ -177,7 +206,10 @@ a:hover .cover-wrap .cover-sheet { transform: rotate(9deg) translate(12px, 0); }
 .foot-go { opacity: 0; transform: translateX(-8px); color: var(--ink); font-weight: 600; }
 .shelf-card:hover .foot-pct { opacity: 0; transform: translateX(8px); transition-delay: 0s; }
 .shelf-card:hover .foot-go { opacity: 1; transform: none; transition-delay: .15s; }
-.arrow { display: inline-block; transition: transform .35s cubic-bezier(.3, .8, .25, 1); }
+/* (centred on the line of text, not sitting on its baseline) */
+.arrow { display: inline-flex; align-items: center; vertical-align: middle; margin-top: -.12em; transition: transform .35s cubic-bezier(.3, .8, .25, 1); }
+.arrow svg { display: block; }
+.foot-go { display: inline-flex; align-items: center; gap: 4px; }
 .shelf-card:hover .arrow, .continue:hover .arrow { transform: translateX(3px); }
 @media (prefers-reduced-motion: reduce) {
   .shelf-card .shelf-title, .foot-swap > *, .arrow { transition: none; }

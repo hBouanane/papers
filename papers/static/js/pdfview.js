@@ -143,16 +143,22 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
       return { span, run, look, was };
     }).filter(Boolean);
     const factor = parseFloat(getComputedStyle(layer).getPropertyValue("--scale-factor")) || 1;
-    for (const { span, run, look, was } of todo) {
-      const scale = Number(span.dataset.scale || (/ scale\(([\d.e-]+)\)/.exec(span.style.transform) || [])[1]) || 1;
-      span.dataset.scale = scale;
+    // All the measuring first, then all the changes: measuring between changes made the browser lay the page out
+    // again for every line (hundreds of times a page), and scrolling stalled while each page came in.
+    const fits = todo.map(({ span, run, look, was }) => {
+      // (a run PDF.js drew without a sideways squeeze has "scale(…)" alone: read without the space before it, it was
+      // taken as 1, and the glyph came out a thousand times too tall, its selection a bar down the page)
+      const scale = Number(span.dataset.scale || (/(?:^|\s)scale\(([\d.e-]+)\)/.exec(span.style.transform) || [])[1]) || 1;
       // Big type (a title) can ask for more than the browser draws (it caps font sizes, at 8000px in Chrome): the
       // text then comes out smaller than the printed line and sits too high. Scale it up by what was cut off.
       const asked = factor * (parseFloat((/\*\s*([\d.]+)px/.exec(span.style.fontSize) || [])[1]) || 0);
       const got = parseFloat(getComputedStyle(span).fontSize) || asked;
       const capped = asked && got >= 1000 && asked > got * 1.02; // only when the browser cut the size down
       const s2 = scale * (capped ? Math.min(4, asked / got) : 1);
-      const natural = span.offsetWidth * s2;
+      return { span, run, look, was, scale, s2, natural: span.offsetWidth * s2 };
+    });
+    for (const { span, run, look, was, scale, s2, natural } of fits) {
+      span.dataset.scale = scale;
       if (!natural) continue;
       const shift = ascent(`100px ${was}`) - ascent(`${look.style} ${look.weight} 100px ${look.family}`);
       span.style.transform = `scaleX(${(run.width * toCss / natural).toFixed(5)}) scale(${s2.toPrecision(6)}) translateY(${shift.toFixed(4)}em)`;
@@ -174,8 +180,13 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
   await ready;
   // "Fit" means the panel's width, but never wider than is comfortable to read (MAX_WIDTH).
   const pageWidth = (await doc.getPage(1)).getViewport({ scale: 1 }).width * CSS_PER_PDF_UNIT;
+  // (it also measures the room pdf.js leaves beside a page at "page-width", its scrollbar padding: with it, refit()
+  // works a new width's fit out without setting "page-width", which throws the drawn pages away and shows them blank)
+  let side = null;
   const fitScale = () => {
+    if (container.clientWidth < 40) return 1; // no width yet (hidden): refit() fits it once it has one
     view.currentScaleValue = "page-width";
+    side = container.clientWidth - view.currentScale * pageWidth;
     return Math.min(view.currentScale, MAX_WIDTH / pageWidth);
   };
   let fit = fitScale(); // zoom is shown relative to this
@@ -212,11 +223,20 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     },
     fitWidth() { fit = fitScale(); view.currentScale = fit; },
     // The container changed width: "fit" is measured again and the zoom you chose is kept relative to it.
+    // The pages already drawn are stretched to the new width at once and redrawn sharp a moment later, as with a
+    // smooth zoom, so dragging the split or resizing the window never shows a blank paper.
     refit() {
+      if (container.clientWidth < 40) return; // laid out with no width yet (a hidden reader): fit it when it has one
       const zoom = view.currentScale / fit;
       refitting = true; // the in-between scales aren't zooms of yours: don't report them
-      fit = fitScale();
-      view.currentScale = fit * zoom;
+      const next = Math.min((container.clientWidth - side) / pageWidth, MAX_WIDTH / pageWidth);
+      if (side === null) { // never laid out yet (opened hidden): fit it the plain way once
+        fit = fitScale();
+        view.currentScale = fit * zoom;
+      } else if (Math.abs(next * zoom - view.currentScale) > 0.001) {
+        view.updateScale({ scaleFactor: (next * zoom) / view.currentScale, drawingDelay: 220 });
+        fit = next;
+      }
       refitting = false;
       zoomListeners.forEach((listener) => listener(zoom));
     },
@@ -232,13 +252,44 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
     get page() { return view.currentPageNumber; },
     // Scroll so that a point on a page (y as a fraction of its height) is near the top of the screen
     // ({ smooth: true }: a calm glide there, glide.js).
-    showPoint(pageNumber, y = 0, { smooth = false } = {}) {
+    // ({ offset }: how far below the top of the view the point lands, in px)
+    showPoint(pageNumber, y = 0, { smooth = false, offset = 120 } = {}) {
       const div = container.querySelector(`.page[data-page-number="${pageNumber}"]`);
       if (!div) return Promise.resolve();
-      const top = container.scrollTop + div.getBoundingClientRect().top - container.getBoundingClientRect().top + y * div.clientHeight - 120;
+      const top = container.scrollTop + div.getBoundingClientRect().top - container.getBoundingClientRect().top + y * div.clientHeight - offset;
       if (smooth) return glide(container, top);
       container.scrollTop = top;
       return Promise.resolve();
+    },
+    // Where some text starts on a page, as a share of the page's height from its top (null if it isn't there), read
+    // from the page's text without drawing it: so the paper can glide straight there, in one movement.
+    async locate(pageNumber, text) {
+      try {
+        const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+        const want = norm(text).slice(0, 28);
+        if (want.length < 4) return null;
+        const page = await doc.getPage(pageNumber);
+        const { items } = await page.getTextContent();
+        let all = "";
+        const starts = items.map((it) => { const at = all.length; all += norm(it.str || ""); return at; });
+        const pos = all.indexOf(want);
+        if (pos < 0) return null;
+        let i = starts.length - 1;
+        while (i > 0 && starts[i] > pos) i--;
+        const it = items[i], vp = page.getViewport({ scale: 1 });
+        const top = vp.convertToViewportPoint(it.transform[4], it.transform[5] + (it.height || 10))[1];
+        return Math.max(0, Math.min(1, top / vp.height));
+      } catch { return null; }
+    },
+    // The page some text is on, and where on it ({ page, y }), looking first near the page it's thought to be on;
+    // null when it isn't in the paper. Read from the pages' text, without drawing them.
+    async find(text, near = 1) {
+      const order = Array.from({ length: doc.numPages }, (_, i) => i + 1).sort((a, b) => Math.abs(a - near) - Math.abs(b - near));
+      for (const page of order) {
+        const y = await this.locate(page, text);
+        if (y !== null) return { page, y };
+      }
+      return null;
     },
     // The page a destination of the PDF (from its outline) is on, or null.
     async pageOf(dest) {

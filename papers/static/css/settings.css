@@ -11,13 +11,13 @@
 .choice > span { display: grid; gap: 4px; }
 .choice .hint { font-size: 14px; }
 .other-model { display: grid; gap: 8px; padding: 4px 0 0 30px; }
-.other-model select { width: 100%; font: var(--t-md) var(--ui); color: var(--graphite); background: var(--field); border: 1px solid var(--line);
-  border-radius: var(--r-control); padding: 7px 10px; }
+.other-model select { width: 100%; font: var(--t-md) var(--ui); color: var(--graphite); background-color: var(--field); border: 1px solid var(--line);
+  border-radius: var(--r-control); height: 38px; padding: 0 34px 0 10px; }
 .other-model .advanced { margin-top: 4px; display: grid; gap: 8px; }
 .other-model .advanced[open] { padding-bottom: 4px; }
 @media (max-width: 560px) { .other-model { padding-left: 0; } }
-#ai-form select { width: 100%; font: var(--t-md) var(--ui); color: var(--graphite); background: var(--field); border: 1px solid var(--line);
-  border-radius: var(--r-control); padding: 9px 10px; }
+:is(#ai-form, #meaning-form) select { width: 100%; font: var(--t-md) var(--ui); color: var(--graphite); background-color: var(--field); border: 1px solid var(--line);
+  border-radius: var(--r-control); height: 38px; padding: 0 34px 0 10px; } /* (no padding above and below: the text sits level with the arrow) */
 #ai-form .advanced { display: grid; gap: 8px; margin-top: 4px; }
 .ai-field { display: grid; gap: 8px; }
 .model-row { display: flex; gap: 8px; align-items: center; }
@@ -86,9 +86,6 @@ input.secret:not(:placeholder-shown) { -webkit-text-security: disc; font-family:
 .set-row > label, .set-row > .label { margin: 9px 0 0; }
 .set-row .hint { margin: 4px 0 0; }
 @media (max-width: 600px) { .set-row { grid-template-columns: 1fr; } .set-row > label, .set-row > .label { margin: 0; } }
-/* The AI's two jobs, each set up the same way */
-.ai-sub { margin: 22px 0 8px; padding-top: 18px; border-top: 1px solid var(--line-soft); font-size: 15px; color: var(--heading); }
-#ai-form > .hint + .ai-sub { margin-top: 8px; padding-top: 0; border-top: 0; }
 .ls-rebuild { display: inline-block; margin-top: 10px; font-size: 13px; }
 
 /* Search by meaning: installing Papers' own model; what's kept per model */
@@ -110,3 +107,43 @@ input.secret:not(:placeholder-shown) { -webkit-text-security: disc; font-family:
 .part-text .hint { font-size: 13px; }
 .part-row .segmented { flex: none; }
 @media (max-width: 640px) { .part-row { flex-direction: column; align-items: flex-start; } }
+
+
+/* ---------- One shape for every row (labels and controls line up, in every section) ----------
+   A label column on the left (its text level with the middle of the control), the control and its hint on the right.
+   Switches: what it does on the left, the switch on the right, level with the title. */
+.settings-page .sheet { scroll-margin-top: 16px; }
+.set-nav { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; margin: -8px 0 20px; padding: 10px 0;
+  background: color-mix(in srgb, var(--pane) 92%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.set-nav button { height: 30px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: var(--raised); color: var(--graphite);
+  font: 500 var(--t-sm) var(--ui); cursor: pointer; transition: background .12s, color .12s; }
+.set-nav button:hover { background: var(--selected); color: var(--heading); }
+.set-row { grid-template-columns: 170px minmax(0, 1fr); gap: 4px 20px; align-items: start; padding: 10px 0; }
+.set-row > label, .set-row > .label { margin: 0; min-height: 38px; display: flex; align-items: center; font-weight: 500; color: var(--heading); }
+.set-row select, .set-row input:not([type=checkbox]) { height: 38px; }
+.set-row select { padding-block: 0; }
+.goal-set { display: grid; gap: 8px; justify-items: start; }
+.goal-set select { width: 100%; }
+.settings-page .ai-field { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 20px; align-items: start; padding: 10px 0; }
+.settings-page .ai-field > label { grid-column: 1; min-height: 38px; display: flex; align-items: center; margin: 0; font-weight: 500; color: var(--heading); }
+.settings-page .ai-field > :not(label) { grid-column: 2; margin: 0; }
+.settings-page .ai-field:empty { display: none; }
+.switch-row { align-items: center; padding: 16px 0; }
+.switch-row .toggle-switch { margin-top: 0; }
+.switch-text strong { font-weight: 500; color: var(--heading); }
+#ai-form .advanced > summary { margin: 6px 0 2px; }
+/* the AI's state: a small "Ready" mark, then what it uses */
+.ai-state { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; line-height: 1.5; }
+.ai-ok { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 8px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); font: 600 var(--t-xs) var(--ui); white-space: nowrap; }
+.ai-ok::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+@container page (max-width: 640px) {
+  .set-row, .settings-page .ai-field { grid-template-columns: 1fr; }
+  .set-row > label, .set-row > .label, .settings-page .ai-field > label { min-height: 0; }
+  .settings-page .ai-field > :not(label) { grid-column: 1; }
+}
+
+/* the theme: each look with its picture beside its name */
+.theme-pick { padding: 3px; gap: 3px; }
+.theme-pick button { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px; font: 500 var(--t-md) var(--ui); }
+.theme-pick button svg { flex: none; width: 18px; height: 18px; }

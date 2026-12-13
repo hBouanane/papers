@@ -24,7 +24,7 @@ def strict(schema: dict) -> dict:
     return schema
 
 
-def run(prompt: str, system: str = "", schema: dict | None = None) -> str | dict:
+def run(prompt: str, system: str = "", schema: dict | None = None, extra: list[str] = ()) -> str | dict:
     """One `codex exec` run; the prompt goes in on stdin. Returns parsed JSON (with a schema) or text."""
     binary = providers.codex_binary()
     if not binary:
@@ -33,6 +33,7 @@ def run(prompt: str, system: str = "", schema: dict | None = None) -> str | dict
     work = tempfile.mkdtemp(prefix="papers-codex-")
     out_file = os.path.join(work, "answer.txt")
     args = [binary, "exec", "-", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral", "-o", out_file]
+    args += list(extra)  # (more settings: its web search, for one)
     if model := providers.provider_setting("ai_model", "chatgpt-plan"):
         args += ["--model", model]
     if schema:

@@ -46,8 +46,8 @@ export function initShell() {
   side.innerHTML = `<div class="side-top">
       <button type="button" class="side-btn side-toggle" data-side-toggle aria-label="Shrink the sidebar to icons">${icon("panel-left", 18)}</button>
       <a href="/" class="wordmark">Papers</a></div>
-    <button type="button" class="side-search" data-side-search title="Find a paper or ask (${MAC ? "⌘K" : "Ctrl K"})">
-      ${icon("search", 16)}<span>Search</span><kbd>${MAC ? "⌘K" : "Ctrl K"}</kbd></button>
+    <button type="button" class="side-search" data-side-search title="Find a paper or ask (${MAC ? "Cmd K" : "Ctrl K"})">
+      ${icon("search", 16)}<span>Search</span><kbd>${MAC ? "Cmd K" : "Ctrl K"}</kbd></button>
     <nav class="side-nav" aria-label="Sections">${SECTIONS.map(([key, href, ico, label]) =>
       `<a href="${href}" data-nav="${key}" title="${label}">${icon(ico, 18)}<span>${label}</span></a>`).join("")}</nav>
     <section class="side-group" id="side-reading-group" hidden><h2 class="side-label"><span>Reading now</span></h2>
@@ -61,8 +61,7 @@ export function initShell() {
       <div class="side-bottom-row">
         <a href="/settings" data-nav="settings" class="side-item" title="Settings">${icon("settings", 18)}<span>Settings</span></a>
         <span class="side-bottom-tools"></span></div></div>`;
-  const theme = document.querySelector(".theme-switch");
-  if (theme) side.querySelector(".side-bottom-tools").append(theme);
+
   const top = document.getElementById("topbar");
   top.insertAdjacentHTML("afterbegin", `<button type="button" class="side-btn side-show" data-side-show title="Show the sidebar"
     aria-label="Show the sidebar">${icon("panel-left", 18)}</button>`);
@@ -77,11 +76,12 @@ export function initShell() {
     else if (innerWidth < 900 && e.target.closest(".sidebar a")) document.body.classList.add("side-hidden"); // narrow: close after a pick
     if (e.target.closest("[data-side-search]")) openCommandSearch({ papers, goals });
     const fold = e.target.closest("[data-fold]");
-    if (fold) { e.preventDefault(); toggleGoal(Number(fold.dataset.fold)); }
-    const add = e.target.closest(".reader-tab-add"); // + after the tabs: find a paper to open beside them
+    if (fold) { e.preventDefault(); toggleGoal(fold.dataset.fold === "loose" ? 0 : Number(fold.dataset.fold)); }
+    const add = e.target.closest(".reader-tabs .reader-tab-add"); // + after the reader's tabs (a split's sides have their own)
     if (add) openPaperFinder(add, { openIds: tabs.map((t) => t.id) });
     const x = e.target.closest("[data-tab-close]");
     if (x) { e.preventDefault(); closeTab(Number(x.dataset.tabClose)); }
+
   });
   // Ctrl K (⌘K on a Mac), anywhere, even while typing: the search.
   addEventListener("keydown", (e) => {
@@ -129,17 +129,26 @@ async function drawSidebar() {
   drawGoals();
   drawToday();
 }
+addEventListener("goal-changed", () => drawToday()); // the goal changed, or a paper was finished
 
 const fetchOrder = async (goalId) => {
   try { order.set(goalId, (await api(`/papers?topic_id=${goalId}`)).map((p) => p.id)); } catch { /* the order we have */ }
 };
 
-// Reading now: the papers you're in the middle of, the last touched first (three at most).
-function drawReading() {
+// Reading now: the papers you're in the middle of, the last touched first (three at most). Before the library has
+// come, it shows what it showed last time, so the sidebar doesn't move down a moment after the page is open.
+const READING = "papers.sidebar.reading";
+function drawReading(fromLast = false) {
   const box = document.getElementById("side-reading");
   if (!box) return;
-  const now = papers.filter((p) => !p.archived && p.status === "reading")
-    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 3);
+  let now;
+  if (fromLast) { try { now = JSON.parse(localStorage.getItem(READING) || "[]"); } catch { now = []; } }
+  else {
+    now = papers.filter((p) => !p.archived && p.status === "reading")
+      .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 3)
+      .map(({ id, title, progress }) => ({ id, title, progress }));
+    try { localStorage.setItem(READING, JSON.stringify(now)); } catch { /* drawn when the library comes */ }
+  }
   box.closest("section").hidden = !now.length;
   box.innerHTML = now.map((p) => `<a href="/papers/${p.id}/read" class="side-item${p.id === paperHere() ? " active" : ""}" title="${esc(p.title)}">
       ${ring(p.progress)}<span>${esc(p.title)}</span></a>`).join("");
@@ -167,14 +176,25 @@ function drawGoals() {
           <a href="/goals/${g.id}" class="side-item${goalHere() === g.id ? " active" : ""}" title="${esc(g.goal)}: ${read} of ${mine.length} read">
             ${ring(mine.length ? read / mine.length : 0)}<span>${esc(g.goal)}</span><small class="side-count num">${read}/${mine.length}</small></a></div>
         ${open ? `<div class="side-papers">${rows || `<p class="side-none">No papers yet.</p>`}</div>` : ""}</div>`;
-  }).join("") + (loose.length ? `<a href="/goals" class="side-item side-loose" title="Papers in no goal">${icon("document", 16)}
-      <span>Not in a goal</span><small class="side-count num">${loose.length}</small></a>` : "")
+  }).join("") + (loose.length ? looseGroup(loose) : "")
     + (goals.length ? "" : `<p class="side-none">Say what you want to understand, and Papers finds the papers.</p>`);
+}
+
+// The papers in no goal, as a group like a goal's: it opens to them, right here (0 stands for it among the open goals).
+function looseGroup(loose) {
+  const open = openGoals.has(0);
+  const rows = loose.map((p) => `<a href="/papers/${p.id}/read" class="side-item side-paper${p.id === paperHere() ? " active" : ""}" title="${esc(p.title)}">
+      <i class="side-dot is-${p.status === "read" ? "read" : p.status === "reading" ? "reading" : "new"}" aria-hidden="true"></i><span>${esc(p.title)}</span></a>`).join("");
+  return `<div class="side-goal side-loose${open ? " is-open" : ""}">
+      <div class="side-goal-row">
+        <button type="button" class="side-fold" data-fold="loose" aria-expanded="${open}" aria-label="${open ? "Close" : "Open"} the papers in no goal">${icon("right", 14)}</button>
+        <button type="button" class="side-item" data-fold="loose" title="Papers you haven't put in a goal">${icon("document", 16)}<span>Not in a goal</span><small class="side-count num">${loose.length}</small></button></div>
+      ${open ? `<div class="side-papers">${rows}</div>` : ""}</div>`;
 }
 
 async function toggleGoal(id) {
   if (openGoals.has(id)) openGoals.delete(id);
-  else { openGoals.add(id); if (!order.has(id)) await fetchOrder(id); }
+  else { openGoals.add(id); if (id && !order.has(id)) await fetchOrder(id); }
   keepOpenGoals();
   drawGoals();
 }
@@ -188,19 +208,26 @@ async function drawToday() {
   box.hidden = !s?.goal;
   if (!s?.goal) return;
   box.classList.toggle("is-met", !!s.met_today);
-  box.title = `${s.met_today ? "Today's goal reached" : `${Math.max(0, s.goal - s.today)} min to go today`}${s.streak ? ` · ${s.streak} day${s.streak === 1 ? "" : "s"} in a row` : ""}`;
-  box.innerHTML = `${ring(s.today / s.goal)}<span><span class="num">${s.today}/${s.goal}</span> min today</span>`;
+  const unit = s.unit === "papers" ? (s.goal === 1 ? "paper" : "papers") : "min";
+  box.title = `${s.met_today ? "Today's goal reached" : `${Math.max(0, s.goal - s.today)} ${unit} to go today`}${s.streak ? ` · ${s.streak} day${s.streak === 1 ? "" : "s"} in a row` : ""}`;
+  box.innerHTML = `${ring(s.today / s.goal)}<span><span class="num">${s.today}/${s.goal}</span> ${unit} today</span>`;
 }
 
 // The open papers, as tabs in the reader's top row ([data-open-tabs]); a page with the reader calls this after drawing.
 export function drawTabs() {
   const on = (here.match(/^\/papers\/(\d+)/) || [])[1];
-  document.querySelectorAll("[data-open-tabs]").forEach((box) => { box.innerHTML = tabs.map((t) => `<a class="tab${String(t.id) === on ? " active" : ""}" href="/papers/${t.id}/read" title="${esc(t.title)}">
+  document.querySelectorAll("[data-open-tabs]").forEach((box) => { box.innerHTML = tabs.map((t) => `<a class="tab${String(t.id) === on ? " active" : ""}" href="/papers/${t.id}/read" title="${esc(t.title)}" draggable="false">
       ${icon("document", 14)}<span>${esc(t.title)}</span>
       <button type="button" class="tab-x" data-tab-close="${t.id}" title="Close" aria-label="Close ${esc(t.title)}">${icon("close", 13)}</button></a>`).join(""); });
 }
 
+// The reader's tabs (split.js moves them between the two sides of a split).
+export const tabsList = () => tabs.map((t) => ({ ...t }));
+export function setTabs(list) { tabs = list.slice(-8); keep(); drawTabs(); }
+
 export function openTab(id, title) {
+  // a reader in a side of a split (split.js) has its tabs over there
+  if (document.body.classList.contains("is-beside") && parent !== window) { parent.__splitOpened?.(window, id, title); return; }
   const at = tabs.findIndex((t) => t.id === id);
   if (at >= 0) tabs[at].title = title;
   else tabs = [...tabs, { id, title }].slice(-8);
@@ -218,5 +245,6 @@ function closeTab(id) {
 export function shellFor(path) {
   here = path;
   drawTabs();
+  if (!papers.length) drawReading(true); // (the first page: the library isn't here yet)
   drawSidebar();
 }

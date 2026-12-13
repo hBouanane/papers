@@ -12,6 +12,11 @@ import { guidePage, latestGuidePage, readerPage } from "./paper/reader.js";
 import { quizPage } from "./paper/review.js";
 import "./theme.js";
 import { initShell, shellFor } from "./shell.js";
+import { frameHooks, inSplit, readerHost, showInHost } from "./split.js";
+
+// The reader: on its own it's the host of the open papers (split.js: each paper's reader live in a frame, one side or
+// two); in a frame, the reader of one paper (paper/reader.js).
+const inFrame = new URLSearchParams(location.search).has("beside");
 
 const routes = [
   [/^\/$/, libraryPage, "library"],
@@ -19,7 +24,7 @@ const routes = [
   [/^\/goals\/(\d+)$/, goalPage, "goals"],
   [/^\/goals\/(\d+)\/compare$/, comparePage, "goals"],
   [/^\/papers\/(\d+)$/, paperPage, "library"],
-  [/^\/papers\/(\d+)\/read$/, readerPage, "library"],
+  [/^\/papers\/(\d+)\/read$/, inFrame ? readerPage : readerHost, "library"],
   [/^\/papers\/(\d+)\/notes$/, notesPage, "library"],
   [/^\/papers\/(\d+)\/quiz$/, quizPage, "library"],
   [/^\/papers\/(\d+)\/guide\/(\d+|new)$/, guidePage, "library"],
@@ -27,6 +32,7 @@ const routes = [
   [/^\/recall$/, recallPage, "recall"],
   [/^\/map$/, mapPage, "map"],
   [/^\/settings$/, settingsPage, "settings"],
+  [/^\/split$/, (stale) => readerHost(null, stale), "library"],
 ];
 
 let cleanup = null;
@@ -35,6 +41,9 @@ let renderId = 0;
 async function render() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
   noteVisit(path);
+  // another paper while the reader is open: it shows it (a tab of its own, or the tab it has), nothing drawn again
+  const reading = path.match(/^\/papers\/(\d+)\/read$/);
+  if (reading && !inFrame && inSplit()) { showInHost(Number(reading[1])); return; }
   const id = ++renderId;
   cleanup?.();
   cleanup = null;
@@ -72,17 +81,30 @@ if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash
 document.addEventListener("click", (e) => {
   const a = e.target.closest?.("a[href]");
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (a.contains(e.target.closest("button"))) { e.preventDefault(); return; } // a button on a link (a tab's ×, "Read beside") does its own thing
   if (a.target && a.target !== "_self" || a.hasAttribute("download")) return;
   const url = new URL(a.href, location.href);
   if (url.origin !== location.origin || !routes.some(([re]) => re.test(url.pathname))) return;
+  // two papers side by side (split.js): a paper picked in the sidebar opens in the side you used last
+  const read = url.pathname.match(/^\/papers\/(\d+)\/read$/);
+  if (read && inSplit()) { e.preventDefault(); showInHost(Number(read[1])); return; }
   e.preventDefault();
   if (url.pathname + url.search !== location.pathname + location.search) go(url.pathname + url.search);
   else if (url.hash) location.hash = url.hash;
 });
 // While this page is open, Papers knows it (papers/presence.py): closing the last Papers window stops Papers.
-try { new EventSource("/api/app/presence"); } catch { /* an old browser: Papers just keeps running */ }
+// Only the window itself says so, not the papers in its frames (split.js): each would hold a connection open for good,
+// and a browser opens only six at once to one server, so the next files (a PDF, its library) would wait forever.
+if (!inFrame) { try { new EventSource("/api/app/presence"); } catch { /* an old browser: Papers just keeps running */ } }
 window.addEventListener("popstate", render);
 window.addEventListener("route", render);
+// A paper read beside another (reader/beside.js) is this app in a frame: just the reader, no sidebar, no tabs.
+// In a split (split.js) the app runs in frames: a side's reader (?beside=1) or the shared panel (?beside=1&panel=1).
+{
+  const q = new URLSearchParams(location.search);
+  if (q.has("beside")) document.body.classList.add("is-beside", q.has("panel") ? "split-panel-frame" : "split-reader");
+}
+frameHooks();
 initShell();
 initAskBar();
 render();

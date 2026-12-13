@@ -48,7 +48,6 @@
 .recall-hero .cover-fan .cover-wrap:nth-child(1) { transform: translateX(-50%) rotate(-12deg) translateX(-34%); }
 .recall-hero .cover-fan .cover-wrap:nth-child(2) { transform: translateX(-50%) rotate(0deg) translateY(-4%); }
 .recall-hero .cover-fan .cover-wrap:nth-child(3) { transform: translateX(-50%) rotate(12deg) translateX(34%); }
-.recall-hero .cover .cover-title { font-size: clamp(16px, 2vw, 26px); }
 .recall-hero .cover { box-shadow: 0 30px 60px -20px rgb(0 0 0 / .45); }
 .recall-hero .cover-wrap .cover { animation: fan-sway 5.5s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 .recall-hero .cover-wrap:nth-child(1) .cover { animation-duration: 6.2s; animation-delay: -1.4s; }

@@ -57,8 +57,8 @@
   .continue { grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: 16px; }
   .continue-title { font-size: 20px; }
   .continue .card-quote { -webkit-line-clamp: 2; }
-  .cover-large .cover-title { font-size: 12px; -webkit-line-clamp: 6; }
-  .cover-large .cover-cite { font-size: 10px; }
+  .cover-large .cover-title { -webkit-line-clamp: 6; }
+
 }
 
 /* Also reading: a row of covers on the desk, title underneath. */
@@ -99,7 +99,7 @@
 .row-thumb .cover { box-shadow: 0 2px 6px rgb(0 0 0 / .18); transition: transform .3s cubic-bezier(.3, .8, .25, 1); }
 .row.paper:hover .row-thumb .cover { transform: translateY(-2px) rotate(-2deg); }
 .row-thumb .cover-type { padding: 14% 10%; gap: 2px; }
-.row-thumb .cover-title { font-size: 5px; -webkit-line-clamp: 5; line-height: 1.2; }
+.row-thumb .cover-title { -webkit-line-clamp: 5; }
 .row-thumb .cover-rule, .row-thumb .cover-cite { display: none; }
 .row-main { display: grid; gap: 3px; min-width: 0; }
 .row-title { color: inherit; text-decoration: none; font-family: var(--ui); font-weight: 500; font-size: var(--t-lg); line-height: 1.35;
@@ -188,7 +188,7 @@
 .today-day.is-today i { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 55%, transparent); }
 .today-day:hover b { filter: brightness(1.1); }
 .today-goal { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--t-xs); font-weight: 500; color: var(--pencil); }
-.today-goal select { width: auto; height: 28px; padding: 0 8px; font-size: var(--t-xs); }
+.today-goal select { width: auto; height: 28px; padding: 0 28px 0 8px; background-position: right 6px center; font-size: var(--t-xs); }
 @media (prefers-reduced-motion: reduce) { .today .ring-fill, .today-day b, .today-streak svg { animation: none; } }
 /* In the reader's bar: a small ring, and the streak */
 .bar-today { display: inline-flex; align-items: center; gap: 3px; font: 600 12px var(--ui); color: var(--ink); line-height: 1; }

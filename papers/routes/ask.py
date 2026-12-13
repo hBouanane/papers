@@ -40,7 +40,8 @@ def index_status():
     """How far the library index is, how it searches, and the choices for search by meaning."""
     keys_saved = {p["id"] for p in providers.PROVIDERS if providers.provider_setting("ai_key", p["id"])}
     choices = [{"id": "local", "name": "Papers' own small model", "ready": embed.local_available(),
-                "model": embed.DEFAULT_MODEL["local"], "install": 'uv tool install "papers-app[local-search]"'}]
+                "model": embed.DEFAULT_MODEL["local"], "install": 'uv tool install "papers-app[local-search]"',
+                "models": embed.LOCAL_MODELS}]
     for pid in embed.CAN_EMBED:
         preset = providers.BY_ID[pid]
         ready = not preset["key"] or pid in keys_saved
@@ -80,7 +81,7 @@ def embedding_models():
     pid = embed.mode()
     preset = providers.BY_ID.get(pid)
     if not preset:
-        return {"models": [embed.DEFAULT_MODEL["local"], "BAAI/bge-base-en-v1.5", "sentence-transformers/all-MiniLM-L6-v2"] if pid == "local" else []}
+        return {"models": [m["id"] for m in embed.LOCAL_MODELS] if pid == "local" else []}
     base = (providers.provider_setting("ai_base_url", pid) or preset["base_url"]).rstrip("/")
     key = providers.provider_setting("ai_key", pid)
     try:

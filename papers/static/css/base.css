@@ -14,6 +14,7 @@ details { margin-top: 8px; }
 summary { cursor: pointer; font-size: var(--t-md); font-weight: 500; color: var(--ink); width: fit-content; }
 details p { margin-top: 8px; color: var(--graphite); max-width: 75ch; font-size: 15px; }
 kbd { font: 600 11px var(--ui); padding: 1px 5px; border-radius: 3px; border: 1px solid currentColor; opacity: .6; margin-left: 4px; }
+kbd.kbd-icon { display: inline-flex; align-items: center; vertical-align: middle; } /* a key drawn as an icon (the arrows) */
 code { font-size: 13px; background: var(--raised); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
 ::selection { background: color-mix(in srgb, var(--ink) 32%, transparent); }
 .num { font-variant-numeric: tabular-nums; }
