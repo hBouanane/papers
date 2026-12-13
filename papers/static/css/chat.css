@@ -89,7 +89,7 @@
 .composer-box { display: flex; gap: 8px; padding: 12px 10px 8px 14px; flex-direction: column; }
 .composer textarea { resize: none; font: 400 var(--t-md)/1.5 var(--ui); min-height: 44px; max-height: 200px; padding: 4px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; }
 .composer textarea:focus, .composer textarea:focus-visible { border: 0; box-shadow: none; outline: none; }
-.composer-send { display: inline-grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--on-selected, #fff); cursor: pointer; transition: transform .15s, background .15s; }
+.composer-send { display: inline-grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: #fff; cursor: pointer; transition: transform .15s, background .15s; }
 .composer-send:hover { background: var(--ink-fill-hover); }
 .composer-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .composer-chips[hidden] { display: none; }
@@ -124,7 +124,7 @@
 /* Citations: [§3.4], [Fig. 1], [p. 5] take you there */
 .cite { display: inline; border: 0; padding: 0 3px; margin: 0 1px; border-radius: 4px; background: var(--ink-tint); color: var(--ink);
   font: 600 .82em var(--ui); cursor: pointer; vertical-align: baseline; }
-.cite:hover { background: var(--ink); color: var(--on-selected, #fff); }
+.cite:hover { background: var(--ink); color: #fff; }
 
 /* Visuals: a card in the answer, "Open large" puts it in the canvas */
 .visual { position: relative; margin: .8em 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--sheet); display: grid; gap: 8px; }

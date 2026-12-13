@@ -266,6 +266,8 @@ body.lib-ask-docked .shell-main { margin-right: calc(var(--lib-ask-w) + 2 * var(
   :root { --pane-r: 0px; }
   .shell-main { margin: 0; height: 100vh; border: 0; }
 }
+/* The shared panel is a narrow frame, never a small window: it keeps its rounded corners */
+body.split-panel-frame, body.split-panel-frame.reading { --pane-r: var(--r-lg); }
 @media (prefers-reduced-motion: reduce) { .sidebar, .tab { transition: none; } }
 
 /* The pictures behind Goals, Recall and the Map: very faint, so the page stays calm and the text clear */
