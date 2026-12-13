@@ -2,15 +2,29 @@
 
 What changed in each release. Versions follow [semantic versioning](https://semver.org).
 
-## 0.7.0rc1
+## 0.7.0
 
 - **A calmer, lighter look**: one design system throughout, set in Inter with clean line icons. A sidebar with your
   goals and conversations shrinks to icons with its own button, and opens wide while you point at it. Pages sit on
   rounded sheets, and the reader is a sheet of its own beside the notes and the ask panel, each resizable.
 - **Read several papers at once**: open papers are tabs at the top of the reader, with a back button to wherever you
   came from. The reader's tools sit in one quiet row you can keep showing or reveal only when you point at its handle.
-- **Notes like a page**: each paper has a notes page that opens beside it. Write freely, with headings, lists,
-  quotes, checklists and highlights from a bar at its foot. Your notes are searchable with the rest of the paper.
+- **Two papers side by side**: *Read beside* on another open tab puts that paper in a second pane, a whole reader of
+  its own, with Swap and Close.
+- **A panel with tabs you can pull out**: the panel beside the paper holds Ask, Notes, Words and Highlights; pull any
+  tab out into a pane of its own, and pull it back (or press its ×) to put it back. Full view widens a pane over the
+  paper.
+- **Citations lead into the paper**: a section, figure or table cited in the chat (or picked on the section rail)
+  glides the paper there in one movement and lands on it with a soft glow; a section gets its own outlined mark.
+- **Reading time you can see**: a clock in the reader with today's minutes opens to today, your streak, this paper and
+  all your reading. After two quiet minutes the page asks whether you're still there, and nothing counts meanwhile.
+  Settings can turn time counting off.
+- **The reader's tools fit the window**: when the row is too narrow, tools move into ⋯ by priority and come back when
+  there's room; pin the row, or let it show after a short pause when you point under the tabs.
+- **Notes like a document**: each paper's notes are written like a page, with blocks, tables, charts, figures, a `/`
+  menu, Markdown shortcuts and tabs for pages; they're searchable with the rest of the paper. Select words and *Ask
+  Papers* changes your notes (with Keep and Undo) or answers on a card you can add to them; *Ask in chat* takes the
+  words to the conversation. Citations in your notes lead into the paper.
 - **Choose what the AI makes for each paper**: in Settings, set each part (summary, guide, words, quiz, references) to
   *Automatic*, *When I ask* or *Hidden*. A part you turn on later is made for an older paper when you open it, not
   for all your papers at once.
@@ -43,8 +57,6 @@ What changed in each release. Versions follow [semantic versioning](https://semv
   ones by keywords, with nothing to set up; optionally also by meaning, set up like the AI model (a provider, its key,
   a model): Papers' own small model (`uv tool install "papers-app[local-search]"`), Ollama, LM Studio, OpenAI,
   Gemini, Mistral or OpenRouter. Deep mode's library search uses the same passages.
-- **The reader**: where you are (Library › the paper) moves into the top bar, so the bottom is the ask box's, in every
-  view: in the paper it asks about the paper, in the guide about the guide.
 - **Make a goal right from a paper**: in its goals, type a new goal and the paper goes in it, without leaving the page.
 - **A daily reading goal, and streaks**: choose how many minutes a day (Settings, or right on the Library). The
   Library's *Today* card fills a ring as you read, counts the days in a row you reached it (and your best), and
