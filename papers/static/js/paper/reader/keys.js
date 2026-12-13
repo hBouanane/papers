@@ -12,7 +12,8 @@ const HELP = [
 
 export function bindKeys(r, { progress, panel, selection, highlighter, zoom, vocab, guide }) {
   const onKey = (e) => {
-    if (e.target.closest?.("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+    // (typing anywhere you can write, the notes page included, is typing, never a shortcut)
+    if (e.target.closest?.("input, textarea, select") || e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
     if (r.guideOn && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); return guide.step(e.key === "ArrowRight" ? 1 : -1); }
     if (r.guideOn && ["s", "h", "d", "+", "=", "-"].includes(e.key)) return;
     if (e.key === "s") progress.toggleSkimming();
