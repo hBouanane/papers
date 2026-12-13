@@ -179,6 +179,7 @@ export async function openPdf(url, container, { zoom = 1, before = "", after = "
   // "Fit" means the panel's width, but never wider than is comfortable to read (MAX_WIDTH).
   const pageWidth = (await doc.getPage(1)).getViewport({ scale: 1 }).width * CSS_PER_PDF_UNIT;
   const fitScale = () => {
+    if (container.clientWidth < 40) return 1; // no width yet (hidden): refit() fits it once it has one
     view.currentScaleValue = "page-width";
     return Math.min(view.currentScale, MAX_WIDTH / pageWidth);
   };

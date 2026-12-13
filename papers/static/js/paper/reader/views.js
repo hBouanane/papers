@@ -77,6 +77,9 @@ export function createViews(r, { notes, vocab, fitBar }) {
   };
 
   const show = async (next) => {
+    // the shared panel of a split (split.js) shows no paper: its side does (a PDF opened here was parsed and drawn
+    // for nothing, with no width to fit)
+    if (document.body.classList.contains("split-panel-frame")) { r.view = next; return; }
     r.settling = true;
     r.view = next;
     r.pdf?.close();
