@@ -31,7 +31,6 @@
 /* shaded toward the page: still solid, so the lines stay hidden under it */
 .map-corner-paper .cover::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: color-mix(in srgb, var(--desk) 58%, transparent); }
-.map-corner-paper .cover-title { font-size: clamp(18px, 2.4vw, 32px); }
 /* the second paper: top right, tilted the other way, a little smaller, and deeper: under the first one and its
    lines, a shade darker and slightly soft, with a closer shadow */
 .map-corner-high { right: -6%; top: -24%; bottom: auto; width: 32%; transform: rotate(-13deg); z-index: 0;
@@ -159,10 +158,9 @@
 /* Tiny covers (chain cards, list thumbnails): the typeset fallback shows just a hint of its title. */
 .chain-cover .cover-sheet, .loose-thumb .cover-sheet { display: none; }
 .chain-cover .cover-type, .loose-thumb .cover-type { padding: 14% 10%; gap: 3px; }
-.chain-cover .cover-title, .loose-thumb .cover-title { font-size: 6px; -webkit-line-clamp: 5; line-height: 1.2; }
+.chain-cover .cover-title, .loose-thumb .cover-title { -webkit-line-clamp: 5; }
 .chain-cover .cover-rule, .chain-cover .cover-cite, .loose-thumb .cover-rule, .loose-thumb .cover-cite { display: none; }
-.chain-tree .cover-title { font-size: 10px; -webkit-line-clamp: 6; }
-.chain-tree .cover-cite { font-size: 9px; }
+
 .chain-tree .cover-type { padding: 14% 10% 10%; gap: 5px; }
 
 /* ---------- The older tree view ---------- */

@@ -12,7 +12,6 @@
 .bar-actions { display: flex; gap: 8px; align-items: center; }
 @container page (max-width: 520px) {
   .paper-header:has(> .cover-link, > .cover-wrap) { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
-  .paper-header .cover-large .cover-title { font-size: 10px; }
   .paper-header .cover-large .cover-cite { display: none; }
   .actions .menu-list { left: auto; right: 0; }
 }

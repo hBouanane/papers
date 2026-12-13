@@ -46,7 +46,6 @@
 .cover-fan .cover-wrap { position: absolute; left: 50%; bottom: 0; width: 82px; transform-origin: 50% 100%;
   transition: transform .5s cubic-bezier(.3, .8, .25, 1); }
 .cover-fan .cover-sheet { display: none; }
-.cover-fan .cover-title { font-size: 10px; } /* (a cover 82px wide: the small cover's 13px broke its words) */
 .cover-fan .cover-wrap:nth-child(1) { transform: translateX(-50%) rotate(-11deg) translateX(-14px); z-index: 1; }
 .cover-fan .cover-wrap:nth-child(2) { transform: translateX(-50%) rotate(0deg) translateY(-6px); z-index: 2; }
 .cover-fan .cover-wrap:nth-child(3) { transform: translateX(-50%) rotate(11deg) translateX(14px); z-index: 3; }
@@ -143,11 +142,11 @@ label.rm-row { cursor: pointer; }
 .rm-item.is-next .rm-row { background: var(--ink-tint); }
 .rm-row input { width: 18px; height: 18px; margin: 4px 0 0; flex-shrink: 0; accent-color: var(--ink-fill); }
 /* A paper's first page, small (its title set in type until the PDF is there). */
-.rm-cover { flex-shrink: 0; width: 50px; }
+.rm-cover { flex-shrink: 0; width: 72px; }
 .rm-cover .cover-sheet { display: none; }
 .rm-cover .cover { box-shadow: 0 1px 2px rgb(0 0 0 / .14), 0 8px 16px -8px rgb(0 0 0 / .4); transition: transform .3s cubic-bezier(.3, .8, .25, 1); }
 .rm-cover .cover-type { padding: 14% 10% 8%; border-top-width: 2px; }
-.rm-cover .cover-title { font-size: 6px; line-height: 1.25; -webkit-line-clamp: 7; }
+.rm-cover .cover-title { line-height: 1.25; -webkit-line-clamp: 7; }
 .rm-row:hover .rm-cover .cover, .result:hover .rm-cover .cover { transform: translateY(-3px) rotate(-2deg); }
 .rm-body { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .rm-body .paper-name { font-size: 18px; line-height: 1.3; color: var(--heading); text-decoration: none; }
@@ -159,6 +158,26 @@ label.rm-row { cursor: pointer; }
 .rm-tag-none { color: var(--pencil); background: none; border: 1px dashed var(--line); font-weight: 400; }
 .rm-tag-have { color: var(--pencil); background: none; border: 1px solid var(--line); }
 .rm-tag-classic { color: var(--on-ink); background: var(--ink-fill); }
+.rm-tag-essential { color: var(--done); background: color-mix(in srgb, var(--done) 14%, transparent); }
+/* What a paper teaches, its link; a stage's ideas and the thing to try; what to read first; a closing word. */
+.rm-learn { margin: 2px 0 0; padding: 0 0 0 18px; display: grid; gap: 2px; font-size: 14.5px; line-height: 1.45; color: var(--graphite); }
+.rm-learn li::marker { color: var(--pencil); }
+.rm-link { justify-self: start; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 13.5px;
+  color: var(--ink); text-decoration: none; }
+.rm-link:hover { text-decoration: underline; }
+.rm-label { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--pencil); }
+.rm-concepts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 12px 6px; }
+.rm-concepts .rm-label { margin-right: 4px; }
+.rm-concept { padding: 2px 9px; border-radius: 999px; font-size: 12.5px; color: var(--graphite); border: 1px solid var(--line); }
+.rm-practice { display: flex; gap: 9px; align-items: flex-start; margin: 4px 12px 8px; padding: 10px 12px; border-radius: 10px;
+  font-size: 14.5px; line-height: 1.5; color: var(--graphite); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.rm-practice .icon { flex-shrink: 0; margin-top: 3px; color: var(--ink); }
+.rm-practice strong { color: var(--heading); margin-right: 4px; }
+.rm-short { margin-top: 14px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line-soft); max-width: 72ch; }
+.rm-short ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 3px; font-size: 15px; color: var(--heading); }
+.rm-advice { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0 0; padding: 14px 16px; border-radius: 12px;
+  font-family: var(--paper); font-size: 16.5px; line-height: 1.6; color: var(--reading); background: var(--ink-tint); max-width: 80ch; }
+.rm-advice .icon { flex-shrink: 0; margin-top: 4px; color: var(--ink); }
 .rm-status { flex-shrink: 0; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 4px; border-radius: 50%;
   border: 2px solid var(--line); font-size: 11px; font-weight: 600; color: var(--on-ink); }
 .rm-status.rm-reading { border-color: var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
@@ -273,7 +292,6 @@ label.rm-row { cursor: pointer; }
 .road-paper .cover-sheet { display: none; }
 .road-ghost { opacity: .45; } /* papers still to come */
 .road-paper .cover { box-shadow: 26px 30px 34px -6px rgb(0 0 0 / .42); }
-.road-paper .cover-title { font-size: clamp(8px, 1.1vw, 13px); }
 .road-paper .cover-cite { display: none; }
 @keyframes road-run { to { stroke-dashoffset: -28; } }
 @keyframes road-hover { from { translate: 0 0 12px; } to { translate: 0 0 40px; } }
