@@ -101,6 +101,7 @@ def search_topic(topic_id: int):
 # ---------- A reading roadmap: the best papers for the goal, in order ----------
 class RoadmapAdd(BaseModel):
     papers: list[str]  # the external_id (or title) of each chosen paper
+    open: bool = False  # to read one now: its PDF is in before the answer
 
 
 def topic_or_404(topic_id: int) -> dict:
@@ -112,16 +113,21 @@ def topic_or_404(topic_id: int) -> dict:
 
 
 @router.get("/topics/{topic_id}/roadmap")
-def read_roadmap(topic_id: int):
+def read_roadmap(topic_id: int, background: BackgroundTasks):
     topic_or_404(topic_id)
-    return roadmap.saved(topic_id)
+    plan = roadmap.saved(topic_id)
+    if plan:
+        background.add_task(roadmap.warm_covers, topic_id)  # (first pages not fetched yet: fetched now, for the covers)
+    return plan
 
 
 @router.post("/topics/{topic_id}/roadmap")
-def make_roadmap(topic_id: int):
+def make_roadmap(topic_id: int, background: BackgroundTasks):
     """Search for the goal and have the AI order the best papers into stages (takes a little while)."""
     topic = topic_or_404(topic_id)
-    return roadmap.build(topic_id, topic["goal"])
+    made = roadmap.build(topic_id, topic["goal"])
+    background.add_task(roadmap.warm_covers, topic_id)  # (every first page, ready to draw)
+    return made
 
 
 @router.get("/topics/{topic_id}/roadmap/pdf")
@@ -145,7 +151,14 @@ def add_from_roadmap(topic_id: int, body: RoadmapAdd, background: BackgroundTask
         plan, to_fetch = roadmap.add(topic_id, body.papers)
     except ValueError as e:
         raise HTTPException(400, str(e))
-    background.add_task(roadmap.fetch_pdfs, to_fetch)
+    if body.open:  # the reader opens next: the PDF first (from the cover's copy, so it's quick), then the AI's work
+        roadmap.download_pdfs(to_fetch)
+        from papers.ingest import prepare_paper
+        for paper_id in to_fetch:
+            background.add_task(prepare_paper, paper_id)
+        plan = roadmap.saved(topic_id)
+    else:
+        background.add_task(roadmap.fetch_pdfs, to_fetch)
     return {**plan, "added": len(to_fetch)}
 
 

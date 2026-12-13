@@ -349,6 +349,18 @@ export async function goalPage(id, stale) {
       roadmapBox.querySelectorAll("input[data-pick]").forEach((c) => (c.checked = mode === "all" || (mode === "stages" && !c.hasAttribute("data-other"))));
       return countChosen();
     }
+    const read = e.target.closest("[data-read]");
+    if (read) {
+      e.preventDefault();
+      busy(read, "Opening…", async () => {
+        const key = read.dataset.read;
+        const r = await api(`/topics/${id}/roadmap/add`, { method: "POST", json: { papers: [key], open: true } });
+        const item = [...r.stages.flatMap((s) => s.items), ...r.others].find((i) => (i.external_id || i.title) === key);
+        if (item?.paper_id) go(`/papers/${item.paper_id}/read`);
+        else toast("Couldn't open that paper.");
+      });
+      return;
+    }
     const add = e.target.closest("#roadmap-add");
     if (add) busy(add, "Adding…", async () => {
       const chosen = [...roadmapBox.querySelectorAll("input[data-pick]:checked")].map((c) => c.dataset.pick);
@@ -444,6 +456,11 @@ function searchScene(box, steps, note) {
 // ---------- A goal's reading roadmap ----------
 // Stages of papers in reading order. Papers not added yet have a tick box (ticked unless they're only "more results");
 // added ones show how far you are, and the first one you haven't finished is "Next up".
+// A few short points as one sentence ("a, b and c"), which wraps like text.
+const sentence = (list) => {
+  const parts = list.map((x, k) => (k ? x.charAt(0).toLowerCase() + x.slice(1) : x).replace(/[.;]+$/, ""));
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}.` : `${parts[0]}.`;
+};
 const minutes = (m) => m ? (m >= 60 ? `about ${Math.round(m / 6) / 10} h` : `about ${m} min`) : "";
 function roadmapHtml(plan, byId = new Map(), enter = false, goalId = 0) {
   const items = plan.stages.flatMap((s) => s.items);
@@ -461,17 +478,26 @@ function roadmapHtml(plan, byId = new Map(), enter = false, goalId = 0) {
     const Tag = i.paper_id ? "div" : "label";
     const page = cover(i.paper_id ? { id: i.paper_id, title: i.title, has_pdf: byId.get(i.paper_id)?.has_pdf }
       : { id: `rm:${goalId}:${i.external_id || i.title}`, title: i.title, file: i.pdf_url ? `/api/topics/${goalId}/roadmap/pdf?key=${encodeURIComponent(i.external_id || i.title)}` : "" }, "small");
-    const link = i.url || (i.external_id?.startsWith("arXiv:") ? `https://arxiv.org/abs/${i.external_id.slice(6)}` : "");
     return `<li class="rm-item${i === next ? " is-next" : ""}" style="--n:${Math.min(n++, 14)}"><${Tag} class="rm-row">${mark}
       <span class="rm-cover" aria-hidden="true">${page}</span>
       <span class="rm-body">${i === next ? `<span class="chip chip-reading rm-next">${items[0] === i ? "Start here" : "Next up"}</span>` : ""}${title}
         <span class="result-cite"><span>${cite(i)}</span>${i.citations ? `<span>${i.citations.toLocaleString()} citations</span>` : ""}
           ${i.pdf_url ? `<span class="rm-tag">Free PDF</span>` : `<span class="rm-tag rm-tag-none" title="Added with its abstract; upload the PDF if you have it">No free PDF</span>`}
-          ${i.in_library_before ? `<span class="rm-tag rm-tag-have">Already in your library</span>` : ""}${i.essential ? `<span class="rm-tag rm-tag-essential">Essential</span>` : standing(i)}</span>
+          ${i.in_library_before ? `<span class="rm-tag rm-tag-have">Already in your library</span>` : ""}${i.essential ? `<span class="rm-tag">Essential</span>` : standing(i)}</span>
         ${i.reason ? `<span class="rm-reason">${esc(i.reason)}</span>` : ""}
-        ${i.learn?.length ? `<ul class="rm-learn" aria-label="What you'll learn">${i.learn.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-        ${link ? `<a class="rm-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Read the paper${icon("external", 13)}</a>` : ""}</span>
-      <span class="rm-time">${minutes(i.minutes)}</span></${Tag}></li>`;
+        ${i.learn?.length ? `<span class="rm-learn"><span class="rm-label">You'll learn</span> ${esc(sentence(i.learn))}</span>` : ""}</span>
+      <span class="rm-side"><span class="rm-time">${minutes(i.minutes)}</span>${readButton(i)}</span></${Tag}></li>`;
+  };
+  // Reading a paper opens it in Papers' own reader (added to the goal first when it isn't yet).
+  const readButton = (i) => i.paper_id
+    ? `<a class="button quiet small rm-read" href="/papers/${i.paper_id}/read">${icon("read", 15)} Read</a>`
+    : i.pdf_url ? `<button type="button" class="button quiet small rm-read" data-read="${esc(i.external_id || i.title)}">${icon("read", 15)} Read</button>` : "";
+  const startCard = (i) => {
+    const pick = i.paper_id ? { id: i.paper_id, title: i.title, has_pdf: byId.get(i.paper_id)?.has_pdf }
+      : { id: `rm:${goalId}:${i.external_id || i.title}`, title: i.title, file: i.pdf_url ? `/api/topics/${goalId}/roadmap/pdf?key=${encodeURIComponent(i.external_id || i.title)}` : "" };
+    const attrs = i.paper_id ? `href="/papers/${i.paper_id}/read"` : i.pdf_url ? `href="#" data-read="${esc(i.external_id || i.title)}"` : "";
+    return `<a class="shelf-card rm-start-card" ${attrs}>${cover(pick, "small")}<span class="shelf-title">${esc(i.title)}</span>
+      <span class="faint">${esc(String(i.year || ""))}</span></a>`;
   };
   const total = (list) => list.reduce((t, i) => t + (i.minutes || 0), 0);
   const done = items.filter((i) => i.status === "read").length;
@@ -480,8 +506,8 @@ function roadmapHtml(plan, byId = new Map(), enter = false, goalId = 0) {
     ${plan.stages.length ? `<div class="rm-top">
       ${plan.shared_by ? `<p class="rm-shared">${icon("share", 14)} Shared by ${esc(plan.shared_by)}</p>` : ""}
       ${plan.intro ? `<p class="rm-intro">${esc(plan.intro)}</p>` : ""}
-      ${short.length ? `<div class="rm-short"><span class="rm-label">Short on time? Read these first</span>
-        <ol>${short.map((i) => `<li>${esc(i.title)}${i.year ? ` <span class="faint">(${i.year})</span>` : ""}</li>`).join("")}</ol></div>` : ""}
+      ${short.length ? `<div class="rm-short"><span class="rm-label">Short on time? Start with these</span>
+        <div class="rm-shelf">${short.map(startCard).join("")}</div></div>` : ""}
       <p class="rm-sum"><span><strong class="num">${items.length}</strong> ${items.length === 1 ? "paper" : "papers"}</span>
         ${plan.stages.length > 1 ? `<span><strong class="num">${plan.stages.length}</strong> stages</span>` : ""}
         ${total(items) ? `<span><strong>${minutes(total(items)).replace("about ", "")}</strong> of reading</span>` : ""}
@@ -493,13 +519,19 @@ function roadmapHtml(plan, byId = new Map(), enter = false, goalId = 0) {
       <div class="sheet rm-card">
         <div class="rm-stage-head"><span class="rm-stage-title"><strong>${esc(s.title)}</strong>
           ${s.why ? `<span class="hint">${esc(s.why)}</span>` : ""}</span><span class="rm-time">${minutes(total(s.items))}</span></div>
-        ${s.concepts?.length ? `<div class="rm-concepts"><span class="rm-label">To understand</span>${s.concepts.map((c) => `<span class="rm-concept">${esc(c)}</span>`).join("")}</div>` : ""}
+        ${s.concepts?.length ? `<p class="rm-concepts"><span class="rm-label">Ideas to understand</span> ${esc(sentence(s.concepts))}</p>` : ""}
         <ul class="rm-items">${s.items.map((i) => row(i)).join("")}</ul>
-        ${s.practice ? `<p class="rm-practice">${icon("code", 15)}<span><strong>Try it</strong> ${esc(s.practice)}</span></p>` : ""}</div></li>`).join("")}</ol>
-    ${plan.advice ? `<p class="rm-advice">${icon("sparkle", 16)}<span>${esc(plan.advice)}</span></p>` : ""}
-    ${plan.resources?.length ? `<div class="sheet rm-resources"><span class="rm-label">Beyond the papers</span>
-      <ul>${plan.resources.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}${icon("external", 13)}</a>
-        ${r.kind ? `<span class="rm-concept">${esc(r.kind)}</span>` : ""}<span class="hint">${esc(r.note)}</span></li>`).join("")}</ul></div>` : ""}`
+        ${s.practice ? `<div class="rm-practice"><span class="rm-practice-mark" aria-hidden="true">${icon("code", 15)}</span>
+          <span><span class="rm-label">Try it</span><span class="rm-practice-text">${esc(s.practice)}</span></span></div>` : ""}</div></li>`).join("")}</ol>
+    ${plan.advice ? `<blockquote class="rm-advice">${esc(plan.advice)}</blockquote>` : ""}
+    ${plan.resources?.length ? `<div class="sheet rm-card rm-resources"><div class="rm-stage-head"><span class="rm-stage-title"><strong>Beyond the papers</strong>
+        <span class="hint">Pages the web search found worth your time</span></span></div>
+      <ul class="rm-items">${plan.resources.map((r) => `<li><a class="rm-row rm-web" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">
+        <span class="rm-web-mark" aria-hidden="true">${icon("link", 16)}</span>
+        <span class="rm-body"><span class="paper-name">${esc(r.title)}</span>
+          <span class="result-cite">${r.kind ? `<span>${esc(r.kind)}</span>` : ""}<span>${esc(new URL(r.url).hostname.replace(/^www\./, ""))}</span></span>
+          ${r.note ? `<span class="rm-reason">${esc(r.note)}</span>` : ""}</span>
+        <span class="rm-side">${icon("external", 15)}</span></a></li>`).join("")}</ul></div>` : ""}`
       : plan.others.length ? "" : nothingFound("Reading roadmap")}
     ${plan.others.length ? `<details class="sheet rm-others"><summary>${plural(plan.others.length, "more result")} the roadmap left out</summary>
       <ul class="rm-items">${plan.others.map((i) => row(i, true)).join("")}</ul></details>` : ""}

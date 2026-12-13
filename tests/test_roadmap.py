@@ -55,6 +55,7 @@ def test_adding_puts_papers_in_the_goal_and_fetches_their_pdfs(client, goal, mon
     fetched = []
     monkeypatch.setattr(scholar, "fetch_pdf", lambda url: fetched.append(url) or b"not a pdf")
     client.post(f"/api/topics/{goal}/roadmap")
+    fetched.clear()  # (the covers' copies, fetched once the roadmap is made)
     r = client.post(f"/api/topics/{goal}/roadmap/add", json={"papers": ["s2-1", "s2-2"]}).json()
     assert r["added"] == 2
     papers = client.get(f"/api/papers?topic_id={goal}").json()

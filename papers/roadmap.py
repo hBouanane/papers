@@ -331,9 +331,17 @@ def item_pdf(topic_id: int, key: str) -> bytes:
 def fetch_pdfs(paper_ids: list[int]) -> None:
     """In the background: every PDF first (so the papers can be opened, and show their first page, within seconds),
     then the AI's preparation of each, which is the slow part."""
+    from papers.ingest import prepare_paper
+    download_pdfs(paper_ids)
+    for paper_id in paper_ids:
+        prepare_paper(paper_id)
+
+
+def download_pdfs(paper_ids: list[int]) -> None:
+    """Each added paper's PDF, from the copy its cover was drawn from when there is one."""
     import time
 
-    from papers.ingest import prepare_paper, read_pdf
+    from papers.ingest import read_pdf
     for paper_id in paper_ids:
         paper = get_paper(paper_id)
         if not paper.get("pdf_url"):
@@ -349,5 +357,16 @@ def fetch_pdfs(paper_ids: list[int]) -> None:
             except Exception:
                 if attempt == 0:
                     time.sleep(3)  # then the paper stays with its abstract; a PDF can be uploaded later
-    for paper_id in paper_ids:
-        prepare_paper(paper_id)
+
+
+def warm_covers(topic_id: int) -> None:
+    """In the background, right after a roadmap is made: every paper's PDF fetched into the cache, the roadmap's
+    own papers first, so their covers draw at once (and adding one takes no download)."""
+    plan = saved(topic_id) or {}
+    items = [i for s in plan.get("stages", []) for i in s["items"]] + plan.get("others", [])
+    for item in items:
+        if item.get("pdf_url") and not item.get("paper_id"):
+            try:
+                cached_pdf(item["pdf_url"])
+            except Exception:  # noqa: BLE001  (that cover keeps its type)
+                continue
