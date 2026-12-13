@@ -79,12 +79,20 @@ export function createRail(rail, scroller, { items, onPick = null }) {
     rail.classList.toggle("is-list", list);
     if (list) {
       gap = 22;
-      // the mark nearest the pointer (or the part you're in) and its name side by side
-      const near = pointerY === null ? Math.max(0, current())
-        : at.reduce((best, m, i) => (Math.abs(m - pointerY) < Math.abs(at[best] - pointerY) ? i : best), 0);
-      const anchor = pointerY === null ? at[near] : pointerY;
-      const top = Math.min(gap / 2, Math.max(H - gap / 2 - (parts.length - 1) * gap, anchor - near * gap));
+      // Where the pointer is along the marks, as a place in the list that moves continuously (between two marks it
+      // is part of the way from one name to the next), so the names glide with the pointer instead of stepping.
+      // The pointer is kept a name's height inside the rail: at the very top the first name is fully in view, at
+      // the very bottom the last one.
+      const pad = gap * 1.25, n = parts.length;
+      let f, p;
+      if (pointerY === null) { f = Math.max(0, current()); p = at[f]; } else {
+        p = Math.min(H - pad, Math.max(pad, pointerY));
+        const span = H - 2 * pad;
+        f = ((p - pad) / Math.max(1, span)) * (n - 1); // (the pointer's share of the rail, as a share of the list)
+      }
+      const top = Math.min(pad, Math.max(H - pad - (n - 1) * gap, p - f * gap));
       y = parts.map((_, i) => top + i * gap);
+      const near = Math.round(f);
       tags.querySelectorAll("[data-rail]").forEach((t, i) => t.classList.toggle("is-near", i === near));
     } else {
       y = [...at];
@@ -93,7 +101,8 @@ export function createRail(rail, scroller, { items, onPick = null }) {
     }
     rail.style.setProperty("--tag-size", gap < 20 ? "12px" : "13.5px");
     tags.querySelectorAll("[data-rail]").forEach((t, i) => {
-      t.style.top = `${y[i]}px`;
+      // (in a long list the names move by `translate`, which needs no new layout, so sliding stays smooth)
+      if (list) { t.style.top = "0px"; t.style.translate = `0 ${y[i]}px`; } else { t.style.top = `${y[i]}px`; t.style.translate = ""; }
       t.classList.toggle("is-out", y[i] < -gap || y[i] > H + gap); // well past the edges: not drawn
     });
     leaders.setAttribute("viewBox", `0 0 24 ${H}`);

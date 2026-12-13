@@ -130,8 +130,8 @@
 .rail-tag.is-section { font-size: calc(var(--tag-size, 13.5px) - 1.5px); padding-right: 16px; }
 .rail-tag.is-question.is-here { color: var(--ink); }
 /* a long list of names: it slides with the pointer along the marks, fading at its edges (rail.js) */
-.rail.is-list .rail-tags { -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent); }
-.rail.is-list .rail-tag { transition: top .18s cubic-bezier(.2, .8, .2, 1), opacity .15s ease, color .15s ease; }
+.rail.is-list .rail-tags { -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+.rail.is-list .rail-tag { transition: opacity .15s ease, color .15s ease, background-color .15s ease; }
 .rail.is-list .rail-tag.is-near { color: var(--heading); background: var(--raised); }
 .rail-tag.is-out { visibility: hidden; }
 
