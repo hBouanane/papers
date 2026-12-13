@@ -1,7 +1,8 @@
 // Paper covers: the first page of the paper's PDF, drawn small, like a book on a shelf.
-// Papers without a PDF get a typeset cover instead (title in the paper serif, authors, year), which
-// also shows while the real page is being drawn. Pages are drawn only when a cover scrolls into view,
-// one at a time, and kept in the browser's cache so the next visit shows them at once.
+// Papers without a PDF get a typeset cover instead (title in the paper serif, authors, year). While a page is
+// being drawn its cover is a sketch of a paper page with a soft shimmer, so it reads as "coming". Every cover on
+// the page is drawn right away in the background, one at a time: those on screen first, then the rest in page
+// order, so they're ready before you scroll to them. Kept in the browser's cache, the next visit shows them at once.
 // A paper whose PDF is still downloading starts with the typeset cover; the page it's on keeps asking which
 // PDFs have arrived and swaps the first page in when one does, so nothing has to be reopened to see it.
 import { cite, esc } from "./core.js";
@@ -10,7 +11,20 @@ const RENDER_WIDTH = 240; // CSS px; the largest cover is about this wide
 const drawn = new Map(); // paper id -> Promise of an image URL (or null when the PDF can't be drawn)
 const CACHE = "paper-covers-v1";
 const key = (id) => `/covers/${encodeURIComponent(id)}.png`;
-let queue = Promise.resolve();
+// The drawing queue: covers on screen go before the others (one PDF is drawn at a time; each takes a moment).
+const soon = [], later = [];
+let drawing = false;
+function enqueue(job, urgent) {
+  return new Promise((resolve) => {
+    (urgent ? soon : later).push(() => job().then(resolve, () => resolve(null)));
+    if (!drawing) pump();
+  });
+}
+async function pump() {
+  drawing = true;
+  while (soon.length || later.length) await (soon.shift() || later.shift())();
+  drawing = false;
+}
 
 // The browser's Cache Storage survives reloads; it may be missing (or refuse) in private windows.
 async function cached(id) {
@@ -31,15 +45,15 @@ export function cover(p, size = "small") {
     </span></span></span>`;
 }
 
-function thumbnail(id, file = `/api/papers/${id}/file`) {
+function thumbnail(id, file = `/api/papers/${id}/file`, urgent = true) {
   if (!drawn.has(id)) {
-    const job = cached(id).then((blob) => blob || (queue = queue.then(async () => {
+    const job = cached(id).then((blob) => blob || enqueue(async () => {
       const { renderThumbnail } = await import("./pdfview.js");
       const canvas = await renderThumbnail(file, document.createElement("canvas"), RENDER_WIDTH);
       const drawnBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
       if (drawnBlob) await keep(id, drawnBlob);
       return drawnBlob;
-    }).catch(() => null))) // a broken PDF keeps its typeset cover
+    }, urgent).catch(() => null)) // a broken PDF keeps its typeset cover
       .then((blob) => (blob ? URL.createObjectURL(blob) : null));
     drawn.set(id, job);
     job.then((src) => { if (!src && drawn.get(id) === job) drawn.delete(id); }); // a failure isn't remembered: try again next time
@@ -47,10 +61,12 @@ function thumbnail(id, file = `/api/papers/${id}/file`) {
   return drawn.get(id);
 }
 
-async function fill(el, tries = 2) {
-  const src = await thumbnail(el.dataset.cover, el.dataset.file);
-  if (!src && tries > 0 && el.isConnected) return void setTimeout(() => fill(el, tries - 1), 4000); // just arrived, perhaps
-  if (!src || !el.isConnected || el.querySelector("img")) return;
+async function fill(el, tries = 2, urgent = true) {
+  el.dataset.asked = "1";
+  const src = await thumbnail(el.dataset.cover, el.dataset.file, urgent);
+  if (!src && tries > 0 && el.isConnected) return void setTimeout(() => fill(el, tries - 1, urgent), 4000); // just arrived, perhaps
+  if (!src) return void el.classList.add("no-page"); // (the typeset cover, then)
+  if (!el.isConnected || el.querySelector("img")) return;
   const img = new Image();
   img.alt = "";
   img.onload = () => el.classList.add("has-page");
@@ -81,18 +97,20 @@ function waitForPdfs(root) {
   }, 5000);
 }
 
-// Draws the covers inside `root` as they come near the screen.
+// Draws every cover inside `root`: those on screen (or about to be) first, the rest right after, in page order.
 export function drawCovers(root) {
   waitForPdfs(root);
   const covers = [...root.querySelectorAll(".cover[data-pdf]")];
   if (!covers.length) return;
-  if (!("IntersectionObserver" in window)) return covers.forEach(fill);
+  if (!("IntersectionObserver" in window)) return covers.forEach((el) => fill(el));
   const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
     seen.unobserve(e.target);
-    fill(e.target);
-  }), { rootMargin: "200px" });
+    if (!e.target.dataset.asked) fill(e.target);
+  }), { rootMargin: "300px" });
   covers.forEach((el) => seen.observe(el));
+  // (after the ones on screen have asked, so they go first)
+  setTimeout(() => covers.forEach((el) => { if (!el.dataset.asked && el.isConnected) fill(el, 2, false); }), 120);
 }
 
 // After a new PDF is uploaded the old drawing is stale.

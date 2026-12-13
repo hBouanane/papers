@@ -141,6 +141,22 @@ label { font-weight: 500; }
   filter: var(--cover-page); opacity: 0; transition: opacity .25s ease; }
 .cover.has-page img { opacity: 1; }
 .cover.has-page .cover-type { visibility: hidden; }
+/* A page still being drawn (covers.js): a sketch of a paper's first page (title, authors, two columns of text) with a
+   soft light passing over it, instead of the typeset title, so it reads as "on its way". */
+.cover[data-pdf]:not(.has-page):not(.no-page) .cover-type { border-top-color: transparent; --sk: color-mix(in srgb, var(--pencil) 30%, transparent); }
+.cover[data-pdf]:not(.has-page):not(.no-page) .cover-type > * { visibility: hidden; }
+.cover[data-pdf]:not(.has-page):not(.no-page) .cover-type::before { content: ""; position: absolute; inset: 11% 11% 9%;
+  background:
+    linear-gradient(var(--sk) 0 0) 50% 0 / 76% 4.5% no-repeat,
+    linear-gradient(var(--sk) 0 0) 50% 7% / 52% 4.5% no-repeat,
+    linear-gradient(var(--sk) 0 0) 50% 15% / 38% 2.2% no-repeat,
+    repeating-linear-gradient(var(--sk) 0 2.2%, transparent 2.2% 5.2%) 0 100% / 46% 74% no-repeat,
+    repeating-linear-gradient(var(--sk) 0 2.2%, transparent 2.2% 5.2%) 100% 100% / 46% 74% no-repeat; }
+.cover[data-pdf]:not(.has-page):not(.no-page)::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--pencil) 16%, transparent) 50%, transparent 65%) 0 0 / 260% 100%;
+  animation: cover-coming 1.5s ease-in-out infinite; }
+@keyframes cover-coming { from { background-position: 100% 0; } to { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .cover[data-pdf]:not(.has-page)::after { animation: none; } }
 /* The typeset cover, for papers without a PDF (and while the page is being drawn). */
 .cover-type { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 16% 12% 12%; gap: 5cqw;
   border-top: 3px solid var(--ink); background: var(--cover-paper); container-type: inline-size; }
