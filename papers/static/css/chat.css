@@ -95,7 +95,8 @@
 .composer-chips[hidden] { display: none; }
 .chip-attachment { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 6px 4px 10px; border-radius: 8px;
   background: var(--ink-tint); color: var(--graphite); font-size: 13px; }
-.chip-attachment-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-attachment-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* (it shrinks, so a long passage ends in "…" inside the box) */
+.composer-chips, .chip-attachment { min-width: 0; }
 .chip-attachment { background: var(--sheet); border: 1px solid var(--line); }
 .chip-attachment button { display: inline-grid; place-items: center; border: 0; background: none; color: var(--pencil); cursor: pointer; padding: 3px; border-radius: 6px; }
 .chip-attachment button:hover { color: var(--graphite); background: var(--raised); }
