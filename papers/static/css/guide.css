@@ -249,7 +249,7 @@ body.notes-open .notes { transform: none; opacity: 1; box-shadow: none; transiti
 /* The box to ask, docked at the panel's foot (the shared ask box: components.css). The answers fade out just above it. */
 .pane-ask .composer { position: absolute; left: 12px; right: 12px; bottom: 12px; width: auto; transform: none; padding: 0; background: none; z-index: 3; }
 .pane-ask .composer::before { content: ""; position: absolute; inset: -28px -12px -12px; background: linear-gradient(transparent, var(--pane) 45%); z-index: -1; pointer-events: none; }
-.pane-ask .composer-box { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 14px; }
+.pane-ask .composer-box { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 14px; } /* (a row also while typing: as the shared column, each part shrank to its text and the chip ran out of the box) */
 .pane-ask .composer-chips { flex: 0 0 100%; }
 .pane-ask .composer-chips[hidden] { display: none; }
 .pane-ask .composer textarea { flex: 1; min-width: 0; min-height: 22px; max-height: 180px; padding: 6px 0; font: 400 var(--t-md)/1.5 var(--ui); background: none; }
